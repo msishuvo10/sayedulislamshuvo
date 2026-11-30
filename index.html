@@ -165,7 +165,7 @@ button{font-family:inherit;}
 #intro{ display:none; }
 /* a dark stage in the site's own navy, a little brighter in the middle like a lit studio */
 html.intro-on #intro{ display:block; position:fixed; inset:0; z-index:10000; overflow:hidden; color:#e7edf8;
-  background:radial-gradient(ellipse 75% 70% at 50% 45%, #0e1526 0%, #080c17 55%, #04060c 100%);
+  background:radial-gradient(ellipse 75% 70% at 50% 45%, #0d1a36 0%, #081129 55%, #030713 100%);
   font-family:var(--font-ui); cursor:pointer; user-select:none; -webkit-user-select:none; }
 /* the desktop's own reveal waits (frozen on its first frame) until the intro hands over */
 html.intro-on #wallpaper, html.intro-on #intro-veil, html.intro-on #menubar, html.intro-on #dock-wrap, html.intro-on .folder{ animation-play-state:paused; }
@@ -177,13 +177,13 @@ html.intro-on #wallpaper, html.intro-on #intro-veil, html.intro-on #menubar, htm
 /* the light: three stacked cones (wide + dim, mid, narrow + bright) give a bright core and soft edges */
 .in-beam{ position:absolute; left:0; top:0; transform-origin:0 0; opacity:0; will-change:transform, opacity; }
 .in-ray{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
-.in-dust{ position:absolute; left:0; top:0; width:3px; height:3px; margin:-1.5px 0 0 -1.5px; border-radius:50%; background:rgba(232,240,255,.85); }
+.in-dust{ position:absolute; left:0; top:0; width:3px; height:3px; margin:-1.5px 0 0 -1.5px; border-radius:50%; background:rgba(190,215,255,.85); }
 .in-layer{ position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; will-change:transform; }
 /* each line glows white where the light falls, with a soft pool of light on the "wall" behind it */
 .in-text{ position:absolute; left:0; top:0; z-index:0; width:max-content; max-width:min(560px, 80vw); transform:translate(-50%,-50%); text-align:center; color:#fff;
-  text-shadow:0 0 22px rgba(170,200,255,.45); visibility:hidden; }
-.in-text::before{ content:''; position:absolute; inset:-75% -38%; z-index:-1; border-radius:50%; background:radial-gradient(closest-side, rgba(150,185,255,.24), rgba(150,185,255,0)); }
-.in-small{ display:block; margin-bottom:8px; font-size:clamp(10px, .85vw, 12px); font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:#a9bde2; }
+  text-shadow:0 0 22px rgba(110,165,255,.55); visibility:hidden; }
+.in-text::before{ content:''; position:absolute; inset:-60% -30%; z-index:-1; border-radius:50%; background:radial-gradient(closest-side, rgba(90,150,255,.26), rgba(90,150,255,0)); }
+.in-small{ display:block; margin-bottom:8px; font-size:clamp(10px, .85vw, 12px); font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:#8fb8ff; }
 .in-small:empty{ display:none; }
 .in-big{ display:block; font-size:clamp(17px, 2vw, 28px); font-weight:600; line-height:1.2; letter-spacing:-.01em; text-wrap:balance; }
 .in-text.long .in-big{ font-size:clamp(14px, 1.5vw, 21px); line-height:1.35; letter-spacing:0; }
@@ -196,8 +196,8 @@ html.intro-on #wallpaper, html.intro-on #intro-veil, html.intro-on #menubar, htm
 .in-rig .in-blur{ opacity:0; filter:blur(3px); will-change:opacity; }
 .in-rig .in-glow{ opacity:0; }
 .in-panel{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 4vw; will-change:transform; }
-.in-dark{ background:#060911; color:#e7edf8; }
-.in-pale{ background:#e3e9f4; color:#0b1324; }
+.in-dark{ background:#071229; color:#dbe8ff; }
+.in-blue{ background:linear-gradient(135deg, #4f8ff7 0%, #2563eb 60%, #1d4fc4 100%); color:#fff; }   /* the site's accent / brand blue */
 .in-black{ background:#000; }
 /* big words: a sharp copy plus a motion-blurred copy (blurred once, then only faded) */
 .in-word{ position:relative; display:inline-block; font-size:clamp(40px, 11vw, 160px); font-weight:700; line-height:1; letter-spacing:-.035em; white-space:nowrap; will-change:transform; }
@@ -1117,7 +1117,7 @@ const SITE = {
       { small:'Skilled in', big:'Editing · Cinematography · Photography · Filmmaking' },
       { small:'Based in',   big:'Dhaka, Bangladesh' }
     ],
-    words:['EDITOR','COLORIST','FILMMAKER'],   // big flash words
+    words:['EDITOR','CINEMATOGRAPHER','FILMMAKER'],   // big flash words (long words shrink to fit the screen)
     logo:'SHUVO'
   },
 
@@ -2376,14 +2376,14 @@ const introFinished = (function runIntro(){
 
   el.insertAdjacentHTML('afterbegin', `<div class="in-stage" aria-hidden="true">
       <svg width="0" height="0" style="position:absolute"><defs>
-        <linearGradient id="in-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#10151f"/><stop offset=".72" stop-color="#222b40"/><stop offset="1" stop-color="#36425f"/></linearGradient>
-        <radialGradient id="in-glowg"><stop offset="0" stop-color="#eef4ff" stop-opacity=".95"/><stop offset=".3" stop-color="#c3d5ff" stop-opacity=".4"/><stop offset="1" stop-color="#c3d5ff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="in-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c1530"/><stop offset=".72" stop-color="#1b2c55"/><stop offset="1" stop-color="#2b4a8a"/></linearGradient>
+        <radialGradient id="in-glowg"><stop offset="0" stop-color="#e8f1ff" stop-opacity=".95"/><stop offset=".3" stop-color="#7fb0ff" stop-opacity=".45"/><stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/></radialGradient>
         </defs><filter id="in-mbx" x="-15%" y="0" width="130%" height="100%"><feGaussianBlur stdDeviation="18 0"/></filter><filter id="in-mby" x="0" y="-40%" width="100%" height="180%"><feGaussianBlur stdDeviation="0 16"/></filter></svg>
       <div class="in-beam"><div class="in-layer"></div></div>
       <div class="in-rig">
-        <svg class="in-blur" viewBox="0 0 61 76"><rect width="41" height="76" rx="9" fill="#2b3550"/></svg>
-        <svg class="in-body" viewBox="0 0 61 76"><rect width="41" height="76" rx="9" fill="url(#in-metal)" stroke="rgba(190,210,255,.24)" stroke-width=".7"/><rect x="35.5" y="9" width="1.6" height="58" rx=".8" fill="rgba(205,222,255,.2)"/></svg>
-        <svg class="in-head" viewBox="0 0 61 76"><circle class="in-glow" cx="64" cy="38" r="34" fill="url(#in-glowg)"/><path d="M60.4 18.6A19.4 19.4 0 0 0 60.4 57.4Z" fill="url(#in-metal)" stroke="rgba(190,210,255,.24)" stroke-width=".7"/><rect class="in-lens" x="59" y="19.2" width="1.9" height="37.6" rx=".9" fill="#e3ecff" style="opacity:.25"/></svg>
+        <svg class="in-blur" viewBox="0 0 61 76"><rect width="41" height="76" rx="9" fill="#22407a"/></svg>
+        <svg class="in-body" viewBox="0 0 61 76"><rect width="41" height="76" rx="9" fill="url(#in-metal)" stroke="rgba(130,175,255,.3)" stroke-width=".7"/><rect x="35.5" y="9" width="1.6" height="58" rx=".8" fill="rgba(140,185,255,.28)"/></svg>
+        <svg class="in-head" viewBox="0 0 61 76"><circle class="in-glow" cx="64" cy="38" r="34" fill="url(#in-glowg)"/><path d="M60.4 18.6A19.4 19.4 0 0 0 60.4 57.4Z" fill="url(#in-metal)" stroke="rgba(130,175,255,.3)" stroke-width=".7"/><rect class="in-lens" x="59" y="19.2" width="1.9" height="37.6" rx=".9" fill="#d4e5ff" style="opacity:.25"/></svg>
       </div>
     </div><div class="in-progress"></div>`);
   const stage = el.querySelector('.in-stage'), beamEl = el.querySelector('.in-beam'), layer = el.querySelector('.in-layer');
@@ -2420,18 +2420,27 @@ const introFinished = (function runIntro(){
     p.catch(()=>{});   /* a skip cancels animations nobody awaits; that is expected, not an error */
     return p;
   };
+  /* CSS-style cubic-bezier as a function, so sampled moves get the same smooth curves (no sudden speed jumps) */
+  const bezier = (x1, y1, x2, y2)=>{
+    const B = (t, a, b)=> 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
+    return u=>{ if(u <= 0) return 0; if(u >= 1) return 1;
+      let lo = 0, hi = 1, t = u;
+      for(let i = 0; i < 24; i++){ t = (lo + hi) / 2; if(B(t, x1, x2) < u) lo = t; else hi = t; }
+      return B(t, y1, y2); };
+  };
   const EASE = {
     linear: t=> t,
     inQuad: t=> t * t,
     outQuad: t=> 1 - (1 - t) * (1 - t),
     outCubic: t=> 1 - Math.pow(1 - t, 3),
+    inOutSine: t=> -(Math.cos(Math.PI * t) - 1) / 2,
     inOutCubic: t=> t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
-    outExpo: t=> t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
-    /* panel snap (measured): creeps for ~0.1s, jumps most of the way, then eases the last stretch */
-    snap: t=> t < .28 ? .22 * (t / .28) * (t / .28) : t < .38 ? .22 + .48 * (t - .28) / .1 : .7 + .3 * (1 - Math.pow(1 - (t - .38) / .62, 3)),
-    /* spotlight swing: a slow lean, a fast whip, then a long slow drift (the drift is the "hold") */
-    swing: t=>{ const a = .18, lean = .1; if(t < a) return lean * (t / a) * (t / a);
-      return lean + (1 - lean) * (1 - Math.pow(2, -9 * (t - a) / (1 - a))) / (1 - Math.pow(2, -9)); }
+    /* panels: a gentle start, a quick middle and a long soft landing, all in one smooth curve */
+    snap: bezier(.7, 0, .14, 1),
+    /* spotlight swing: leans in softly, whips across, then drifts to rest (the drift is the "hold") */
+    swing: bezier(.55, 0, .12, 1),
+    /* the dash to the edge: picks up speed briefly, then glides */
+    dash: bezier(.35, 0, .1, 1)
   };
 
   /* poses: (x,y) = centre of the lens on screen, a = beam direction in degrees */
@@ -2466,10 +2475,10 @@ const introFinished = (function runIntro(){
      along to get there; measured from the reference animation */
   /* textP: where the line goes on tall (portrait) phone screens, so neighbouring lines never land on each other */
   const LAYOUTS = [
-    { lamp:[.5, .48], text:[.5, .085], textP:[.5, .1], via:[.5, .45], maxW:'min(260px, 45vw)' }, // lamp on the floor, beam straight up (narrow text keeps the beam narrow)
-    { lamp:[.12, .22], text:[.7, .78], textP:[.62, .64], via:[.2, .5] },   // swings round the left to the top-left corner
-    { lamp:[.64, .2], text:[.22, .78], textP:[.38, .87], via:[.38, .08] }, // travels along the top
-    { lamp:[.22, .47], text:[.76, .47], lampP:[.16, .34], textP:[.62, .6], via:[.3, .16] }   // curls down to the left side
+    { lamp:[.5, .53], text:[.5, .075], textP:[.5, .09], via:[.5, .45], maxW:'min(300px, 45vw)' }, // lamp on the floor, long throw straight up (keeps the beam narrow); the name sits on 2 lines
+    { lamp:[.12, .22], text:[.7, .8], textP:[.62, .64], via:[.2, .5], maxW:'min(340px, 80vw)' },   // swings round the left to the top-left corner
+    { lamp:[.64, .2], text:[.22, .8], textP:[.38, .87], via:[.38, .08], maxW:'min(340px, 80vw)' }, // travels along the top
+    { lamp:[.2, .47], text:[.78, .47], lampP:[.16, .34], textP:[.62, .6], via:[.3, .16], maxW:'min(340px, 80vw)' }   // curls down to the left side
   ];
   const tall = ()=> vh > vw * 1.2;
   const lampAt = (L, i)=>{
@@ -2505,21 +2514,22 @@ const introFinished = (function runIntro(){
       return p;
     });
     /* one beam for the whole intro (like the real lamp): its fully-lit core fits the widest line */
-    const spread = clamp(Math.max(16, ...poses.map(p=> p.need)) / .82, 18, 62);
+    const spread = clamp(Math.max(12, ...poses.map(p=> p.need)) / .95, 14, 56);
     const len = Math.hypot(vw, vh) * 1.1;
     beamH = LENS + 2 * len * Math.tan(rad(spread));
     const y0 = beamH / 2;
     beamEl.style.width = len + 'px'; beamEl.style.height = beamH + 'px';
-    const S = spread, apexX = -(LENS / 2) / Math.tan(rad(S)), c = 'rgba(214,228,255,';
+    const S = spread, apexX = -(LENS / 2) / Math.tan(rad(S)), c = 'rgba(160,198,255,';   // brand-blue light
     /* everything in the beam (light, dust, lit lines) is masked by a soft-edged cone, not cut with a hard edge,
        so lines fade out at the rim of the light like they would under a real spotlight */
     beamEl.style.webkitMaskImage = beamEl.style.maskImage =
-      `conic-gradient(from 0deg at ${apexX}px ${y0}px, transparent ${90 - S}deg, #000 ${90 - S * .8}deg, #000 ${90 + S * .8}deg, transparent ${90 + S}deg)`;
+      `conic-gradient(from 0deg at ${apexX}px ${y0}px, transparent ${90 - S}deg, #000 ${90 - S * .9}deg, #000 ${90 + S * .9}deg, transparent ${90 + S}deg)`;
     /* the light itself: one cone painted with an angular gradient centred just behind the lens, so it is
        brightest along the middle and melts away towards its edges; a mask fades it with distance */
     const ray = document.createElement('div');
     ray.className = 'in-ray';
-    ray.style.background = `conic-gradient(from 0deg at ${apexX}px ${y0}px, ${c}0) ${90 - S}deg, ${c}.05) ${90 - S * .82}deg, ${c}.15) ${90 - S * .55}deg, ${c}.27) ${90 - S * .2}deg, ${c}.3) 90deg, ${c}.27) ${90 + S * .2}deg, ${c}.15) ${90 + S * .55}deg, ${c}.05) ${90 + S * .82}deg, ${c}0) ${90 + S}deg)`;
+    /* most of the light sits in a tight core; it thins out well before the edge, so the beam reads narrow */
+    ray.style.background = `conic-gradient(from 0deg at ${apexX}px ${y0}px, ${c}0) ${90 - S}deg, ${c}.03) ${90 - S * .85}deg, ${c}.12) ${90 - S * .6}deg, ${c}.3) ${90 - S * .25}deg, ${c}.38) 90deg, ${c}.3) ${90 + S * .25}deg, ${c}.12) ${90 + S * .6}deg, ${c}.03) ${90 + S * .85}deg, ${c}0) ${90 + S}deg)`;
     ray.style.webkitMaskImage = ray.style.maskImage = 'linear-gradient(90deg, #000 0%, rgba(0,0,0,.7) 30%, rgba(0,0,0,.35) 65%, rgba(0,0,0,.15) 100%)';
     beamEl.insertBefore(ray, layer);
     /* dust floating in the light (it lives in the beam, so it swings with it) */
@@ -2555,11 +2565,18 @@ const introFinished = (function runIntro(){
     run(smear, [{ opacity:1 }, { opacity:1, offset:.45 }, { opacity:0 }], { duration:panelMs * .75, easing:'ease-out' });
     run(sharp, [{ opacity:0 }, { opacity:0, offset:.4 }, { opacity:1 }], { duration:panelMs * .75, easing:'ease-out' });
   }
+  /* long words (CINEMATOGRAPHER on a phone) shrink until they fit 88% of the screen width */
+  function fitWord(p){
+    const w = p.querySelector('.in-word'); if(!w) return;
+    const max = vw * .88, width = w.offsetWidth;
+    if(width > max) w.style.fontSize = (parseFloat(getComputedStyle(w).fontSize) * max / width).toFixed(1) + 'px';
+  }
   async function slideIn(cls, dir, word, extra){
     const p = panel(cls, word ? wordHTML(word, DIRS[dir].axis, extra) : '');
+    fitWord(p);
     const fn = DIRS[dir].axis === 'x' ? 'translateX' : 'translateY', sign = (dir === 'right' || dir === 'bottom') ? 1 : -1;
     const keys = [];
-    for(let i = 0; i <= 24; i++){ const u = i / 24; keys.push({ transform:`${fn}(${(sign * (1 - EASE.snap(u)) * 100).toFixed(2)}%)`, offset:u }); }
+    for(let i = 0; i <= 40; i++){ const u = i / 40; keys.push({ transform:`${fn}(${(sign * (1 - EASE.snap(u)) * 100).toFixed(2)}%)`, offset:u }); }
     p.style.transform = DIRS[dir].from;
     if(word) wordIn(p, dir, 400);
     await run(p, keys, { duration:400, easing:'linear' });
@@ -2591,7 +2608,7 @@ const introFinished = (function runIntro(){
     await until(80);
     run(blurCopy, [{ opacity:.85 }, { opacity:.85, offset:.35 }, { opacity:0 }], { duration:520 });   // blurred while it shoots up
     await move(path(start, top, EASE.outCubic, null, 30, t=> 1 - Math.pow(1 - t, 1.6)), 760, false);   // keeps spinning almost to the top
-    await move(path(top, peak, EASE.linear, null, 4), 240, false);
+    await move(path(top, peak, EASE.inOutSine, null, 8), 240, false);
     await move(path(peak, land, EASE.inQuad, null, 10), 170, false);
     run(rig, [{ transform:rigT(land) }, { transform:rigT({ x:land.x, y:land.y - 5 * k, a:-90 }) }, { transform:rigT(land) }], { duration:160, easing:'ease-out' });
 
@@ -2626,7 +2643,7 @@ const introFinished = (function runIntro(){
       poses[i].text.style.visibility = 'visible';
       const ms = sweepMs(i);
       motionBlur(ms, 260 / ms);
-      const moved = move(path(cur, to, EASE.swing, poses[i].via, 40), ms);
+      const moved = move(path(cur, to, EASE.swing, poses[i].via, 60), ms);
       await until(t + ms * .4);                        // the whip is done: let the old line go out with the light
       const old = poses[i - 1].text;
       run(old, [{ opacity:1 }, { opacity:0 }], { duration:160, easing:'ease-in' }).then(()=>{ old.style.visibility = 'hidden'; });
@@ -2641,7 +2658,7 @@ const introFinished = (function runIntro(){
     const edge = { x:vw - Math.max(14, vw * .035), y:cur.y, a:0 };
     await until(t + 300);
     motionBlur(700, .12);
-    await move(path(lean, edge, EASE.outExpo, null, 30), 700);
+    await move(path(lean, edge, EASE.dash, null, 40), 700);
     cur = edge;
     t += 1120;
 
@@ -2649,6 +2666,7 @@ const introFinished = (function runIntro(){
     if(words.length){
       await until(t);
       const p = panel('in-dark', wordHTML(words[0], 'x'));
+      fitWord(p);
       const n = 30, rigKeys = [], panelKeys = [];
       for(let i = 0; i <= n; i++){
         const u = i / n, e = vw * (1 - EASE.snap(u));
@@ -2663,19 +2681,19 @@ const introFinished = (function runIntro(){
       t += 1000;
     }
 
-    /* 7) the other words: from the top, then the left, ... alternating dark / pale panels */
+    /* 7) the other words: from the top, then the left, ... alternating brand-blue / navy panels */
     const ORDER = ['top', 'left'];
-    let pale = true;
+    let blue = true;
     for(let i = 1; i < words.length; i++){
       await until(t);
-      await slideIn(pale ? 'in-pale' : 'in-dark', ORDER[(i - 1) % ORDER.length], words[i]);
-      pale = !pale;
+      await slideIn(blue ? 'in-blue' : 'in-dark', ORDER[(i - 1) % ORDER.length], words[i]);
+      blue = !blue;
       t += 800;
     }
 
     /* 8) the logo drops in on its own panel, holds, then a black wipe hands over to the site */
     await until(t);
-    await slideIn(pale ? 'in-pale' : 'in-dark', 'top', String(C.logo || SITE.name), ' in-logo');
+    await slideIn(blue ? 'in-blue' : 'in-dark', 'top', String(C.logo || SITE.name), ' in-logo');
     await until(t + 1250);
     await run(panel('in-black'), [{ transform:'translateY(100%)' }, { transform:'none' }], { duration:420, easing:'cubic-bezier(.65,0,.35,1)' });   // pure black = the site's own black veil
   }
