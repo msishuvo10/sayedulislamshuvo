@@ -195,16 +195,23 @@ html.intro-on #wallpaper, html.intro-on #intro-veil, html.intro-on #menubar, htm
 .in-rig .in-head{ opacity:0; will-change:transform, opacity; }
 .in-rig .in-blur{ opacity:0; filter:blur(3px); will-change:opacity; }
 .in-rig .in-glow{ opacity:0; }
-.in-panel{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 4vw; will-change:transform; }
-.in-dark{ background:#071229; color:#dbe8ff; }
-.in-blue{ background:linear-gradient(135deg, #4f8ff7 0%, #2563eb 60%, #1d4fc4 100%); color:#fff; }   /* the site's accent / brand blue */
+.in-panel{ position:absolute; inset:0; will-change:transform; }
 .in-black{ background:#000; }
-/* big words: a sharp copy plus a motion-blurred copy (blurred once, then only faded) */
-.in-word{ position:relative; display:inline-block; font-size:clamp(40px, 11vw, 160px); font-weight:700; line-height:1; letter-spacing:-.035em; white-space:nowrap; will-change:transform; }
-.in-word.in-logo{ font-family:var(--font-display); font-size:clamp(60px, 16vw, 220px); font-weight:600; letter-spacing:-.02em; }
-.in-word > span{ display:block; will-change:opacity; }
-.in-word > .in-mb{ position:absolute; left:0; top:0; opacity:0; }
-.in-mb.x{ filter:url(#in-mbx); } .in-mb.y{ filter:url(#in-mby); }
+/* closing titles on the dark stage: each word is a thin brand-blue outline that then fills in from the left
+   (the fill is revealed by two opposite translations, so only transform animates) */
+.in-titles{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.in-title{ position:absolute; font-size:clamp(40px, 11vw, 160px); font-weight:700; line-height:1.05; letter-spacing:-.03em; white-space:nowrap; will-change:transform, opacity; }
+.in-title .ol{ display:block; color:transparent; -webkit-text-stroke:max(1px, .012em) #5b9bff; }
+.in-title .fw{ position:absolute; inset:0; overflow:hidden; will-change:transform; }
+.in-title .fw > span{ display:block; color:#eaf2ff; will-change:transform; }
+.in-bar{ position:absolute; width:max(3px, .7vw); height:clamp(36px, 9vw, 120px); border-radius:3px; background:#eaf2ff; will-change:transform, opacity; }
+/* the name: built letter by letter from the middle, then turned into glossy blue glass with a passing sheen */
+.in-logo-wrap{ position:absolute; display:inline-flex; align-items:baseline; font-family:var(--font-display); font-size:clamp(60px, 16vw, 220px); font-weight:600; line-height:1.1; letter-spacing:-.02em; white-space:nowrap; color:#eaf2ff; }
+.in-logo-wrap .lt{ display:inline-block; will-change:transform, opacity; }
+.in-logo-wrap .tx{ background-image:linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.95) 50%, rgba(255,255,255,0) 62%),
+    linear-gradient(100deg, #8ec5ff 0%, #e9f2ff 32%, #63d2ff 52%, #4f8ff7 76%, #a9c8ff 100%);
+  background-size:260% 100%, 100% 100%; background-position:135% 0, 0 0; -webkit-background-clip:text; background-clip:text; color:transparent; }
+.in-dot{ display:inline-block; width:.13em; height:.13em; margin-left:.07em; border-radius:50%; background:#4f8ff7; box-shadow:0 0 .3em rgba(79,143,247,.95); }
 .in-progress{ position:absolute; left:0; bottom:0; z-index:3; width:100%; height:2px; background:var(--accent); box-shadow:0 0 0 1px rgba(0,0,0,.25);
   transform:scaleX(0); transform-origin:0 50%; will-change:transform; pointer-events:none; }
 .in-skip{ position:absolute; right:calc(18px + env(safe-area-inset-right, 0px)); bottom:calc(18px + var(--safe-b)); z-index:4; display:flex; align-items:center; gap:7px;
@@ -1110,7 +1117,7 @@ const SITE = {
   //   Plays once per visit (browser-tab session). Add ?intro=1 to the address to watch it again. enabled:false turns it off.
   intro:{
     enabled:true,
-    speed:1,                              // 1 = like the reference (~11s). 1.25 = a quarter faster, 0.8 = slower
+    speed:1,                              // 1 = normal (~11.5s). 1.25 = a quarter faster, 0.8 = slower
     scenes:[                              // small = little line above (leave '' for none), big = main line
       { small:'',           big:"I'm Sayedul Islam Shuvo" },
       { small:'',           big:'Learner | Filmmaker' },
@@ -2378,7 +2385,7 @@ const introFinished = (function runIntro(){
       <svg width="0" height="0" style="position:absolute"><defs>
         <linearGradient id="in-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c1530"/><stop offset=".72" stop-color="#1b2c55"/><stop offset="1" stop-color="#2b4a8a"/></linearGradient>
         <radialGradient id="in-glowg"><stop offset="0" stop-color="#e8f1ff" stop-opacity=".95"/><stop offset=".3" stop-color="#7fb0ff" stop-opacity=".45"/><stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/></radialGradient>
-        </defs><filter id="in-mbx" x="-15%" y="0" width="130%" height="100%"><feGaussianBlur stdDeviation="18 0"/></filter><filter id="in-mby" x="0" y="-40%" width="100%" height="180%"><feGaussianBlur stdDeviation="0 16"/></filter></svg>
+        </defs></svg>
       <div class="in-beam"><div class="in-layer"></div></div>
       <div class="in-rig">
         <svg class="in-blur" viewBox="0 0 61 76"><rect width="41" height="76" rx="9" fill="#22407a"/></svg>
@@ -2435,8 +2442,6 @@ const introFinished = (function runIntro(){
     outCubic: t=> 1 - Math.pow(1 - t, 3),
     inOutSine: t=> -(Math.cos(Math.PI * t) - 1) / 2,
     inOutCubic: t=> t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
-    /* panels: a gentle start, a quick middle and a long soft landing, all in one smooth curve */
-    snap: bezier(.7, 0, .14, 1),
     /* spotlight swing: leans in softly, whips across, then drifts to rest (the drift is the "hold") */
     swing: bezier(.55, 0, .12, 1),
     /* the dash to the edge: picks up speed briefly, then glides */
@@ -2549,38 +2554,29 @@ const introFinished = (function runIntro(){
     return poses;
   }
 
-  /* full-screen word panels: the panel sweeps in, the word follows a beat later and settles */
-  const panel = (cls, inner)=>{ const p = document.createElement('div'); p.className = 'in-panel ' + cls; p.innerHTML = inner || ''; stage.appendChild(p); return p; };
-  const wordHTML = (txt, axis, extra)=> `<span class="in-word${extra || ''}"><span>${esc(txt)}</span><span class="in-mb ${axis}" aria-hidden="true">${esc(txt)}</span></span>`;
-  const DIRS = {
-    right:{ axis:'x', from:'translateX(100%)', lag:()=> `translateX(${vw * .2}px)` },
-    left: { axis:'x', from:'translateX(-100%)', lag:()=> `translateX(${-vw * .2}px)` },
-    top:  { axis:'y', from:'translateY(-100%)', lag:()=> `translateY(${-vh * .2}px)` },
-    bottom:{ axis:'y', from:'translateY(100%)', lag:()=> `translateY(${vh * .2}px)` }
-  };
-  /* the word trails its panel a little and settles ~0.3s later; it is only smeared while it moves fast */
-  function wordIn(p, dir, panelMs){
-    const w = p.querySelector('.in-word'), [sharp, smear] = w.children;
-    run(w, [{ transform:DIRS[dir].lag() }, { transform:'none' }], { duration:panelMs + 260, easing:'cubic-bezier(.16,1,.3,1)' });
-    run(smear, [{ opacity:1 }, { opacity:1, offset:.45 }, { opacity:0 }], { duration:panelMs * .75, easing:'ease-out' });
-    run(sharp, [{ opacity:0 }, { opacity:0, offset:.4 }, { opacity:1 }], { duration:panelMs * .75, easing:'ease-out' });
+  const panel = (cls)=>{ const p = document.createElement('div'); p.className = 'in-panel ' + cls; stage.appendChild(p); return p; };
+  /* long words (CINEMATOGRAPHER on a phone) shrink until they fit the given share of the screen width */
+  function fit(node, share){
+    const max = vw * share, width = node.offsetWidth;
+    if(width > max) node.style.fontSize = (parseFloat(getComputedStyle(node).fontSize) * max / width).toFixed(1) + 'px';
   }
-  /* long words (CINEMATOGRAPHER on a phone) shrink until they fit 88% of the screen width */
-  function fitWord(p){
-    const w = p.querySelector('.in-word'); if(!w) return;
-    const max = vw * .88, width = w.offsetWidth;
-    if(width > max) w.style.fontSize = (parseFloat(getComputedStyle(w).fontSize) * max / width).toFixed(1) + 'px';
+  /* a closing word: a thin outline, with a filled copy on top that is uncovered from the left */
+  function title(parent, word){
+    const w = document.createElement('div');
+    w.className = 'in-title';
+    w.innerHTML = `<span class="ol">${esc(word)}</span><span class="fw" aria-hidden="true"><span>${esc(word)}</span></span>`;
+    parent.appendChild(w);
+    fit(w, .88);
+    const fw = w.querySelector('.fw');
+    fw.style.transform = 'translateX(-101%)'; fw.firstChild.style.transform = 'translateX(101%)';
+    w.style.opacity = '0';
+    return w;
   }
-  async function slideIn(cls, dir, word, extra){
-    const p = panel(cls, word ? wordHTML(word, DIRS[dir].axis, extra) : '');
-    fitWord(p);
-    const fn = DIRS[dir].axis === 'x' ? 'translateX' : 'translateY', sign = (dir === 'right' || dir === 'bottom') ? 1 : -1;
-    const keys = [];
-    for(let i = 0; i <= 40; i++){ const u = i / 40; keys.push({ transform:`${fn}(${(sign * (1 - EASE.snap(u)) * 100).toFixed(2)}%)`, offset:u }); }
-    p.style.transform = DIRS[dir].from;
-    if(word) wordIn(p, dir, 400);
-    await run(p, keys, { duration:400, easing:'linear' });
-    return p;
+  function drawIn(w){
+    const fw = w.querySelector('.fw'), fill = { duration:460, delay:180, easing:'cubic-bezier(.65,0,.35,1)' };
+    run(w, [{ opacity:0, transform:'scale(1.05)' }, { opacity:1, transform:'none' }], { duration:300, easing:'cubic-bezier(.2,.8,.2,1)' });   // the outline draws in
+    run(fw, [{ transform:'translateX(-101%)' }, { transform:'none' }], fill);                                                                 // then fills, left to right
+    run(fw.firstChild, [{ transform:'translateX(101%)' }, { transform:'none' }], fill);
   }
 
   async function play(){
@@ -2592,9 +2588,8 @@ const introFinished = (function runIntro(){
     const words = (C.words || []).filter(Boolean);
     /* timings below are measured from the reference clip (60 fps), so the intro moves on the same beats */
     const sweepMs = i=> i === 1 ? 1100 : (i === scenes.length - 1 ? 650 : 1000);
-    let total = 1250 + 400 + 700 + 500 + 300 + 700 + 120 + 400 + 850 + 420;
+    let total = 1250 + 400 + 700 + 500 + 300 + 700 + 120 + 380 + words.length * 800 + 1700 + 420;
     for(let i = 1; i < scenes.length; i++) total += sweepMs(i);
-    if(words.length) total += 400 + 600 + (words.length - 1) * 800;
     const clock = progress.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:D(total), easing:'linear', fill:'forwards' });
     /* every step starts at a fixed time on the intro's own clock (the progress bar), so small per-step delays
        never pile up: if one step ends late, the pause before the next simply gets shorter */
@@ -2662,39 +2657,75 @@ const introFinished = (function runIntro(){
     cur = edge;
     t += 1120;
 
-    /* 6) a black panel slides in from the right and shoves the lamp off the left edge; the first word rides in */
-    if(words.length){
-      await until(t);
-      const p = panel('in-dark', wordHTML(words[0], 'x'));
-      fitWord(p);
-      const n = 30, rigKeys = [], panelKeys = [];
-      for(let i = 0; i <= n; i++){
-        const u = i / n, e = vw * (1 - EASE.snap(u));
-        panelKeys.push({ transform:`translateX(${e}px)`, offset:u });
-        rigKeys.push({ transform:rigT({ x:Math.min(cur.x, e), y:cur.y, a:0 }), offset:u });
-      }
-      p.style.transform = `translateX(${vw}px)`;
-      wordIn(p, 'right', 400);
-      run(rig, rigKeys, { duration:400, easing:'linear' });
-      await run(p, panelKeys, { duration:400, easing:'linear' });
-      rig.style.visibility = 'hidden'; beamEl.style.visibility = 'hidden';
-      t += 1000;
-    }
-
-    /* 7) the other words: from the top, then the left, ... alternating brand-blue / navy panels */
-    const ORDER = ['top', 'left'];
-    let blue = true;
-    for(let i = 1; i < words.length; i++){
-      await until(t);
-      await slideIn(blue ? 'in-blue' : 'in-dark', ORDER[(i - 1) % ORDER.length], words[i]);
-      blue = !blue;
-      t += 800;
-    }
-
-    /* 8) the logo drops in on its own panel, holds, then a black wipe hands over to the site */
+    /* 6) the light flickers out and the lamp slides away off the right edge, leaving a dark stage */
     await until(t);
-    await slideIn(blue ? 'in-blue' : 'in-dark', 'top', String(C.logo || SITE.name), ' in-logo');
-    await until(t + 1250);
+    const OFF = [1, .25, .75, .1, .5, 0];
+    run(beamEl, OFF.map(o=> ({ opacity:o })), { duration:340, easing:'linear' });
+    run(glow, OFF.map(o=> ({ opacity:o })), { duration:340, easing:'linear' });
+    run(lensFace, OFF.map(o=> ({ opacity:.25 + .75 * o })), { duration:340, easing:'linear' });
+    await until(t + 160);
+    motionBlur(220, .5);
+    await move(path(cur, { x:vw + 140 * k, y:cur.y, a:0 }, EASE.inQuad, null, 16), 220, false);
+    rig.style.visibility = 'hidden'; beamEl.style.visibility = 'hidden';
+    t += 380;
+
+    /* 7) the words: each is drawn as a thin brand-blue outline, then filled in from left to right;
+          the previous word lifts away as the next one arrives */
+    const titles = document.createElement('div');
+    titles.className = 'in-titles';
+    stage.appendChild(titles);
+    let last = null;
+    for(const word of words){
+      await until(t);
+      if(last){ const old = last; run(old, [{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(-22%)' }], { duration:180, easing:'ease-in' }).then(()=> old.remove()); }
+      await until(t + 120);                            // the old word is gone before the new outline starts
+      last = title(titles, word);
+      drawIn(last);
+      t += 800;                                        // outline 0.3s, filled by ~0.6s, then a beat to read it
+    }
+
+    /* 8) the last word squeezes into a single bar (reference 2), which tips and rights itself ... */
+    await until(t);
+    if(last){ await run(last, [{ transform:'none' }, { transform:'scaleX(.015)' }], { duration:260, easing:'cubic-bezier(.55,0,.75,.35)' }); last.remove(); }
+    const bar = document.createElement('div');
+    bar.className = 'in-bar';
+    titles.appendChild(bar);
+    run(bar, [{ transform:'rotate(0deg)' }, { transform:'rotate(-24deg)', offset:.45 }, { transform:'rotate(0deg)' }], { duration:300, easing:'ease-in-out' });
+
+    /* ... and the name grows out of it from the middle outwards, letter by letter (U, then H V, then S O) */
+    const logo = String(C.logo || SITE.name);
+    const wrap = document.createElement('div');
+    wrap.className = 'in-logo-wrap';
+    wrap.innerHTML = [...logo].map(ch=> `<span class="lt">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('') + '<span class="in-dot"></span>';
+    titles.appendChild(wrap);
+    fit(wrap, .86);
+    const letters = [...wrap.querySelectorAll('.lt')], dot = wrap.querySelector('.in-dot');
+    const wr = wrap.getBoundingClientRect(), centre = wr.left + (wr.width - dot.offsetWidth) / 2, mid = (letters.length - 1) / 2;
+    letters.forEach(s=> s.style.opacity = '0'); dot.style.opacity = '0';
+    await until(t + 420);
+    run(bar, [{ opacity:1 }, { opacity:0 }], { duration:180 }).then(()=> bar.remove());
+    letters.forEach((s, i)=>{
+      const r = s.getBoundingClientRect(), from = centre - (r.left + r.width / 2);
+      run(s, [{ opacity:1, transform:`translateX(${from.toFixed(1)}px) scaleX(.06)` }, { opacity:1, transform:'none' }],
+        { duration:360, delay:Math.floor(Math.abs(i - mid) + .01) * 120, easing:'cubic-bezier(.2,.8,.2,1)' });
+    });
+    run(dot, [{ opacity:0, transform:'scale(0)' }, { opacity:1, transform:'scale(1.4)', offset:.6 }, { opacity:1, transform:'none' }],
+      { duration:360, delay:480, easing:'ease-out' });
+
+    /* 9) the name turns into glossy brand-blue glass and a sheen of light runs across it (reference 1) */
+    await until(t + 1000);
+    const gloss = document.createElement('div');
+    gloss.className = 'in-logo-wrap';
+    gloss.style.fontSize = wrap.style.fontSize;
+    gloss.innerHTML = `<span class="tx">${esc(logo)}</span><span class="in-dot"></span>`;
+    gloss.style.opacity = '0';
+    titles.appendChild(gloss);
+    run(gloss, [{ opacity:0 }, { opacity:1 }], { duration:300 });                     // the glass version lands on top first,
+    run(wrap, [{ opacity:1 }, { opacity:0 }], { duration:140, delay:240 }).then(()=> wrap.remove());   // then the plain one underneath goes
+    run(gloss.firstChild, [{ backgroundPosition:'135% 0, 0 0' }, { backgroundPosition:'-35% 0, 0 0' }], { duration:900, delay:60, easing:'cubic-bezier(.4,0,.2,1)' });
+
+    /* 10) hold, then a black wipe hands over to the site */
+    await until(t + 1700);
     await run(panel('in-black'), [{ transform:'translateY(100%)' }, { transform:'none' }], { duration:420, easing:'cubic-bezier(.65,0,.35,1)' });   // pure black = the site's own black veil
   }
 
