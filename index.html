@@ -192,13 +192,15 @@ button{font-family:inherit;}
 
 /* ============================= FOLDERS ============================= */
 #folders{ position:fixed; top:56px; left:26px; display:flex; flex-direction:column; gap:26px; z-index:20; padding-top:var(--safe-t); }
+/* short screens (phones in landscape, small browser windows): folders wrap into a second column instead of sliding under the dock */
+#folders{ flex-wrap:wrap; align-content:flex-start; column-gap:14px; max-height:calc(100vh - 166px); max-height:calc(100dvh - 166px); }
 .folder{
   width:96px; display:flex; flex-direction:column; align-items:center; gap:7px; cursor:default;
   padding:8px 6px; border-radius:9px; border:1px solid transparent;
   transition:background .15s ease, border-color .15s ease, transform .15s cubic-bezier(.2,.8,.3,1);
   animation:folderIn 1.2s cubic-bezier(.16,1,.3,1) backwards;
 }
-.folder:nth-child(1){ animation-delay:2.1s; } .folder:nth-child(2){ animation-delay:2.27s; } .folder:nth-child(3){ animation-delay:2.44s; } .folder:nth-child(4){ animation-delay:2.61s; }
+.folder:nth-child(1){ animation-delay:2.1s; } .folder:nth-child(2){ animation-delay:2.27s; } .folder:nth-child(3){ animation-delay:2.44s; } .folder:nth-child(4){ animation-delay:2.61s; } .folder:nth-child(5){ animation-delay:2.78s; }
 @keyframes folderIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
 .folder:hover{ transform:translateY(-2px); background:rgba(255,255,255,.05); }
 .folder.selected{ background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.1); }
@@ -558,7 +560,7 @@ button{font-family:inherit;}
   .chip-row{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
   .chip-row::-webkit-scrollbar{ display:none; }
   .search-box{ flex:1; min-width:0; }
-  #folders{ top:50px; left:12px; gap:14px; }
+  #folders{ top:50px; left:12px; gap:14px; max-height:calc(100vh - 150px - var(--safe-t) - var(--safe-b)); max-height:calc(100dvh - 150px - var(--safe-t) - var(--safe-b)); }
   .folder{ width:80px; }
   .proj-grid{ grid-template-columns:1fr 1fr; gap:12px; padding:12px; }
   .gal-grid{ gap:10px; padding:12px; }
@@ -593,6 +595,12 @@ button{font-family:inherit;}
   .proj-grid{ grid-template-columns:1fr; }
   .gal-grid{ grid-template-columns:1fr 1fr; }
 }
+/* small phones (≤380px): slimmer dock icons so all 8 fit on screen */
+@media (max-width:380px){
+  #dock{ padding:5px; }
+  .dock-item{ width:34px; }
+  .dock-sep{ margin:0 2px; }
+}
 
 .icon{ display:inline-flex; }
 .hidden{ display:none !important; }
@@ -616,6 +624,45 @@ button{font-family:inherit;}
 .avail-badge.busy{ background:rgba(242,161,84,.12); color:#f2b878; border-color:rgba(242,161,84,.28); }
 .avail-badge.busy .avail-dot{ background:#f2a154; box-shadow:0 0 6px #f2a154; }
 .social-empty{ grid-column:1 / -1; text-align:center; padding:34px 10px; color:var(--text-3); font-size:13px; }
+
+/* ---- Showreel ---- */
+.reel-wrap{ padding:16px; display:flex; flex-direction:column; gap:16px; }
+.reel-stage{ position:relative; flex:0 0 auto; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background-color:#05070c; border:1px solid var(--hairline-strong); box-shadow:0 24px 50px -24px rgba(0,0,0,.8); animation:cardIn .8s cubic-bezier(.16,1,.3,1) .2s backwards; }
+.reel-stage::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(0deg, rgba(4,6,12,.9) 0%, rgba(4,6,12,.12) 55%, rgba(4,6,12,.3) 100%); }
+.reel-play{ position:absolute; top:50%; left:50%; z-index:3; width:68px; height:68px; margin:-34px 0 0 -34px; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.14); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:transform .25s cubic-bezier(.16,1,.3,1), background .2s ease; }
+.reel-play svg{ width:24px; height:24px; margin-left:3px; fill:currentColor; }
+.reel-play:hover{ transform:scale(1.08); background:rgba(255,255,255,.24); }
+.reel-play::before{ content:''; position:absolute; inset:-8px; border-radius:50%; border:1px solid rgba(255,255,255,.28); animation:reelPulse 2.6s ease-out infinite; pointer-events:none; }
+@keyframes reelPulse{ from{ opacity:.85; transform:scale(.9); } to{ opacity:0; transform:scale(1.35); } }
+.reel-stage.empty .reel-play{ opacity:.6; }
+.reel-stage.empty .reel-play::before{ display:none; }
+.reel-badge{ position:absolute; top:14px; left:14px; z-index:2; display:inline-flex; align-items:center; gap:7px; font-size:11px; padding:5px 11px; border-radius:20px; color:#f6d6b4; background:rgba(20,12,4,.55); border:1px solid rgba(242,161,84,.35); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.reel-badge i{ width:6px; height:6px; border-radius:50%; background:var(--amber); box-shadow:0 0 6px var(--amber); animation:ctPulse 2.4s ease-in-out infinite; }
+.reel-cap{ position:absolute; left:18px; right:18px; bottom:16px; z-index:2; pointer-events:none; }
+.reel-kicker{ font-size:10.5px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:#8fb6ff; }
+.reel-title{ margin-top:4px; font-family:var(--font-display); font-size:26px; font-weight:600; color:#fff; text-shadow:0 3px 12px rgba(0,0,0,.6); }
+.reel-stage.playing::after, .reel-stage.playing .reel-play, .reel-stage.playing .reel-cap, .reel-stage.playing .reel-badge{ display:none; }
+.reel-info{ padding:0 4px 6px; animation:ctIn .8s cubic-bezier(.16,1,.3,1) .35s backwards; }
+.reel-meta{ font-size:12px; color:var(--text-2); font-variant-numeric:tabular-nums; }
+.reel-tagline{ max-width:62ch; margin:8px 0 0; font-size:13.5px; line-height:1.7; color:#d3d2ce; }
+.reel-sec{ margin:18px 0 9px; font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-3); }
+.reel-feat{ display:flex; flex-wrap:wrap; gap:8px; }
+.reel-chip{ display:flex; align-items:center; gap:9px; padding:6px 12px 6px 6px; border-radius:10px; border:1px solid var(--hairline-strong); background:rgba(255,255,255,.03); color:#e5e4e0; font:inherit; font-size:12.5px; text-align:left; cursor:pointer; transition:border-color .15s ease, background .15s ease, transform .12s ease; }
+.reel-chip:hover{ border-color:var(--accent); background:rgba(255,255,255,.06); }
+.reel-chip:active{ transform:scale(.97); }
+.reel-chip-sw{ width:34px; height:22px; flex:0 0 auto; border-radius:5px; }
+.reel-chip small{ margin-left:4px; font-size:10.5px; color:var(--text-3); }
+.reel-cta{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.reel-ghost{ padding:11px 20px; border-radius:9px; border:1px solid var(--hairline-strong); background:rgba(255,255,255,.04); color:#e8eefc; font:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:border-color .15s ease, background .15s ease; }
+.reel-ghost:hover{ border-color:var(--accent); background:rgba(255,255,255,.08); }
+.reel-play:focus-visible, .reel-chip:focus-visible, .reel-ghost:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:760px){
+  .reel-wrap{ padding:12px; gap:14px; }
+  .reel-title{ font-size:20px; }
+  .reel-play{ width:56px; height:56px; margin:-28px 0 0 -28px; }
+  .reel-cta > *{ flex:1 1 auto; justify-content:center; }
+}
+@media (prefers-reduced-motion: reduce){ .reel-stage, .reel-info, .reel-play::before, .reel-badge i{ animation:none !important; } }
 
 /* ===== premium open animations: Social Media & Contact ===== */
 @keyframes ctIn{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
@@ -701,6 +748,7 @@ button{font-family:inherit;}
     <div class="mb-left">
       <div class="mb-item creator">Sayedul Islam Shuvo</div>
       <div class="mb-item" data-menu="file">File<div class="mb-dropdown" data-dropdown="file">
+        <div class="mb-drop-item" data-open="showreel">Open Showreel <span class="kbd">⌥5</span></div>
         <div class="mb-drop-item" data-open="portfolio">Open Portfolio <span class="kbd">⌥1</span></div>
         <div class="mb-drop-item" data-open="gallery">Open Gallery <span class="kbd">⌥2</span></div>
         <div class="mb-drop-item" data-open="contact">Open Contact <span class="kbd">⌥3</span></div>
@@ -732,6 +780,34 @@ button{font-family:inherit;}
   </div>
 
   <div id="folders">
+    <div class="folder" data-open="showreel" data-folder="showreel">
+<div class="folder-icon-wrap">
+        <svg width="54" height="44" viewBox="0 0 62 50">
+          <defs>
+            <linearGradient id="bg-fld-showreel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5fd4ff"/><stop offset=".55" stop-color="#2196f0"/><stop offset="1" stop-color="#0d6fd6"/>
+            </linearGradient>
+            <linearGradient id="tabgrad-fld-showreel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7fe0ff"/><stop offset="1" stop-color="#39b3f2"/>
+            </linearGradient>
+            <linearGradient id="gloss-fld-showreel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="clip-fld-showreel"><path d="M4,10 C4,7.79 5.79,6 8,6 L22,6 C23.11,6 24.16,6.5 24.86,7.36 L28.14,11.14 C28.84,12 29.89,12.5 31,12.5 L56,12.5 C58.21,12.5 60,14.29 60,16.5 L60,42 C60,44.21 58.21,46 56,46 L8,46 C5.79,46 4,44.21 4,42 Z"/></clipPath>
+          </defs>
+          <path d="M4,10 C4,7.79 5.79,6 8,6 L22,6 C23.11,6 24.16,6.5 24.86,7.36 L28.14,11.14 C28.84,12 29.89,12.5 31,12.5 L56,12.5 C58.21,12.5 60,14.29 60,16.5 L60,42 C60,44.21 58.21,46 56,46 L8,46 C5.79,46 4,44.21 4,42 Z" fill="url(#bg-fld-showreel)"/>
+          <g clip-path="url(#clip-fld-showreel)">
+            <rect x="4" y="6" width="26" height="8" fill="url(#tabgrad-fld-showreel)"/>
+            <rect x="4" y="13.5" width="56" height="4.5" rx="1.5" fill="#f4faff" opacity=".92"/>
+          </g>
+          <path d="M4,10 C4,7.79 5.79,6 8,6 L22,6 C23.11,6 24.16,6.5 24.86,7.36 L28.14,11.14 C28.84,12 29.89,12.5 31,12.5 L56,12.5 C58.21,12.5 60,14.29 60,16.5 L60,42 C60,44.21 58.21,46 56,46 L8,46 C5.79,46 4,44.21 4,42 Z" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".6"/>
+          <path d="M4,10 C4,7.79 5.79,6 8,6 L22,6 C23.11,6 24.16,6.5 24.86,7.36 L28.14,11.14 C28.84,12 29.89,12.5 31,12.5 L56,12.5 C58.21,12.5 60,14.29 60,16.5 L60,42 C60,44.21 58.21,46 56,46 L8,46 C5.79,46 4,44.21 4,42 Z" fill="url(#gloss-fld-showreel)" opacity=".5"/>
+          <path d="M28.5 24.5v12l9.5-6z" fill="#fff" opacity=".9"/>
+        </svg>
+
+      </div>
+      <div class="folder-label">SHOWREEL</div>
+    </div>
     <div class="folder" data-open="portfolio" data-folder="portfolio">
 <div class="folder-icon-wrap">
         <svg width="54" height="44" viewBox="0 0 62 50">
@@ -848,6 +924,12 @@ button{font-family:inherit;}
     <div id="dock">
       <span class="dock-indicator" id="dockIndicator"></span>
       <div class="dock-apps" id="dockApps">
+        <div class="dock-item" data-open="showreel" data-dock="showreel">
+          <span class="dock-tip">Showreel</span>
+          <span class="dock-ic-chip dic-showreel"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3v5.4l4.5-2.7z"/></svg></span>
+          <span class="dock-label">Showreel</span>
+          <span class="dock-dot"></span>
+        </div>
         <div class="dock-item" data-open="portfolio" data-dock="portfolio">
           <span class="dock-tip">Portfolio</span>
           <span class="dock-ic-chip dic-portfolio"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 9.5v9.5a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5"/><path d="M10 20v-6h4v6"/></svg></span>
@@ -892,6 +974,7 @@ button{font-family:inherit;}
   </div>
 
   <div class="ctx-menu" id="ctxMenu">
+    <div class="ctx-item" data-open="showreel">Play Showreel</div>
     <div class="ctx-item" data-open="portfolio">Open Portfolio</div>
     <div class="ctx-item" data-open="gallery">Open Photo Gallery</div>
     <div class="ctx-item" data-open="contact">Open Contact</div>
@@ -917,7 +1000,7 @@ button{font-family:inherit;}
 /* =====================================================================
    ✏️  EDIT YOUR CONTENT HERE
    Everything visitors see comes from three places in this file:
-     1) SITE            – your name, email, social links, About text   (right below)
+     1) SITE            – your name, email, social links, showreel, About text   (right below)
      2) portfolioData   – your video / film projects                   (further down)
      3) galleryData     – your photographs                             (further down)
    Tip: press Ctrl+F and search for the names above to jump to each one.
@@ -942,6 +1025,17 @@ const SITE = {
     github:'https://github.com/msishuvo10'
   },
 
+  // ← YOUR SHOWREEL (SHOWREEL folder / first dock icon / Alt+5). Paste a YouTube, Vimeo or .mp4 link into video:''.
+  //   While video is '' visitors see a "Showreel coming soon" poster instead of a player.
+  showreel:{
+    video:'',                             // e.g. 'https://www.youtube.com/watch?v=XXXXXXXXXXX'  or  'https://vimeo.com/123456789'
+    poster:'',                            // optional 16:9 cover picture, e.g. 'assets/showreel.jpg' (YouTube links get their own thumbnail automatically)
+    title:'Showreel 2026',
+    tagline:'A short cut of recent edits, colour grades and motion work: the quickest way to see how I shape a story.',
+    year:'2026',
+    duration:'',                          // e.g. '1:45'
+    featured:['p1','p3','p5']             // ids from portfolioData below, shown as "Featured in this reel"
+  },
 
   about:{
     philosophy:'I treat editing as the last act of writing — a way of finding rhythm, withholding just enough, and letting a cut breathe. Every project starts with the question of what the audience should feel one second before they understand why.',
@@ -989,15 +1083,32 @@ function projRatio(p){
 }
 const projShapeFixed = (p)=> !!(p.format || p.ratio || /youtube\.com\/shorts\//i.test(p.video||''));
 function bgLayers(img, grad){ return img ? `url('${String(img).replace(/'/g,'%27')}') center/cover no-repeat, ${grad}` : grad; }
-/* turns a YouTube / Vimeo / .mp4 link into a player */
+/* YouTube video id from any watch / embed / shorts / youtu.be link ('' if it is not YouTube) */
+function youtubeId(url){
+  const m = String(url||'').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : '';
+}
+/* turns a YouTube / Vimeo / .mp4 link into a player (enablejsapi lets pauseVideos() pause YouTube) */
 function videoEmbed(url){
   if(!url) return '';
-  let m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
-  if(m) return `<iframe class="pm-video" src="https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0" title="Project video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-  m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  const yt = youtubeId(url);
+  if(yt) return `<iframe class="pm-video" src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&enablejsapi=1" title="Project video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  const m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
   if(m) return `<iframe class="pm-video" src="https://player.vimeo.com/video/${m[1]}?autoplay=1" title="Project video" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
   if(/\.(mp4|webm|mov)(\?.*)?$/i.test(url)) return `<video class="pm-video" src="${esc(url)}" controls autoplay playsinline></video>`;
   return '';
+}
+/* pauses every player inside a window (used when it is minimised or closed, so no sound keeps playing) */
+function pauseVideos(root){
+  if(!root) return;
+  root.querySelectorAll('video.pm-video').forEach(v=>{ try{ v.pause(); }catch(e){} });
+  root.querySelectorAll('iframe.pm-video').forEach(f=>{
+    try{
+      const src = f.src || '';
+      if(src.startsWith('https://www.youtube-nocookie.com/')) f.contentWindow.postMessage(JSON.stringify({event:'command', func:'pauseVideo', args:''}), 'https://www.youtube-nocookie.com');
+      else if(src.startsWith('https://player.vimeo.com/')) f.contentWindow.postMessage(JSON.stringify({method:'pause'}), 'https://player.vimeo.com');
+    }catch(e){}
+  });
 }
 function avatarHTML(size){
   const st = size ? `width:${size}px;height:${size}px;` : '';
@@ -1051,11 +1162,12 @@ const galleryData = [
   { id:'g2', src:'photos/01.solitudeinmonochrome.jpg', title:'Solitude in Monochrome', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g3', src:'photos/02.flower.jpg', title:'Silent Flower', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g4', src:'photos/03.sky.jpg', title:'Sky', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
-  { id:'g5', src:'photos/04.abord.jpg', title:'A Bird', cat:'Fine Art', cam:'BMPCC 6K', lens:'18mm T2.1', ap:'T2.8', ss:'1/48s', iso:'ISO 400', loc:'Sylhet', color:'#1f3a2e' },
-  { id:'g6', src:'photos/05.manface.jpg', title:'Monsoon Glass', cat:'Documentary', cam:'Fujifilm X-Pro3', lens:'23mm f2', ap:'f2', ss:'1/1000s', iso:'ISO 160', loc:'Dhaka', color:'#22303a' },
-  { id:'g7', src:'photos/06.hand.jpg', title:'Backlot Crew', cat:'Behind The Scenes', cam:'Sony FX3', lens:'35mm f1.8', ap:'f2.2', ss:'1/250s', iso:'ISO 320', loc:'Backlot 2', color:'#332a1f' },
+  // g5, g6, g7, g9: camera details are temporary (copied from the photos above) – replace with the real ones
+  { id:'g5', src:'photos/04.abird.jpg', title:'A Bird', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
+  { id:'g6', src:'photos/05.manface.jpg', title:'Window Seat', cat:'Documentary', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
+  { id:'g7', src:'photos/06.hand.jpg', title:'Last Reach', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g8', contest:'Sample Exhibition · 2024', title:'Reed Marsh', cat:'Fine Art', cam:'Sony A7S III', lens:'16-35mm f2.8', ap:'f8', ss:'1/125s', iso:'ISO 100', loc:'Sundarbans', color:'#22331f' },
-  { id:'g9', src:'photos/07.man.jpg', title:'Turn of Event', cat:'Documentary', cam:'Sony FX3', lens:'24-70mm f2.8', ap:'f2.8', ss:'1/200s', iso:'ISO 640', loc:'Dhaka', color:'#332025' },
+  { id:'g9', src:'photos/07.man.jpg', title:'Monsoon Walk', cat:'Documentary', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g10', title:'Amber Tea Stall', cat:'Street', cam:'Fujifilm X-Pro3', lens:'50mm f2', ap:'f2', ss:'1/160s', iso:'ISO 800', loc:'Old Dhaka', color:'#3a2a12' },
   { id:'g11', title:'Halide Test', cat:'Conceptual', cam:'BMPCC 6K', lens:'35mm T1.5', ap:'T2', ss:'1/48s', iso:'ISO 200', loc:'Studio 1', color:'#241f33' },
   { id:'g12', title:'Study, Profile', cat:'Fine Art', cam:'Sony A7S III', lens:'135mm f1.8', ap:'f2', ss:'1/400s', iso:'ISO 100', loc:'Dhaka', color:'#332222' },
@@ -1199,9 +1311,9 @@ document.addEventListener('scroll', closeCtx, true);
 
 /* ============================= WINDOW SYSTEM ============================= */
 const layer = document.getElementById('windows-layer');
-const WIN_TITLES = { portfolio:'Portfolio', gallery:'Photo Gallery', contact:'Contact', social:'Social Media', about:'About Sayedul', shortcuts:'Keyboard Shortcuts' };
-const DOCK_ICON = { portfolio:'🎞️', gallery:'📷', contact:'✉️', social:'🔗', about:'ℹ️', shortcuts:'⌨️' };
-const DOCK_IDS = ['portfolio','gallery','contact','social','about'];
+const WIN_TITLES = { showreel:'Showreel', portfolio:'Portfolio', gallery:'Photo Gallery', contact:'Contact', social:'Social Media', about:'About Sayedul', shortcuts:'Keyboard Shortcuts' };
+const DOCK_ICON = { showreel:'▶️', portfolio:'🎞️', gallery:'📷', contact:'✉️', social:'🔗', about:'ℹ️', shortcuts:'⌨️' };
+const DOCK_IDS = ['showreel','portfolio','gallery','contact','social','about'];
 
 function openWindow(id){
   bounceDockIcon(id);
@@ -1215,8 +1327,8 @@ function openWindow(id){
   el.dataset.win = id;
   el.tabIndex = -1; el.setAttribute('role','dialog'); el.setAttribute('aria-label', WIN_TITLES[id] || id);
   const isMobile = window.innerWidth <= 760;
-  const baseW = {portfolio:640, gallery:620, contact:600, social:520, about:560, shortcuts:460}[id] || 560;
-  const baseH = {portfolio:480, gallery:460, contact:420, social:340, about:480, shortcuts:420}[id] || 420;
+  const baseW = {showreel:760, portfolio:640, gallery:620, contact:600, social:520, about:560, shortcuts:460}[id] || 560;
+  const baseH = {showreel:560, portfolio:480, gallery:460, contact:420, social:340, about:480, shortcuts:420}[id] || 420;
   const offset = (state.openOrder.length % 6) * 26;
   /* keep the title bar below the menu bar and the window above the dock, also on short screens (phones in landscape) */
   const TOP_MIN = 36, DOCK_RESERVE = 90;
@@ -1255,6 +1367,7 @@ function openWindow(id){
 function closeWindow(id){
   const w = state.windows[id];
   if(!w) return;
+  pauseVideos(w.el);   /* silence it now, not after the close animation */
   w.closed = true;
   delete state.windows[id];
   state.openOrder = state.openOrder.filter(x=>x!==id);
@@ -1269,6 +1382,7 @@ function closeAllWindows(){ Object.keys(state.windows).forEach(closeWindow); }
 
 function minimizeWindow(id){
   const w = state.windows[id]; if(!w) return;
+  pauseVideos(w.el);
   const _d = document.querySelector(`.dock-item[data-dock="${id}"]`);
   if(_d){ const r = _d.getBoundingClientRect(), wr = w.el.getBoundingClientRect(); w.el.style.transformOrigin = `${r.left + r.width/2 - wr.left}px ${r.top + r.height/2 - wr.top}px`; }
   w.el.style.transition = 'transform .6s cubic-bezier(.5,0,.15,1), opacity .45s ease';
@@ -1476,6 +1590,7 @@ document.querySelectorAll('.dock-item, .dock-circle').forEach(it=>{
 
 /* ============================= WINDOW BODY RENDERERS ============================= */
 function renderWindowBody(id){
+  if(id==='showreel') return renderShowreel();
   if(id==='portfolio') return renderPortfolio();
   if(id==='gallery') return renderGallery();
   if(id==='contact') return renderContact();
@@ -1943,12 +2058,69 @@ function renderAbout(){
   </div>`;
 }
 
+/* ---- Showreel ---- */
+function renderShowreel(){
+  const R = SITE.showreel || {};
+  const yt = youtubeId(R.video);
+  const cover = R.poster || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
+  const stageBg = bgLayers(cover, 'radial-gradient(ellipse at 28% 18%, rgba(79,143,247,.28), transparent 55%), linear-gradient(160deg, #18264a, #07090f 85%)');
+  const hasVideo = !!videoEmbed(R.video);
+  const meta = [R.year, R.duration, 'Edited by ' + SITE.name].filter(Boolean).map(esc).join(' · ');
+  const featured = (R.featured || []).map(id=> portfolioData.find(p=> p.id===id)).filter(Boolean);
+  return `<div class="reel-wrap">
+    <div class="reel-stage${hasVideo ? '' : ' empty'}" style="background:${stageBg}">
+      ${hasVideo ? '' : '<div class="reel-badge"><i></i>Showreel coming soon</div>'}
+      <button class="reel-play" type="button" data-reel-play aria-label="${hasVideo ? 'Play showreel' : 'Showreel coming soon'}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>
+      </button>
+      <div class="reel-cap">
+        <div class="reel-kicker">Showreel${R.year ? ' · ' + esc(R.year) : ''}</div>
+        <div class="reel-title">${esc(R.title || 'Showreel')}</div>
+      </div>
+    </div>
+    <div class="reel-info">
+      <div class="reel-meta">${meta}</div>
+      ${R.tagline ? `<p class="reel-tagline">${esc(R.tagline)}</p>` : ''}
+      ${featured.length ? `
+      <div class="reel-sec">Featured in this reel</div>
+      <div class="reel-feat">${featured.map(p=>`
+        <button class="reel-chip" type="button" data-feat="${esc(p.id)}">
+          <span class="reel-chip-sw" style="background:${pGrad(p)}"></span>
+          <span>${esc(p.title)} <small>${esc(p.cat)}</small></span>
+        </button>`).join('')}
+      </div>` : ''}
+      <div class="reel-cta">
+        <button class="send-btn" type="button" data-go="portfolio">Browse all projects</button>
+        <button class="reel-ghost" type="button" data-go="contact">Work with me</button>
+      </div>
+    </div>
+  </div>`;
+}
+function bindShowreelEvents(root){
+  const stage = root.querySelector('.reel-stage');
+  root.querySelector('[data-reel-play]').addEventListener('click', ()=>{
+    const v = videoEmbed((SITE.showreel || {}).video);
+    if(!v){ toast('Showreel coming soon'); return; }
+    if(stage.classList.contains('playing')) return;
+    stage.classList.add('playing');
+    stage.insertAdjacentHTML('beforeend', v);
+  });
+  /* leaving for another window pauses the reel, so two videos never play at once */
+  root.querySelectorAll('[data-feat]').forEach(b=> b.addEventListener('click', ()=>{
+    pauseVideos(root);
+    openWindow('portfolio');
+    setTimeout(()=> openProjectModal(b.dataset.feat), 120);
+  }));
+  root.querySelectorAll('[data-go]').forEach(b=> b.addEventListener('click', ()=>{ pauseVideos(root); openWindow(b.dataset.go); }));
+}
+
 /* ---- Shortcuts ---- */
 function renderShortcuts(){
   const rows = [
     ['⌘K / Ctrl+K','Open Spotlight Search'],
     ['Alt+W / ⌥W','Close the active window'],
     ['Alt+1–4 / ⌥1–4','Quick-launch Portfolio, Gallery, Contact, Social'],
+    ['Alt+5 / ⌥5','Open the Showreel'],
     ['Tab · Enter · ↑ ↓','Move around and open things with the keyboard'],
     ['ESC','Close modals, lightbox, or command palette'],
     ['← / →','Navigate the fullscreen lightbox'],
@@ -1961,6 +2133,7 @@ function renderShortcuts(){
 }
 
 function postRenderInit(id, el){
+  if(id==='showreel') bindShowreelEvents(el);
   if(id==='portfolio') bindPortfolioEvents(el);
   if(id==='gallery') bindGalleryEvents(el);
   if(id==='contact') bindContactEvents(el);
@@ -1977,6 +2150,7 @@ function a11yIndex(root){
 let cmdkEl = null, cmdkSel = 0, cmdkItems = [];
 function buildIndex(){
   const idx = [];
+  idx.push({icon:'▶️', title:'Showreel', meta:'Video', action:()=>openWindow('showreel')});
   idx.push({icon:'🎞️', title:'Portfolio', meta:'Folder', action:()=>openWindow('portfolio')});
   idx.push({icon:'📷', title:'Photo Gallery', meta:'Folder', action:()=>openWindow('gallery')});
   idx.push({icon:'✉️', title:'Contact', meta:'Folder', action:()=>openWindow('contact')});
@@ -2078,7 +2252,7 @@ document.getElementById('dockSpotlight').addEventListener('click', openSpotlight
 })();
 
 /* ============================= DEEP LINKS (#portfolio, #gallery …) ============================= */
-const HASH_WINS = ['portfolio','gallery','contact','social','about'];
+const HASH_WINS = ['showreel','portfolio','gallery','contact','social','about'];
 function syncHash(){
   try{
     const top = topWindowId();
@@ -2099,7 +2273,7 @@ document.addEventListener('keydown', (e)=>{
   if(mod && e.key.toLowerCase()==='k'){ e.preventDefault(); if(cmdkEl) closeSpotlight(); else openSpotlight(); return; }
   /* Alt / Option shortcuts (Ctrl/⌘+W and Ctrl/⌘+1-4 are left to the browser's own tabs) */
   if(e.altKey && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){
-    const altMap = { Digit1:'portfolio', Digit2:'gallery', Digit3:'contact', Digit4:'social' };
+    const altMap = { Digit1:'portfolio', Digit2:'gallery', Digit3:'contact', Digit4:'social', Digit5:'showreel' };
     if(altMap[e.code]){ e.preventDefault(); openWindow(altMap[e.code]); return; }
     if(e.code==='KeyW'){ const top = topWindowId(); if(top){ e.preventDefault(); closeWindow(top); } return; }
   }
