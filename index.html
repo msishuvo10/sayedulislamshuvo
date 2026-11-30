@@ -168,23 +168,28 @@ html.intro-on #intro{ display:block; position:fixed; inset:0; z-index:10000; ove
 /* the desktop's own reveal waits (frozen on its first frame) until the intro hands over */
 html.intro-on #wallpaper, html.intro-on #intro-veil, html.intro-on #menubar, html.intro-on #dock-wrap, html.intro-on .folder{ animation-play-state:paused; }
 .in-stage{ position:absolute; inset:0; }
-.in-light{ position:absolute; inset:0; clip-path:polygon(0 0, 0 0, 0 0); }
-.in-text{ position:absolute; left:0; top:0; width:max-content; max-width:min(560px, 80vw); transform:translate(-50%,-50%); text-align:center; color:#ececec; opacity:0; }
+/* every intro animation moves only transform / opacity, so the GPU runs it even when the page is busy loading.
+   The beam is a cone drawn once (pointing right, tip at the middle of its left edge); JS sizes it per scene and
+   opens it with scaleY, never by re-drawing it. */
+.in-beam{ position:absolute; left:0; top:0; transform-origin:0 0; transform:scaleY(0); will-change:transform;
+  clip-path:polygon(0 50%, 100% 0, 100% 100%); background:linear-gradient(90deg, #0b0d12 0%, #1d222d 30%, #3b4250 70%, #5d6472 100%); }
+.in-text{ position:absolute; left:0; top:0; width:max-content; max-width:min(560px, 80vw); transform:translate(-50%,-50%); text-align:center; color:#ececec; opacity:0; will-change:transform, opacity; }
 .in-small{ display:block; margin-bottom:4px; font-size:clamp(12px, 1.15vw, 16px); font-weight:500; letter-spacing:.04em; color:#b9bfca; }
 .in-small:empty{ display:none; }
 .in-big{ display:block; font-size:clamp(21px, 2.7vw, 40px); font-weight:800; line-height:1.15; letter-spacing:-.01em; text-wrap:balance; }
 .in-text.long .in-big{ font-size:clamp(17px, 1.9vw, 28px); line-height:1.3; }
-.in-lamp{ position:absolute; left:0; top:0; transform-origin:0 0; fill:#0a0a0a; overflow:visible; filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
-.in-panel{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 4vw; }
+.in-lamp{ position:absolute; left:0; top:0; transform-origin:0 0; fill:#0a0a0a; overflow:visible; filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); will-change:transform; }
+.in-panel{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 4vw; will-change:transform; }
 .in-dark{ background:#050505; color:#bdbdbd; }
 .in-pale{ background:#c3c3c3; color:#080808; }
-.in-word{ font-size:clamp(42px, 12vw, 170px); font-weight:800; line-height:1; letter-spacing:.01em; white-space:nowrap; }
+.in-word{ font-size:clamp(42px, 12vw, 170px); font-weight:800; line-height:1; letter-spacing:.01em; white-space:nowrap; will-change:transform, opacity; }
 .in-logo{ display:flex; overflow:hidden; padding:.04em 0; font-size:clamp(56px, 15vw, 200px); font-weight:800; line-height:1.05; letter-spacing:.02em; }
 .in-logo span{ display:inline-block; }
-.in-progress{ position:absolute; left:0; bottom:0; z-index:3; width:100%; height:3px; background:#fff; mix-blend-mode:difference; transform:scaleX(0); transform-origin:0 50%; pointer-events:none; }
+.in-progress{ position:absolute; left:0; bottom:0; z-index:3; width:100%; height:3px; background:rgba(255,255,255,.9); box-shadow:0 0 0 1px rgba(0,0,0,.18);
+  transform:scaleX(0); transform-origin:0 50%; will-change:transform; pointer-events:none; }
 .in-skip{ position:absolute; right:calc(18px + env(safe-area-inset-right, 0px)); bottom:calc(18px + var(--safe-b)); z-index:4; display:flex; align-items:center; gap:7px;
-  padding:8px 14px; border-radius:20px; border:1px solid rgba(255,255,255,.28); background:rgba(0,0,0,.55); color:#f2f2f2;
-  font:600 12px/1 var(--font-ui); letter-spacing:.03em; cursor:pointer; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:background .2s ease; }
+  padding:8px 14px; border-radius:20px; border:1px solid rgba(255,255,255,.28); background:rgba(0,0,0,.62); color:#f2f2f2;
+  font:600 12px/1 var(--font-ui); letter-spacing:.03em; cursor:pointer; transition:background .2s ease; }
 .in-skip:hover{ background:rgba(0,0,0,.8); }
 .in-skip:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
 .in-skip svg{ width:12px; height:12px; fill:currentColor; }
@@ -2349,26 +2354,25 @@ const introFinished = (function runIntro(){
   alive();
 
   el.insertAdjacentHTML('afterbegin', `<div class="in-stage" aria-hidden="true">
-      <div class="in-light"><div class="in-text"><span class="in-small"></span><span class="in-big"></span></div></div>
+      <div class="in-beam"></div>
+      <div class="in-text"><span class="in-small"></span><span class="in-big"></span></div>
       <svg class="in-lamp" viewBox="0 0 60 76"><rect x="0" y="0" width="40" height="76" rx="12"/><path d="M44 23a15 15 0 0 1 0 30z"/></svg>
     </div><div class="in-progress"></div>`);
-  const stage = el.querySelector('.in-stage'), light = el.querySelector('.in-light'), text = el.querySelector('.in-text');
+  const stage = el.querySelector('.in-stage'), beamEl = el.querySelector('.in-beam'), text = el.querySelector('.in-text');
   const lamp = el.querySelector('.in-lamp'), progress = el.querySelector('.in-progress');
   const vw = window.innerWidth, vh = window.innerHeight;
   /* lamp drawing is 60×76 units: a tall body with the lens dome on the beam side; the beam starts at (59,38) */
   const k = Math.max(60, Math.min(110, Math.min(vw, vh) * .12)) / 76;
   lamp.setAttribute('width', Math.round(60 * k)); lamp.setAttribute('height', Math.round(76 * k));
 
-  const wait = ms=>{ alive(); return new Promise(r=> setTimeout(r, ms)); };
+  /* pauses run on the animation clock rather than timers, so every step starts exactly on a frame */
+  const wait = ms=>{ alive(); return stage.animate(null, { duration:ms }).finished; };
   const rad = d=> d * Math.PI / 180;
   const clamp = (v, lo, hi)=> Math.max(lo, Math.min(hi, v));
   /* lamp pose: (x,y) is where the beam starts (front of the lamp head), a = direction of the beam in degrees */
   const pose = (p)=> `translate(${p.x}px,${p.y}px) rotate(${p.a}deg) translate(${-59 * k}px,${-38 * k}px)`;
-  const beam = (p, spread)=>{
-    const L = Math.hypot(vw, vh) * 1.5;
-    const pt = (d)=> `${(p.x + L * Math.cos(rad(p.a + d))).toFixed(1)}px ${(p.y + L * Math.sin(rad(p.a + d))).toFixed(1)}px`;
-    return `polygon(${p.x}px ${p.y}px, ${pt(-spread)}, ${pt(spread)})`;
-  };
+  /* beam: tip at (x,y), pointing along a; open 0 = a closed line, 1 = the full cone */
+  const beamT = (p, open)=> `translate(${p.x}px,${p.y}px) rotate(${p.a}deg) scaleY(${Math.max(open, .001)}) translate(0px,${-p.h / 2}px)`;
   /* finished animations are written onto the element and dropped, so they never pile up */
   const run = (node, frames, opts)=>{
     alive();
@@ -2406,15 +2410,19 @@ const introFinished = (function runIntro(){
       d = ((d + 540) % 360) - 180;
       spread = Math.max(spread, Math.abs(d) + 6);
     });
-    p.spread = Math.min(spread, 70);
-    light.style.background = `radial-gradient(circle at ${p.x}px ${p.y}px, #0b0d12 0, #1d222d 30%, #3b4250 70%, #5d6472 100%)`;
+    p.spread = Math.min(spread, 60);
+    /* size the cone once per scene (while it is closed): long enough to pass the far corner of the screen */
+    const len = Math.max(...[[0, 0], [vw, 0], [0, vh], [vw, vh]].map(([qx, qy])=> Math.hypot(qx - p.x, qy - p.y))) * 1.05;
+    p.h = 2 * len * Math.tan(rad(p.spread));
+    beamEl.style.width = len + 'px'; beamEl.style.height = p.h + 'px';
+    beamEl.style.transform = beamT(p, 0);
     return p;
   }
 
   async function play(){
     const fontsReady = Promise.race([ document.fonts && document.fonts.load ? document.fonts.load('800 40px Montserrat') : 0, wait(1500) ]).catch(()=>{});
     const scenes = (C.scenes || []).filter(s=> s && s.big);
-    const total = 850 + scenes.length * 1200 + 300 + (C.words || []).length * 460 + 1800;
+    const total = 850 + scenes.length * 1320 + 340 + (C.words || []).length * 520 + 1900;
     progress.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:total, easing:'linear', fill:'forwards' });
 
     /* 1) lamp tumbles in from the top and lands (no text needed yet, so the font keeps loading meanwhile) */
@@ -2434,42 +2442,38 @@ const introFinished = (function runIntro(){
     for(let i = 0; i < scenes.length; i++){
       if(i > 0){
         const next = prepare(scenes[i], i);
-        await run(lamp, [{ transform:pose(cur) }, { transform:pose(next) }], { duration:340, easing:'cubic-bezier(.7,-0.35,.25,1.35)' });
+        await run(lamp, [{ transform:pose(cur) }, { transform:pose(next) }], { duration:400, easing:'cubic-bezier(.65,-0.15,.3,1.15)' });
         cur = next;
       }
-      light.style.clipPath = beam(cur, 0);
-      run(light, [{ clipPath:beam(cur, 0) }, { clipPath:beam(cur, cur.spread) }], { duration:300, easing:'cubic-bezier(.2,.8,.2,1)' });
-      await wait(90);
-      await run(text, [{ opacity:0, transform:'translate(-50%,-50%) translateY(10px)' }, { opacity:1, transform:'translate(-50%,-50%)' }], { duration:260, easing:'ease-out' });
-      await wait(380);
-      run(text, [{ opacity:1 }, { opacity:0 }], { duration:160 });
-      await run(light, [{ clipPath:beam(cur, cur.spread) }, { clipPath:beam(cur, 0) }], { duration:180, easing:'ease-in' });
+      run(beamEl, [{ transform:beamT(cur, 0) }, { transform:beamT(cur, 1) }], { duration:380, easing:'cubic-bezier(.16,1,.3,1)' });
+      await wait(100);
+      await run(text, [{ opacity:0, transform:'translate(-50%,-50%) translateY(10px)' }, { opacity:1, transform:'translate(-50%,-50%)' }], { duration:320, easing:'cubic-bezier(.16,1,.3,1)' });
+      await wait(300);
+      run(text, [{ opacity:1 }, { opacity:0 }], { duration:180, easing:'ease-in' });
+      await run(beamEl, [{ transform:beamT(cur, 1) }, { transform:beamT(cur, 0) }], { duration:220, easing:'cubic-bezier(.55,0,.75,.3)' });
     }
 
     /* 3) the lamp whooshes off to the right */
-    await run(lamp, [
-      { transform:pose(cur), filter:'blur(0)' },
-      { transform:pose({ x:vw + 160 * k, y:cur.y, a:0 }), filter:'blur(5px)' }
-    ], { duration:320, easing:'cubic-bezier(.6,0,.9,.4)' });
+    await run(lamp, [{ transform:pose(cur) }, { transform:pose({ x:vw + 160 * k, y:cur.y, a:0 }) }], { duration:340, easing:'cubic-bezier(.55,0,.85,.35)' });
 
     /* 4) kinetic type: full-screen words cut in from alternating sides */
     const panel = (cls, inner)=>{ const p = document.createElement('div'); p.className = 'in-panel ' + cls; p.innerHTML = inner || ''; stage.appendChild(p); return p; };
     const FROM = ['translateX(100%)', 'translateY(-100%)', 'translateY(100%)', 'translateX(-100%)'];
     for(const [i, word] of (C.words || []).entries()){
       const p = panel(i % 2 ? 'in-pale' : 'in-dark', `<span class="in-word">${esc(word)}</span>`);
-      run(p.firstChild, [{ transform:'scale(1.18)', filter:'blur(8px)' }, { transform:'none', filter:'blur(0)' }], { duration:360, easing:'cubic-bezier(.2,.8,.2,1)' });
-      await run(p, [{ transform:FROM[i % FROM.length] }, { transform:'none' }], { duration:260, easing:'cubic-bezier(.75,0,.2,1)' });
-      await wait(200);
+      run(p.firstChild, [{ transform:'scale(1.14)', opacity:.4 }, { transform:'none', opacity:1 }], { duration:440, easing:'cubic-bezier(.16,1,.3,1)' });
+      await run(p, [{ transform:FROM[i % FROM.length] }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.83,0,.17,1)' });
+      await wait(220);
     }
 
     /* 5) logo: letters rise one by one, hold, then a black wipe hands over to the site */
     const logo = String(C.logo || SITE.name);
     const lp = panel('in-pale', `<span class="in-logo">${[...logo].map(ch=> `<span>${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')}</span>`);
-    run(lp, [{ transform:'translateY(-100%)' }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.75,0,.2,1)' });
+    run(lp, [{ transform:'translateY(-100%)' }, { transform:'none' }], { duration:320, easing:'cubic-bezier(.83,0,.17,1)' });
     await Promise.all([...lp.querySelectorAll('.in-logo span')].map((s, j)=>
-      run(s, [{ transform:'translateY(110%)' }, { transform:'none' }], { duration:520, delay:180 + j * 50, easing:'cubic-bezier(.2,.9,.25,1)' })));
+      run(s, [{ transform:'translateY(110%)' }, { transform:'none' }], { duration:560, delay:200 + j * 55, easing:'cubic-bezier(.16,1,.3,1)' })));
     await wait(500);
-    await run(panel('in-dark'), [{ transform:'translateY(100%)' }, { transform:'none' }], { duration:400, easing:'cubic-bezier(.75,0,.2,1)' });
+    await run(panel('in-dark'), [{ transform:'translateY(100%)' }, { transform:'none' }], { duration:420, easing:'cubic-bezier(.83,0,.17,1)' });
   }
 
   play().then(()=>{ if(!skipping) end(); }, ()=>{ if(!skipping) end(); });
