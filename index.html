@@ -169,22 +169,32 @@ html.intro-on #intro{ display:block; position:fixed; inset:0; z-index:10000; ove
 html.intro-on #wallpaper, html.intro-on #intro-veil, html.intro-on #menubar, html.intro-on #dock-wrap, html.intro-on .folder{ animation-play-state:paused; }
 .in-stage{ position:absolute; inset:0; }
 /* every intro animation moves only transform / opacity, so the GPU runs it even when the page is busy loading.
-   The beam is a cone drawn once (pointing right, tip at the middle of its left edge); JS sizes it per scene and
-   opens it with scaleY, never by re-drawing it. */
-.in-beam{ position:absolute; left:0; top:0; transform-origin:0 0; transform:scaleY(0); will-change:transform;
-  clip-path:polygon(0 50%, 100% 0, 100% 100%); background:linear-gradient(90deg, #0b0d12 0%, #1d222d 30%, #3b4250 70%, #5d6472 100%); }
-.in-text{ position:absolute; left:0; top:0; width:max-content; max-width:min(560px, 80vw); transform:translate(-50%,-50%); text-align:center; color:#ececec; opacity:0; will-change:transform, opacity; }
+   Beam: a light cone drawn once (pointing right, starting at the lamp's lens); it rides along with the lamp.
+   The scene lines live INSIDE the beam (in .in-layer, which cancels out the beam's movement), so they stay
+   still on screen while the moving beam reveals and hides them, exactly like a real spotlight. */
+.in-beam{ position:absolute; left:0; top:0; transform-origin:0 0; opacity:0; will-change:transform, opacity;
+  background:linear-gradient(90deg, #0b0d12 0%, #1d222d 30%, #3b4250 70%, #5d6472 100%); }
+.in-layer{ position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; will-change:transform; }
+.in-text{ position:absolute; left:0; top:0; width:max-content; max-width:min(560px, 80vw); transform:translate(-50%,-50%); text-align:center; color:#ececec; visibility:hidden; }
 .in-small{ display:block; margin-bottom:4px; font-size:clamp(12px, 1.15vw, 16px); font-weight:500; letter-spacing:.04em; color:#b9bfca; }
 .in-small:empty{ display:none; }
-.in-big{ display:block; font-size:clamp(21px, 2.7vw, 40px); font-weight:800; line-height:1.15; letter-spacing:-.01em; text-wrap:balance; }
-.in-text.long .in-big{ font-size:clamp(17px, 1.9vw, 28px); line-height:1.3; }
-.in-lamp{ position:absolute; left:0; top:0; transform-origin:0 0; fill:#0a0a0a; overflow:visible; filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); will-change:transform; }
+.in-big{ display:block; font-size:clamp(18px, 2.2vw, 32px); font-weight:800; line-height:1.15; letter-spacing:-.01em; text-wrap:balance; }
+.in-text.long .in-big{ font-size:clamp(15px, 1.65vw, 24px); line-height:1.3; }
+/* lamp rig: body + lens head (head pops on separately) + a pre-blurred copy that fades in on fast moves */
+.in-rig{ position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; will-change:transform; }
+.in-rig svg{ position:absolute; left:0; top:0; overflow:visible; fill:#0a0a0a; }
+.in-rig .in-body{ filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+.in-rig .in-head{ opacity:0; will-change:transform, opacity; }
+.in-rig .in-blur{ opacity:0; filter:blur(3px); will-change:opacity; }
 .in-panel{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 4vw; will-change:transform; }
 .in-dark{ background:#050505; color:#bdbdbd; }
 .in-pale{ background:#c3c3c3; color:#080808; }
-.in-word{ font-size:clamp(42px, 12vw, 170px); font-weight:800; line-height:1; letter-spacing:.01em; white-space:nowrap; will-change:transform, opacity; }
-.in-logo{ display:flex; overflow:hidden; padding:.04em 0; font-size:clamp(56px, 15vw, 200px); font-weight:800; line-height:1.05; letter-spacing:.02em; }
-.in-logo span{ display:inline-block; }
+/* big words: a sharp copy plus a motion-blurred copy (blurred once, then only faded) */
+.in-word{ position:relative; display:inline-block; font-size:clamp(42px, 12vw, 170px); font-weight:800; line-height:1; letter-spacing:.01em; white-space:nowrap; will-change:transform; }
+.in-word.in-logo{ font-size:clamp(56px, 15vw, 200px); letter-spacing:.02em; }
+.in-word > span{ display:block; will-change:opacity; }
+.in-word > .in-mb{ position:absolute; left:0; top:0; opacity:0; }
+.in-mb.x{ filter:url(#in-mbx); } .in-mb.y{ filter:url(#in-mby); }
 .in-progress{ position:absolute; left:0; bottom:0; z-index:3; width:100%; height:3px; background:rgba(255,255,255,.9); box-shadow:0 0 0 1px rgba(0,0,0,.18);
   transform:scaleX(0); transform-origin:0 50%; will-change:transform; pointer-events:none; }
 .in-skip{ position:absolute; right:calc(18px + env(safe-area-inset-right, 0px)); bottom:calc(18px + var(--safe-b)); z-index:4; display:flex; align-items:center; gap:7px;
@@ -1090,6 +1100,7 @@ const SITE = {
   //   Plays once per visit (browser-tab session). Add ?intro=1 to the address to watch it again. enabled:false turns it off.
   intro:{
     enabled:true,
+    speed:1,                              // 1 = like the reference (~11s). 1.25 = a quarter faster, 0.8 = slower
     scenes:[                              // small = little line above (leave '' for none), big = main line
       { small:'',           big:"I'm Sayedul Islam Shuvo" },
       { small:'',           big:'Learner | Filmmaker' },
@@ -2354,126 +2365,276 @@ const introFinished = (function runIntro(){
   alive();
 
   el.insertAdjacentHTML('afterbegin', `<div class="in-stage" aria-hidden="true">
-      <div class="in-beam"></div>
-      <div class="in-text"><span class="in-small"></span><span class="in-big"></span></div>
-      <svg class="in-lamp" viewBox="0 0 60 76"><rect x="0" y="0" width="40" height="76" rx="12"/><path d="M44 23a15 15 0 0 1 0 30z"/></svg>
+      <svg width="0" height="0" style="position:absolute"><filter id="in-mbx" x="-15%" y="0" width="130%" height="100%"><feGaussianBlur stdDeviation="18 0"/></filter><filter id="in-mby" x="0" y="-40%" width="100%" height="180%"><feGaussianBlur stdDeviation="0 16"/></filter></svg>
+      <div class="in-beam"><div class="in-layer"></div></div>
+      <div class="in-rig">
+        <svg class="in-blur" viewBox="0 0 61 76"><rect width="41" height="76" rx="9"/></svg>
+        <svg class="in-body" viewBox="0 0 61 76"><rect width="41" height="76" rx="9"/></svg>
+        <svg class="in-head" viewBox="0 0 61 76"><path d="M60.4 18.6A19.4 19.4 0 0 0 60.4 57.4Z"/></svg>
+      </div>
     </div><div class="in-progress"></div>`);
-  const stage = el.querySelector('.in-stage'), beamEl = el.querySelector('.in-beam'), text = el.querySelector('.in-text');
-  const lamp = el.querySelector('.in-lamp'), progress = el.querySelector('.in-progress');
-  const vw = window.innerWidth, vh = window.innerHeight;
-  /* lamp drawing is 60×76 units: a tall body with the lens dome on the beam side; the beam starts at (59,38) */
-  const k = Math.max(60, Math.min(110, Math.min(vw, vh) * .12)) / 76;
-  lamp.setAttribute('width', Math.round(60 * k)); lamp.setAttribute('height', Math.round(76 * k));
+  const stage = el.querySelector('.in-stage'), beamEl = el.querySelector('.in-beam'), layer = el.querySelector('.in-layer');
+  const rig = el.querySelector('.in-rig'), head = rig.querySelector('.in-head'), blurCopy = rig.querySelector('.in-blur');
+  const progress = el.querySelector('.in-progress');
+  /* the lamp is drawn in 61×76 units, lying on its side with the beam pointing right (+x):
+     a tall body (0..41) and a half-round lens whose round side touches the body and whose flat side (x=60.4,
+     38.8 units tall) is where the light comes out. Its centre (60.4, 38) is the lamp's "pose" point.
+     Sizes come from the screen, measured once it really has a size (a tab can start at 0×0). */
+  let vw = 0, vh = 0, k = 1, LENS = 0, BACK = 0, margin = 0;
+  function measure(){
+    vw = window.innerWidth; vh = window.innerHeight;
+    k = Math.max(64, Math.min(200, vw * .14, vh * .25)) / 76;   // body ≈ 14% of the screen width, as in the reference
+    rig.querySelectorAll('svg').forEach(s=>{ s.setAttribute('width', 61 * k); s.setAttribute('height', 76 * k); });
+    head.style.transformOrigin = `${52.2 * k}px ${38 * k}px`;
+    LENS = 38.8 * k; BACK = 60.4 * k;   // lens width, and how far the body reaches behind the lens
+    margin = BACK + 16;
+  }
 
+  const speed = Math.max(.25, +C.speed || 1);
+  const D = ms=> ms / speed;
   /* pauses run on the animation clock rather than timers, so every step starts exactly on a frame */
-  const wait = ms=>{ alive(); return stage.animate(null, { duration:ms }).finished; };
+  const wait = ms=>{ alive(); return stage.animate(null, { duration:D(ms) }).finished; };
   const rad = d=> d * Math.PI / 180;
   const clamp = (v, lo, hi)=> Math.max(lo, Math.min(hi, v));
-  /* lamp pose: (x,y) is where the beam starts (front of the lamp head), a = direction of the beam in degrees */
-  const pose = (p)=> `translate(${p.x}px,${p.y}px) rotate(${p.a}deg) translate(${-59 * k}px,${-38 * k}px)`;
-  /* beam: tip at (x,y), pointing along a; open 0 = a closed line, 1 = the full cone */
-  const beamT = (p, open)=> `translate(${p.x}px,${p.y}px) rotate(${p.a}deg) scaleY(${Math.max(open, .001)}) translate(0px,${-p.h / 2}px)`;
   /* finished animations are written onto the element and dropped, so they never pile up */
   const run = (node, frames, opts)=>{
     alive();
-    const a = node.animate(frames, Object.assign({ fill:'forwards' }, opts));
+    const o = Object.assign({ fill:'forwards' }, opts);
+    o.duration = D(o.duration); if(o.delay) o.delay = D(o.delay);
+    const a = node.animate(frames, o);
     const p = a.finished.then(()=>{ try{ a.commitStyles(); a.cancel(); }catch(err){} });
     p.catch(()=>{});   /* a skip cancels animations nobody awaits; that is expected, not an error */
     return p;
   };
+  const EASE = {
+    linear: t=> t,
+    inQuad: t=> t * t,
+    outQuad: t=> 1 - (1 - t) * (1 - t),
+    outCubic: t=> 1 - Math.pow(1 - t, 3),
+    inOutCubic: t=> t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+    outExpo: t=> t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
+    /* panel snap (measured): creeps for ~0.1s, jumps most of the way, then eases the last stretch */
+    snap: t=> t < .28 ? .22 * (t / .28) * (t / .28) : t < .38 ? .22 + .48 * (t - .28) / .1 : .7 + .3 * (1 - Math.pow(1 - (t - .38) / .62, 3)),
+    /* spotlight swing: a slow lean, a fast whip, then a long slow drift (the drift is the "hold") */
+    swing: t=>{ const a = .18, lean = .1; if(t < a) return lean * (t / a) * (t / a);
+      return lean + (1 - lean) * (1 - Math.pow(2, -9 * (t - a) / (1 - a))) / (1 - Math.pow(2, -9)); }
+  };
 
-  /* where the lamp sits and where its line of text lands, as fractions of the screen */
+  /* poses: (x,y) = centre of the lens on screen, a = beam direction in degrees */
+  const rigT = p=> `translate(${p.x}px,${p.y}px) rotate(${p.a}deg) translate(${-BACK}px,${-38 * k}px)`;
+  let beamH = 0;
+  const beamT = p=> `translate(${p.x}px,${p.y}px) rotate(${p.a}deg) translate(0px,${-beamH / 2}px)`;
+  const layerT = p=> `translate(0px,${beamH / 2}px) rotate(${-p.a}deg) translate(${-p.x}px,${-p.y}px)`;   // exact inverse of beamT
+  const setPose = p=>{ rig.style.transform = rigT(p); beamEl.style.transform = beamT(p); layer.style.transform = layerT(p); };
+  /* a move is sampled into keyframes (an arc through ctrl, any easing), so lamp, beam and lit text stay locked together */
+  function path(from, to, ease, ctrl, n, turnEase){
+    const keys = [];
+    for(let i = 0; i <= n; i++){
+      const u = i / n, e = ease(u), q = 1 - e;
+      const x = ctrl ? q * q * from.x + 2 * q * e * ctrl.x + e * e * to.x : from.x + (to.x - from.x) * e;
+      const y = ctrl ? q * q * from.y + 2 * q * e * ctrl.y + e * e * to.y : from.y + (to.y - from.y) * e;
+      keys.push({ x, y, a: from.a + (to.a - from.a) * (turnEase ? turnEase(u) : e), offset: u });
+    }
+    return keys;
+  }
+  function move(keys, ms, withBeam){
+    const o = { duration:ms, easing:'linear' };
+    if(withBeam !== false){
+      run(beamEl, keys.map(p=> ({ transform:beamT(p), offset:p.offset })), o);
+      run(layer, keys.map(p=> ({ transform:layerT(p), offset:p.offset })), o);
+    }
+    return run(rig, keys.map(p=> ({ transform:rigT(p), offset:p.offset })), o);
+  }
+  const turnTowards = (from, to)=>{ let a = to.a; while(a - from.a > 180) a -= 360; while(a - from.a < -180) a += 360; return Object.assign({}, to, { a }); };
+  const motionBlur = (ms, peak)=> run(blurCopy, [{ opacity:0 }, { opacity:.75, offset:peak }, { opacity:0, offset:Math.min(1, peak * 2) }, { opacity:0 }], { duration:ms });
+
+  /* where the lamp sits and where each line lands (fractions of the screen), and the arc the lamp swings
+     along to get there; measured from the reference animation */
+  /* textP: where the line goes on tall (portrait) phone screens, so neighbouring lines never land on each other */
   const LAYOUTS = [
-    { lamp:[.5, .74], text:[.5, .3] },     // from below, beam straight up
-    { lamp:[.13, .2], text:[.6, .66] },    // top-left, beam down-right
-    { lamp:[.87, .18], text:[.38, .64] },  // top-right, beam down-left
-    { lamp:[.08, .5], text:[.6, .5] }      // left, beam to the right
+    { lamp:[.5, .48], text:[.5, .085], textP:[.5, .1], via:[.5, .45], maxW:'min(260px, 45vw)' }, // lamp on the floor, beam straight up (narrow text keeps the beam narrow)
+    { lamp:[.12, .22], text:[.7, .78], textP:[.62, .64], via:[.2, .5] },   // swings round the left to the top-left corner
+    { lamp:[.64, .2], text:[.22, .78], textP:[.38, .87], via:[.38, .08] }, // travels along the top
+    { lamp:[.22, .47], text:[.76, .47], lampP:[.16, .34], textP:[.62, .6], via:[.3, .16] }   // curls down to the left side
   ];
-  function prepare(s, i){
-    const L = LAYOUTS[i % LAYOUTS.length];
-    text.querySelector('.in-small').textContent = s.small || '';
-    text.querySelector('.in-big').textContent = String(s.big || '').replace(/ · /g, ' · ');   // a line never starts with "·"
-    text.classList.toggle('long', String(s.big || '').length > 26);
-    text.style.opacity = '0';
-    const w = text.offsetWidth, h = text.offsetHeight;
-    const cx = clamp(L.text[0] * vw, 16 + w / 2, vw - 16 - w / 2), cy = clamp(L.text[1] * vh, 50 + h / 2, vh - 60 - h / 2);
-    text.style.left = cx + 'px'; text.style.top = cy + 'px';
-    /* the lamp body reaches ~59 units behind the beam start, so keep that much room from every edge (matters on phones) */
-    const m = 59 * k + 16;
-    const p = { x: clamp(L.lamp[0] * vw, m, vw - m), y: clamp(L.lamp[1] * vh, m, vh - m) };
-    if(i % LAYOUTS.length === 0) p.y = Math.min(p.y, vh - 59 * k - 24);   // keep the upright lamp on screen
-    p.a = Math.atan2(cy - p.y, cx - p.x) * 180 / Math.PI;
-    /* open the beam just wide enough to hold every corner of the text */
-    let spread = 10;
-    [[-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2]].forEach(([dx, dy])=>{
-      let d = Math.atan2(cy + dy - p.y, cx + dx - p.x) * 180 / Math.PI - p.a;
-      d = ((d + 540) % 360) - 180;
-      spread = Math.max(spread, Math.abs(d) + 6);
+  const tall = ()=> vh > vw * 1.2;
+  const lampAt = (L, i)=>{
+    const f = (tall() && L.lampP) ? L.lampP : L.lamp;
+    const p = { x:clamp(f[0] * vw, margin, vw - margin), y:clamp(f[1] * vh, margin, vh - margin) };
+    if(i % LAYOUTS.length === 0) p.y = Math.min(p.y, vh - 60 * k);   // the upright lamp's body must stay on screen
+    return p;
+  };
+  /* builds every line inside the beam, aims the lamp at it, and sizes one beam wide enough for all of them */
+  function prepareScenes(scenes){
+    const poses = scenes.map((s, i)=>{
+      const L = LAYOUTS[i % LAYOUTS.length];
+      const t = document.createElement('div');
+      t.className = 'in-text' + (String(s.big).length > 26 ? ' long' : '');
+      t.innerHTML = `<span class="in-small"></span><span class="in-big"></span>`;
+      t.firstChild.textContent = s.small || '';
+      t.lastChild.textContent = String(s.big).replace(/ · /g, String.fromCharCode(160) + '· ');   // a line never starts with "·"
+      t.style.maxWidth = L.maxW || 'min(420px, 80vw)';
+      layer.appendChild(t);
+      const w = t.offsetWidth, h = t.offsetHeight, spot = (tall() && L.textP) ? L.textP : L.text;
+      const cx = clamp(spot[0] * vw, 16 + w / 2, vw - 16 - w / 2), cy = clamp(spot[1] * vh, 50 + h / 2, vh - 60 - h / 2);
+      t.style.left = cx + 'px'; t.style.top = cy + 'px';
+      const p = lampAt(L, i);
+      p.a = Math.atan2(cy - p.y, cx - p.x) * 180 / Math.PI;
+      p.via = { x:clamp(L.via[0] * vw, margin, vw - margin), y:clamp(L.via[1] * vh, margin, vh - margin) };
+      p.text = t;
+      p.need = 8;
+      [[-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2]].forEach(([dx, dy])=>{
+        let d = Math.atan2(cy + dy - p.y, cx + dx - p.x) * 180 / Math.PI - p.a;
+        d = ((d + 540) % 360) - 180;
+        p.need = Math.max(p.need, Math.abs(d) + 2);
+      });
+      return p;
     });
-    p.spread = Math.min(spread, 60);
-    /* size the cone once per scene (while it is closed): long enough to pass the far corner of the screen */
-    const len = Math.max(...[[0, 0], [vw, 0], [0, vh], [vw, vh]].map(([qx, qy])=> Math.hypot(qx - p.x, qy - p.y))) * 1.05;
-    p.h = 2 * len * Math.tan(rad(p.spread));
-    beamEl.style.width = len + 'px'; beamEl.style.height = p.h + 'px';
-    beamEl.style.transform = beamT(p, 0);
+    /* one beam for the whole intro (like the real lamp): its spread fits the widest line */
+    const spread = clamp(Math.max(16, ...poses.map(p=> p.need)), 16, 56);
+    const len = Math.hypot(vw, vh) * 1.1;
+    beamH = LENS + 2 * len * Math.tan(rad(spread));
+    const y0 = beamH / 2;
+    beamEl.style.width = len + 'px'; beamEl.style.height = beamH + 'px';
+    beamEl.style.clipPath = `polygon(0px ${y0 - LENS / 2}px, ${len}px 0px, ${len}px ${beamH}px, 0px ${y0 + LENS / 2}px)`;
+    return poses;
+  }
+
+  /* full-screen word panels: the panel sweeps in, the word follows a beat later and settles */
+  const panel = (cls, inner)=>{ const p = document.createElement('div'); p.className = 'in-panel ' + cls; p.innerHTML = inner || ''; stage.appendChild(p); return p; };
+  const wordHTML = (txt, axis, extra)=> `<span class="in-word${extra || ''}"><span>${esc(txt)}</span><span class="in-mb ${axis}" aria-hidden="true">${esc(txt)}</span></span>`;
+  const DIRS = {
+    right:{ axis:'x', from:'translateX(100%)', lag:()=> `translateX(${vw * .2}px)` },
+    left: { axis:'x', from:'translateX(-100%)', lag:()=> `translateX(${-vw * .2}px)` },
+    top:  { axis:'y', from:'translateY(-100%)', lag:()=> `translateY(${-vh * .2}px)` },
+    bottom:{ axis:'y', from:'translateY(100%)', lag:()=> `translateY(${vh * .2}px)` }
+  };
+  /* the word trails its panel a little and settles ~0.3s later; it is only smeared while it moves fast */
+  function wordIn(p, dir, panelMs){
+    const w = p.querySelector('.in-word'), [sharp, smear] = w.children;
+    run(w, [{ transform:DIRS[dir].lag() }, { transform:'none' }], { duration:panelMs + 260, easing:'cubic-bezier(.16,1,.3,1)' });
+    run(smear, [{ opacity:1 }, { opacity:1, offset:.45 }, { opacity:0 }], { duration:panelMs * .75, easing:'ease-out' });
+    run(sharp, [{ opacity:0 }, { opacity:0, offset:.4 }, { opacity:1 }], { duration:panelMs * .75, easing:'ease-out' });
+  }
+  async function slideIn(cls, dir, word, extra){
+    const p = panel(cls, word ? wordHTML(word, DIRS[dir].axis, extra) : '');
+    const fn = DIRS[dir].axis === 'x' ? 'translateX' : 'translateY', sign = (dir === 'right' || dir === 'bottom') ? 1 : -1;
+    const keys = [];
+    for(let i = 0; i <= 24; i++){ const u = i / 24; keys.push({ transform:`${fn}(${(sign * (1 - EASE.snap(u)) * 100).toFixed(2)}%)`, offset:u }); }
+    p.style.transform = DIRS[dir].from;
+    if(word) wordIn(p, dir, 400);
+    await run(p, keys, { duration:400, easing:'linear' });
     return p;
   }
 
   async function play(){
+    for(let i = 0; i < 40 && (window.innerWidth < 50 || window.innerHeight < 50); i++) await wait(50);   // tab not laid out yet
+    measure();
     const fontsReady = Promise.race([ document.fonts && document.fonts.load ? document.fonts.load('800 40px Montserrat') : 0, wait(1500) ]).catch(()=>{});
     const scenes = (C.scenes || []).filter(s=> s && s.big);
-    const total = 850 + scenes.length * 1320 + 340 + (C.words || []).length * 520 + 1900;
-    progress.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:total, easing:'linear', fill:'forwards' });
+    const words = (C.words || []).filter(Boolean);
+    /* timings below are measured from the reference clip (60 fps), so the intro moves on the same beats */
+    const sweepMs = i=> i === 1 ? 1100 : (i === scenes.length - 1 ? 650 : 1000);
+    let total = 1250 + 400 + 700 + 500 + 300 + 700 + 120 + 400 + 850 + 420;
+    for(let i = 1; i < scenes.length; i++) total += sweepMs(i);
+    if(words.length) total += 400 + 600 + (words.length - 1) * 800;
+    const clock = progress.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:D(total), easing:'linear', fill:'forwards' });
+    /* every step starts at a fixed time on the intro's own clock (the progress bar), so small per-step delays
+       never pile up: if one step ends late, the pause before the next simply gets shorter */
+    const until = ms=>{ alive(); const rest = D(ms) - (clock.currentTime || 0); return rest > 1 ? stage.animate(null, { duration:rest }).finished : Promise.resolve(); };
 
-    /* 1) lamp tumbles in from the top and lands (no text needed yet, so the font keeps loading meanwhile) */
-    let cur = { x:vw / 2, y:Math.min(vh * .74, vh - 59 * k - 24), a:-90 };
-    const top = { x:cur.x, y:-vh * .25, a:160 };
-    lamp.style.transform = pose(top);
-    await run(lamp, [
-      { transform:pose(top), easing:'cubic-bezier(.55,0,.8,.3)' },
-      { transform:pose({ x:cur.x, y:cur.y + 14, a:cur.a - 8 }), offset:.62, easing:'cubic-bezier(.2,.7,.3,1)' },
-      { transform:pose({ x:cur.x, y:cur.y - 10, a:cur.a + 4 }), offset:.82 },
-      { transform:pose(cur) }
-    ], { duration:850 });
+    /* 1) the lamp body is tossed up from below the screen, spinning, floats at the top, then drops onto its spot */
+    const land = lampAt(LAYOUTS[0], 0); land.a = -90;
+    const top = { x:land.x, y:vh * .26, a:-90 }, peak = { x:land.x, y:vh * .24, a:-90 };
+    const start = { x:land.x, y:vh + 80 * k, a:-90 - 540 };
+    rig.style.transform = rigT(start);
+    await until(80);
+    run(blurCopy, [{ opacity:.85 }, { opacity:.85, offset:.35 }, { opacity:0 }], { duration:520 });   // blurred while it shoots up
+    await move(path(start, top, EASE.outCubic, null, 30, t=> 1 - Math.pow(1 - t, 1.6)), 760, false);   // keeps spinning almost to the top
+    await move(path(top, peak, EASE.linear, null, 4), 240, false);
+    await move(path(peak, land, EASE.inQuad, null, 10), 170, false);
+    run(rig, [{ transform:rigT(land) }, { transform:rigT({ x:land.x, y:land.y - 5 * k, a:-90 }) }, { transform:rigT(land) }], { duration:160, easing:'ease-out' });
+
+    /* 2) the lens pops off the body, flips over and lands on top of it; the light flickers on as it lands */
     await fontsReady;
-    if(scenes.length) cur = prepare(scenes[0], 0);
+    const poses = prepareScenes(scenes);
+    let cur = poses.length ? poses[0] : land;
+    beamEl.style.transform = beamT(cur); layer.style.transform = layerT(cur);
+    const H = (dx, dy, r, s)=> `translate(${dx * k}px,${dy * k}px) rotate(${r}deg) scale(${s})`;
+    await until(1250);
+    run(head, [
+      { opacity:0, transform:H(-14, 0, 0, .4), easing:'ease-out' },
+      { opacity:1, transform:H(20, -6, -90, 1), offset:.15, easing:'ease-out' },
+      { opacity:1, transform:H(62, -14, -240, 1), offset:.5, easing:'ease-in' },
+      { opacity:1, transform:H(22, -4, -330, 1), offset:.8, easing:'ease-out' },
+      { opacity:1, transform:H(0, 0, -360, 1) }
+    ], { duration:480 });
 
-    /* 2) each line: beam opens, text glows in, hold, beam closes while the lamp jumps to the next spot */
-    for(let i = 0; i < scenes.length; i++){
-      if(i > 0){
-        const next = prepare(scenes[i], i);
-        await run(lamp, [{ transform:pose(cur) }, { transform:pose(next) }], { duration:400, easing:'cubic-bezier(.65,-0.15,.3,1.15)' });
-        cur = next;
+    /* 3) the light flickers on (bright, out, half, full...), revealing the first line */
+    await until(1650);
+    if(poses.length) poses[0].text.style.visibility = 'visible';
+    run(beamEl, [0, .4, .75, 1, .15, .45, .9, .6, 1].map(o=> ({ opacity:o })), { duration:700, easing:'linear' });
+
+    /* 4) the lamp swings to each next line with the light still on: the beam sweeps off one line and onto the next */
+    let t = 2850;
+    for(let i = 1; i < poses.length; i++){
+      await until(t);
+      const to = turnTowards(cur, poses[i]);
+      poses[i].text.style.visibility = 'visible';
+      const ms = sweepMs(i);
+      motionBlur(ms, 260 / ms);
+      const moved = move(path(cur, to, EASE.swing, poses[i].via, 40), ms);
+      await until(t + ms * .4);                        // the whip is done: let the old line go out with the light
+      const old = poses[i - 1].text;
+      run(old, [{ opacity:1 }, { opacity:0 }], { duration:160, easing:'ease-in' }).then(()=>{ old.style.visibility = 'hidden'; });
+      await moved;
+      cur = to; t += ms;
+    }
+
+    /* 5) it leans back, then dashes to the right edge; the beam slides off the last line */
+    await until(t);
+    const lean = { x:clamp(cur.x - vw * .07, margin, vw), y:cur.y, a:0 };
+    await move(path(cur, turnTowards(cur, lean), EASE.inOutCubic, null, 12), 300);
+    const edge = { x:vw - Math.max(14, vw * .035), y:cur.y, a:0 };
+    await until(t + 300);
+    motionBlur(700, .12);
+    await move(path(lean, edge, EASE.outExpo, null, 30), 700);
+    cur = edge;
+    t += 1120;
+
+    /* 6) a black panel slides in from the right and shoves the lamp off the left edge; the first word rides in */
+    if(words.length){
+      await until(t);
+      const p = panel('in-dark', wordHTML(words[0], 'x'));
+      const n = 30, rigKeys = [], panelKeys = [];
+      for(let i = 0; i <= n; i++){
+        const u = i / n, e = vw * (1 - EASE.snap(u));
+        panelKeys.push({ transform:`translateX(${e}px)`, offset:u });
+        rigKeys.push({ transform:rigT({ x:Math.min(cur.x, e), y:cur.y, a:0 }), offset:u });
       }
-      run(beamEl, [{ transform:beamT(cur, 0) }, { transform:beamT(cur, 1) }], { duration:380, easing:'cubic-bezier(.16,1,.3,1)' });
-      await wait(100);
-      await run(text, [{ opacity:0, transform:'translate(-50%,-50%) translateY(10px)' }, { opacity:1, transform:'translate(-50%,-50%)' }], { duration:320, easing:'cubic-bezier(.16,1,.3,1)' });
-      await wait(300);
-      run(text, [{ opacity:1 }, { opacity:0 }], { duration:180, easing:'ease-in' });
-      await run(beamEl, [{ transform:beamT(cur, 1) }, { transform:beamT(cur, 0) }], { duration:220, easing:'cubic-bezier(.55,0,.75,.3)' });
+      p.style.transform = `translateX(${vw}px)`;
+      wordIn(p, 'right', 400);
+      run(rig, rigKeys, { duration:400, easing:'linear' });
+      await run(p, panelKeys, { duration:400, easing:'linear' });
+      rig.style.visibility = 'hidden'; beamEl.style.visibility = 'hidden';
+      t += 1000;
     }
 
-    /* 3) the lamp whooshes off to the right */
-    await run(lamp, [{ transform:pose(cur) }, { transform:pose({ x:vw + 160 * k, y:cur.y, a:0 }) }], { duration:340, easing:'cubic-bezier(.55,0,.85,.35)' });
-
-    /* 4) kinetic type: full-screen words cut in from alternating sides */
-    const panel = (cls, inner)=>{ const p = document.createElement('div'); p.className = 'in-panel ' + cls; p.innerHTML = inner || ''; stage.appendChild(p); return p; };
-    const FROM = ['translateX(100%)', 'translateY(-100%)', 'translateY(100%)', 'translateX(-100%)'];
-    for(const [i, word] of (C.words || []).entries()){
-      const p = panel(i % 2 ? 'in-pale' : 'in-dark', `<span class="in-word">${esc(word)}</span>`);
-      run(p.firstChild, [{ transform:'scale(1.14)', opacity:.4 }, { transform:'none', opacity:1 }], { duration:440, easing:'cubic-bezier(.16,1,.3,1)' });
-      await run(p, [{ transform:FROM[i % FROM.length] }, { transform:'none' }], { duration:300, easing:'cubic-bezier(.83,0,.17,1)' });
-      await wait(220);
+    /* 7) the other words: from the top, then the left, ... alternating dark / pale panels */
+    const ORDER = ['top', 'left'];
+    let pale = true;
+    for(let i = 1; i < words.length; i++){
+      await until(t);
+      await slideIn(pale ? 'in-pale' : 'in-dark', ORDER[(i - 1) % ORDER.length], words[i]);
+      pale = !pale;
+      t += 800;
     }
 
-    /* 5) logo: letters rise one by one, hold, then a black wipe hands over to the site */
-    const logo = String(C.logo || SITE.name);
-    const lp = panel('in-pale', `<span class="in-logo">${[...logo].map(ch=> `<span>${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')}</span>`);
-    run(lp, [{ transform:'translateY(-100%)' }, { transform:'none' }], { duration:320, easing:'cubic-bezier(.83,0,.17,1)' });
-    await Promise.all([...lp.querySelectorAll('.in-logo span')].map((s, j)=>
-      run(s, [{ transform:'translateY(110%)' }, { transform:'none' }], { duration:560, delay:200 + j * 55, easing:'cubic-bezier(.16,1,.3,1)' })));
-    await wait(500);
-    await run(panel('in-dark'), [{ transform:'translateY(100%)' }, { transform:'none' }], { duration:420, easing:'cubic-bezier(.83,0,.17,1)' });
+    /* 8) the logo drops in on its own panel, holds, then a black wipe hands over to the site */
+    await until(t);
+    await slideIn(pale ? 'in-pale' : 'in-dark', 'top', String(C.logo || SITE.name), ' in-logo');
+    await until(t + 1250);
+    await run(panel('in-dark'), [{ transform:'translateY(100%)' }, { transform:'none' }], { duration:420, easing:'cubic-bezier(.65,0,.35,1)' });
   }
 
   play().then(()=>{ if(!skipping) end(); }, ()=>{ if(!skipping) end(); });
