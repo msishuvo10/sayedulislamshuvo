@@ -1,0 +1,11 @@
+# Local backups / archives (keep the repo light)
+*.zip
+
+# Editor & tool folders
+.claude/
+.vscode/
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
