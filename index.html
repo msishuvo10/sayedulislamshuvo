@@ -22,18 +22,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,450&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>
-/* opening intro: decided before the first paint. Plays once per browser-tab session, never for reduced-motion users.
-   Add ?intro=1 to the address to watch it again. */
-(function(){
-  try{
-    var force = /[?&]intro=1(&|$)/.test(location.search);
-    if(!force && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if(!force && sessionStorage.getItem('sis_intro_seen')) return;
-    document.documentElement.classList.add('intro-on');
-  }catch(e){}
-})();
-</script>
 <style>
 /* ============================= TOKENS ============================= */
 :root{
@@ -134,93 +122,18 @@ button{font-family:inherit;}
 }
 #desk-surface{ position:absolute; inset:0; }
 
-/* ===== cinematic intro: black -> wallpaper settles -> menu bar -> folders -> dock ===== */
 #wallpaper{
   position:absolute; inset:0; z-index:-1; transform-origin:50% 38%;
   background:
     radial-gradient(ellipse 900px 600px at 18% 8%, var(--wp-c) 0%, transparent 60%),
     radial-gradient(ellipse 1100px 800px at 85% 92%, var(--wp-c) 0%, transparent 55%),
     linear-gradient(160deg, var(--wp-a), var(--wp-b) 55%);
-  animation:wpReveal 4.6s cubic-bezier(.16,1,.3,1) backwards;
 }
 #wallpaper::after{ content:''; position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(ellipse 88% 78% at 50% 44%, transparent 52%, rgba(0,0,0,.52) 100%); }
-@keyframes wpReveal{ from{ transform:scale(1.1); } to{ transform:scale(1); } }
-#intro-veil{ position:fixed; inset:0; z-index:9998; background:#000; pointer-events:none;
-  animation:veilOut 2.6s cubic-bezier(.45,0,.2,1) .3s forwards; }
-@keyframes veilOut{ to{ opacity:0; visibility:hidden; } }
-#menubar{ animation:uiDown 1.3s cubic-bezier(.16,1,.3,1) 1.6s both; }
-@keyframes uiDown{ from{ opacity:0; transform:translateY(-100%); } to{ opacity:1; transform:none; } }
-#dock-wrap{ animation:dockRise 1.5s cubic-bezier(.16,1,.3,1) 2.4s both; }
-@keyframes dockRise{ from{ opacity:0; transform:translateY(64px) scale(.96); } to{ opacity:1; transform:none; } }
-@media (prefers-reduced-motion: reduce){
-  #wallpaper, #menubar, #dock-wrap, .folder{ animation:none !important; }
-  #intro-veil{ display:none; }
-}
 @media (prefers-reduced-motion: reduce){
   #desktop::before, #desktop::after{ animation:none !important; }
 }
-
-/* ============================= OPENING INTRO (spotlight + kinetic type) ============================= */
-#intro{ display:none; }
-/* a dark stage in the site's own navy, a little brighter in the middle like a lit studio */
-html.intro-on #intro{ display:block; position:fixed; inset:0; z-index:10000; overflow:hidden; color:#e7edf8;
-  background:radial-gradient(ellipse 75% 70% at 50% 45%, #0d1a36 0%, #081129 55%, #030713 100%);
-  font-family:var(--font-ui); cursor:pointer; user-select:none; -webkit-user-select:none; }
-/* the desktop's own reveal waits (frozen on its first frame) until the intro hands over */
-html.intro-on #wallpaper, html.intro-on #intro-veil, html.intro-on #menubar, html.intro-on #dock-wrap, html.intro-on .folder{ animation-play-state:paused; }
-.in-stage{ position:absolute; inset:0; }
-/* every intro animation moves only transform / opacity, so the GPU runs it even when the page is busy loading.
-   Beam: a light cone drawn once (pointing right, starting at the lamp's lens); it rides along with the lamp.
-   The scene lines live INSIDE the beam (in .in-layer, which cancels out the beam's movement), so they stay
-   still on screen while the moving beam reveals and hides them, exactly like a real spotlight. */
-/* the light: three stacked cones (wide + dim, mid, narrow + bright) give a bright core and soft edges */
-.in-beam{ position:absolute; left:0; top:0; transform-origin:0 0; opacity:0; will-change:transform, opacity; }
-.in-ray{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
-.in-dust{ position:absolute; left:0; top:0; width:3px; height:3px; margin:-1.5px 0 0 -1.5px; border-radius:50%; background:rgba(190,215,255,.85); }
-.in-layer{ position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; will-change:transform; }
-/* each line glows white where the light falls, with a soft pool of light on the "wall" behind it */
-.in-text{ position:absolute; left:0; top:0; z-index:0; width:max-content; max-width:min(560px, 80vw); transform:translate(-50%,-50%); text-align:center; color:#fff;
-  text-shadow:0 0 22px rgba(110,165,255,.55); visibility:hidden; }
-.in-text::before{ content:''; position:absolute; inset:-60% -30%; z-index:-1; border-radius:50%; background:radial-gradient(closest-side, rgba(90,150,255,.26), rgba(90,150,255,0)); }
-.in-small{ display:block; margin-bottom:8px; font-size:clamp(10px, .85vw, 12px); font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:#8fb8ff; }
-.in-small:empty{ display:none; }
-.in-big{ display:block; font-size:clamp(17px, 2vw, 28px); font-weight:600; line-height:1.2; letter-spacing:-.01em; text-wrap:balance; }
-.in-text.long .in-big{ font-size:clamp(14px, 1.5vw, 21px); line-height:1.35; letter-spacing:0; }
-.in-text.name .in-big{ font-family:var(--font-display); font-size:clamp(24px, 3vw, 44px); font-weight:600; line-height:1.08; letter-spacing:-.015em; }
-/* lamp rig: graphite body with a lit rim, lens head (pops on separately, glows when the light is on),
-   and a pre-blurred copy that fades in on fast moves */
-.in-rig{ position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; will-change:transform; }
-.in-rig svg{ position:absolute; left:0; top:0; overflow:visible; }
-.in-rig .in-head{ opacity:0; will-change:transform, opacity; }
-.in-rig .in-blur{ opacity:0; filter:blur(3px); will-change:opacity; }
-.in-rig .in-glow{ opacity:0; }
-.in-panel{ position:absolute; inset:0; will-change:transform; }
-.in-black{ background:#000; }
-/* closing titles on the dark stage: each word is a thin brand-blue outline that then fills in from the left
-   (the fill is revealed by two opposite translations, so only transform animates) */
-.in-titles{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
-.in-title{ position:absolute; font-size:clamp(40px, 11vw, 160px); font-weight:700; line-height:1.05; letter-spacing:-.03em; white-space:nowrap; will-change:transform, opacity; }
-.in-title .ol{ display:block; color:transparent; -webkit-text-stroke:max(1px, .012em) #5b9bff; }
-.in-title .fw{ position:absolute; inset:0; overflow:hidden; will-change:transform; }
-.in-title .fw > span{ display:block; color:#eaf2ff; will-change:transform; }
-.in-bar{ position:absolute; width:max(3px, .7vw); height:clamp(36px, 9vw, 120px); border-radius:3px; background:#eaf2ff; will-change:transform, opacity; }
-/* the name: built letter by letter from the middle, then turned into glossy blue glass with a passing sheen */
-.in-logo-wrap{ position:absolute; display:inline-flex; align-items:baseline; font-family:var(--font-display); font-size:clamp(60px, 16vw, 220px); font-weight:600; line-height:1.1; letter-spacing:-.02em; white-space:nowrap; color:#eaf2ff; }
-.in-logo-wrap .lt{ display:inline-block; will-change:transform, opacity; }
-.in-logo-wrap .tx{ background-image:linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.95) 50%, rgba(255,255,255,0) 62%),
-    linear-gradient(100deg, #8ec5ff 0%, #e9f2ff 32%, #63d2ff 52%, #4f8ff7 76%, #a9c8ff 100%);
-  background-size:260% 100%, 100% 100%; background-position:135% 0, 0 0; -webkit-background-clip:text; background-clip:text; color:transparent; }
-.in-dot{ display:inline-block; width:.13em; height:.13em; margin-left:.07em; border-radius:50%; background:#4f8ff7; box-shadow:0 0 .3em rgba(79,143,247,.95); }
-.in-progress{ position:absolute; left:0; bottom:0; z-index:3; width:100%; height:2px; background:var(--accent); box-shadow:0 0 0 1px rgba(0,0,0,.25);
-  transform:scaleX(0); transform-origin:0 50%; will-change:transform; pointer-events:none; }
-.in-skip{ position:absolute; right:calc(18px + env(safe-area-inset-right, 0px)); bottom:calc(18px + var(--safe-b)); z-index:4; display:flex; align-items:center; gap:7px;
-  padding:8px 14px; border-radius:20px; border:1px solid rgba(255,255,255,.28); background:rgba(0,0,0,.62); color:#f2f2f2;
-  font:600 12px/1 var(--font-ui); letter-spacing:.03em; cursor:pointer; transition:background .2s ease; }
-.in-skip:hover{ background:rgba(0,0,0,.8); }
-.in-skip:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
-.in-skip svg{ width:12px; height:12px; fill:currentColor; }
-@media (prefers-reduced-motion: reduce){ #intro{ display:none !important; } }
 
 /* ============================= MENU BAR ============================= */
 #menubar{
@@ -271,10 +184,7 @@ html.intro-on #wallpaper, html.intro-on #intro-veil, html.intro-on #menubar, htm
   width:96px; display:flex; flex-direction:column; align-items:center; gap:7px; cursor:default;
   padding:8px 6px; border-radius:9px; border:1px solid transparent;
   transition:background .15s ease, border-color .15s ease, transform .15s cubic-bezier(.2,.8,.3,1);
-  animation:folderIn 1.2s cubic-bezier(.16,1,.3,1) backwards;
 }
-.folder:nth-child(1){ animation-delay:2.1s; } .folder:nth-child(2){ animation-delay:2.27s; } .folder:nth-child(3){ animation-delay:2.44s; } .folder:nth-child(4){ animation-delay:2.61s; } .folder:nth-child(5){ animation-delay:2.78s; }
-@keyframes folderIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
 .folder:hover{ transform:translateY(-2px); background:rgba(255,255,255,.05); }
 .folder.selected{ background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.1); }
 .folder-icon-wrap{ position:relative; width:52px; height:44px; transition:transform .15s cubic-bezier(.2,.8,.3,1); }
@@ -811,10 +721,6 @@ html.intro-on #wallpaper, html.intro-on #intro-veil, html.intro-on #menubar, htm
 <h1 class="sr-only">Sayedul Islam Shuvo — Video Editor &amp; Visual Storyteller</h1>
 <p class="sr-only">Portfolio of Sayedul Islam Shuvo, a video editor and visual storyteller based in Dhaka, Bangladesh. Films, edits and photography. Contact: sayedulislamshuvoo@gmail.com</p>
 <noscript><p style="position:fixed;inset:0;z-index:99999;margin:0;padding:32px;background:#060911;color:#f2f5fb;font-family:sans-serif;line-height:1.6;">Sayedul Islam Shuvo — Video Editor &amp; Visual Storyteller, Dhaka, Bangladesh.<br>This portfolio needs JavaScript to display. Please enable it, or email <a href="mailto:sayedulislamshuvoo@gmail.com" style="color:#4f8ff7">sayedulislamshuvoo@gmail.com</a>.</p></noscript>
-<div id="intro">
-  <button class="in-skip" type="button" aria-label="Skip intro">Skip <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l9-7zM14 5v14l9-7z"/></svg></button>
-</div>
-<div id="intro-veil"></div>
 
 <div id="desktop" data-wallpaper="portrait">
   <div id="wallpaper"></div>
@@ -1111,21 +1017,6 @@ const SITE = {
     year:'2026',
     duration:'',                          // e.g. '1:45'
     featured:['p1','p3','p5']             // ids from portfolioData below, shown as "Featured in this reel"
-  },
-
-  // ← OPENING INTRO: a studio lamp lights up each line, then big words flash, then the logo.
-  //   Plays once per visit (browser-tab session). Add ?intro=1 to the address to watch it again. enabled:false turns it off.
-  intro:{
-    enabled:true,
-    speed:1,                              // 1 = normal (~11.5s). 1.25 = a quarter faster, 0.8 = slower
-    scenes:[                              // small = little line above (leave '' for none), big = main line
-      { small:'',           big:"I'm Sayedul Islam Shuvo" },
-      { small:'',           big:'Learner | Filmmaker' },
-      { small:'Skilled in', big:'Editing · Cinematography · Photography · Filmmaking' },
-      { small:'Based in',   big:'Dhaka, Bangladesh' }
-    ],
-    words:['EDITOR','CINEMATOGRAPHER','FILMMAKER'],   // big flash words (long words shrink to fit the screen)
-    logo:'SHUVO'
   },
 
   about:{
@@ -2342,397 +2233,6 @@ document.getElementById('dockSpotlight').addEventListener('click', openSpotlight
   });
 })();
 
-/* ============================= OPENING INTRO (spotlight + kinetic type) =============================
-   Scenes: lamp drops in -> its beam reveals each SITE.intro line -> big words flash -> logo -> black.
-   Ends on black, so the desktop's own reveal (black veil fading into the wallpaper) carries straight on. */
-const introFinished = (function runIntro(){
-  const root = document.documentElement, el = document.getElementById('intro');
-  if(!root.classList.contains('intro-on') || !el) return Promise.resolve();
-  const C = SITE.intro || {};
-  let finished = false, skipping = false, watchdog = 0, resolveDone;
-  const done = new Promise(r=> resolveDone = r);
-  const onKey = (e)=>{ if(['Escape','Enter',' '].includes(e.key)){ e.preventDefault(); e.stopImmediatePropagation(); skip(); } };
-  function end(){
-    if(finished) return;
-    finished = true;
-    clearTimeout(watchdog);
-    el.getAnimations({ subtree:true }).forEach(a=>{ try{ a.cancel(); }catch(err){} });
-    el.remove();
-    root.classList.remove('intro-on');
-    document.removeEventListener('keydown', onKey, true);
-    document.removeEventListener('visibilitychange', alive);
-    resolveDone();
-  }
-  function skip(){
-    if(finished || skipping) return;
-    skipping = true;
-    const black = document.createElement('div'); black.className = 'in-panel in-black'; black.style.zIndex = 5;
-    el.appendChild(black);
-    black.animate([{ opacity:0 }, { opacity:1 }], { duration:280, easing:'ease-out', fill:'forwards' }).finished.then(end, end);
-  }
-  if(C.enabled === false || !el.animate){ end(); return done; }
-  try{ sessionStorage.setItem('sis_intro_seen', '1'); }catch(err){}
-  document.addEventListener('keydown', onKey, true);
-  el.addEventListener('click', skip);
-  /* watchdog: if the intro ever stops making progress for 6s (an error, a stuck animation), the site is shown anyway.
-     It sleeps while the tab is in the background (browsers pause animations there), so a tab opened in the
-     background still gets its intro when the visitor switches to it. */
-  function alive(){ clearTimeout(watchdog); if(!finished && !document.hidden) watchdog = setTimeout(end, 6000); }
-  document.addEventListener('visibilitychange', alive);
-  alive();
-
-  el.insertAdjacentHTML('afterbegin', `<div class="in-stage" aria-hidden="true">
-      <svg width="0" height="0" style="position:absolute"><defs>
-        <linearGradient id="in-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c1530"/><stop offset=".72" stop-color="#1b2c55"/><stop offset="1" stop-color="#2b4a8a"/></linearGradient>
-        <radialGradient id="in-glowg"><stop offset="0" stop-color="#e8f1ff" stop-opacity=".95"/><stop offset=".3" stop-color="#7fb0ff" stop-opacity=".45"/><stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/></radialGradient>
-        </defs></svg>
-      <div class="in-beam"><div class="in-layer"></div></div>
-      <div class="in-rig">
-        <svg class="in-blur" viewBox="0 0 61 76"><rect width="41" height="76" rx="9" fill="#22407a"/></svg>
-        <svg class="in-body" viewBox="0 0 61 76"><rect width="41" height="76" rx="9" fill="url(#in-metal)" stroke="rgba(130,175,255,.3)" stroke-width=".7"/><rect x="35.5" y="9" width="1.6" height="58" rx=".8" fill="rgba(140,185,255,.28)"/></svg>
-        <svg class="in-head" viewBox="0 0 61 76"><circle class="in-glow" cx="64" cy="38" r="34" fill="url(#in-glowg)"/><path d="M60.4 18.6A19.4 19.4 0 0 0 60.4 57.4Z" fill="url(#in-metal)" stroke="rgba(130,175,255,.3)" stroke-width=".7"/><rect class="in-lens" x="59" y="19.2" width="1.9" height="37.6" rx=".9" fill="#d4e5ff" style="opacity:.25"/></svg>
-      </div>
-    </div><div class="in-progress"></div>`);
-  const stage = el.querySelector('.in-stage'), beamEl = el.querySelector('.in-beam'), layer = el.querySelector('.in-layer');
-  const rig = el.querySelector('.in-rig'), head = rig.querySelector('.in-head'), blurCopy = rig.querySelector('.in-blur');
-  const glow = rig.querySelector('.in-glow'), lensFace = rig.querySelector('.in-lens');
-  const progress = el.querySelector('.in-progress');
-  /* the lamp is drawn in 61×76 units, lying on its side with the beam pointing right (+x):
-     a tall body (0..41) and a half-round lens whose round side touches the body and whose flat side (x=60.4,
-     38.8 units tall) is where the light comes out. Its centre (60.4, 38) is the lamp's "pose" point.
-     Sizes come from the screen, measured once it really has a size (a tab can start at 0×0). */
-  let vw = 0, vh = 0, k = 1, LENS = 0, BACK = 0, margin = 0;
-  function measure(){
-    vw = window.innerWidth; vh = window.innerHeight;
-    k = Math.max(64, Math.min(200, vw * .14, vh * .25)) / 76;   // body ≈ 14% of the screen width, as in the reference
-    rig.querySelectorAll('svg').forEach(s=>{ s.setAttribute('width', 61 * k); s.setAttribute('height', 76 * k); });
-    head.style.transformOrigin = `${52.2 * k}px ${38 * k}px`;
-    LENS = 38.8 * k; BACK = 60.4 * k;   // lens width, and how far the body reaches behind the lens
-    margin = BACK + 16;
-  }
-
-  const speed = Math.max(.25, +C.speed || 1);
-  const D = ms=> ms / speed;
-  /* pauses run on the animation clock rather than timers, so every step starts exactly on a frame */
-  const wait = ms=>{ alive(); return stage.animate(null, { duration:D(ms) }).finished; };
-  const rad = d=> d * Math.PI / 180;
-  const clamp = (v, lo, hi)=> Math.max(lo, Math.min(hi, v));
-  /* finished animations are written onto the element and dropped, so they never pile up */
-  const run = (node, frames, opts)=>{
-    alive();
-    const o = Object.assign({ fill:'forwards' }, opts);
-    o.duration = D(o.duration); if(o.delay) o.delay = D(o.delay);
-    const a = node.animate(frames, o);
-    const p = a.finished.then(()=>{ try{ a.commitStyles(); a.cancel(); }catch(err){} });
-    p.catch(()=>{});   /* a skip cancels animations nobody awaits; that is expected, not an error */
-    return p;
-  };
-  /* CSS-style cubic-bezier as a function, so sampled moves get the same smooth curves (no sudden speed jumps) */
-  const bezier = (x1, y1, x2, y2)=>{
-    const B = (t, a, b)=> 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
-    return u=>{ if(u <= 0) return 0; if(u >= 1) return 1;
-      let lo = 0, hi = 1, t = u;
-      for(let i = 0; i < 24; i++){ t = (lo + hi) / 2; if(B(t, x1, x2) < u) lo = t; else hi = t; }
-      return B(t, y1, y2); };
-  };
-  const EASE = {
-    linear: t=> t,
-    inQuad: t=> t * t,
-    outQuad: t=> 1 - (1 - t) * (1 - t),
-    outCubic: t=> 1 - Math.pow(1 - t, 3),
-    inOutSine: t=> -(Math.cos(Math.PI * t) - 1) / 2,
-    inOutCubic: t=> t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
-    /* spotlight swing: leans in softly, whips across, then drifts to rest (the drift is the "hold") */
-    swing: bezier(.55, 0, .12, 1),
-    /* the dash to the edge: picks up speed briefly, then glides */
-    dash: bezier(.35, 0, .1, 1)
-  };
-
-  /* poses: (x,y) = centre of the lens on screen, a = beam direction in degrees */
-  const rigT = p=> `translate(${p.x}px,${p.y}px) rotate(${p.a}deg) translate(${-BACK}px,${-38 * k}px)`;
-  let beamH = 0;
-  const beamT = p=> `translate(${p.x}px,${p.y}px) rotate(${p.a}deg) translate(0px,${-beamH / 2}px)`;
-  const layerT = p=> `translate(0px,${beamH / 2}px) rotate(${-p.a}deg) translate(${-p.x}px,${-p.y}px)`;   // exact inverse of beamT
-  const setPose = p=>{ rig.style.transform = rigT(p); beamEl.style.transform = beamT(p); layer.style.transform = layerT(p); };
-  /* a move is sampled into keyframes (an arc through ctrl, any easing), so lamp, beam and lit text stay locked together */
-  function path(from, to, ease, ctrl, n, turnEase){
-    const keys = [];
-    for(let i = 0; i <= n; i++){
-      const u = i / n, e = ease(u), q = 1 - e;
-      const x = ctrl ? q * q * from.x + 2 * q * e * ctrl.x + e * e * to.x : from.x + (to.x - from.x) * e;
-      const y = ctrl ? q * q * from.y + 2 * q * e * ctrl.y + e * e * to.y : from.y + (to.y - from.y) * e;
-      keys.push({ x, y, a: from.a + (to.a - from.a) * (turnEase ? turnEase(u) : e), offset: u });
-    }
-    return keys;
-  }
-  function move(keys, ms, withBeam){
-    const o = { duration:ms, easing:'linear' };
-    if(withBeam !== false){
-      run(beamEl, keys.map(p=> ({ transform:beamT(p), offset:p.offset })), o);
-      run(layer, keys.map(p=> ({ transform:layerT(p), offset:p.offset })), o);
-    }
-    return run(rig, keys.map(p=> ({ transform:rigT(p), offset:p.offset })), o);
-  }
-  const turnTowards = (from, to)=>{ let a = to.a; while(a - from.a > 180) a -= 360; while(a - from.a < -180) a += 360; return Object.assign({}, to, { a }); };
-  const motionBlur = (ms, peak)=> run(blurCopy, [{ opacity:0 }, { opacity:.75, offset:peak }, { opacity:0, offset:Math.min(1, peak * 2) }, { opacity:0 }], { duration:ms });
-
-  /* where the lamp sits and where each line lands (fractions of the screen), and the arc the lamp swings
-     along to get there; measured from the reference animation */
-  /* textP: where the line goes on tall (portrait) phone screens, so neighbouring lines never land on each other */
-  const LAYOUTS = [
-    { lamp:[.5, .53], text:[.5, .075], textP:[.5, .09], via:[.5, .45], maxW:'min(300px, 45vw)' }, // lamp on the floor, long throw straight up (keeps the beam narrow); the name sits on 2 lines
-    { lamp:[.12, .22], text:[.7, .8], textP:[.62, .64], via:[.2, .5], maxW:'min(340px, 80vw)' },   // swings round the left to the top-left corner
-    { lamp:[.64, .2], text:[.22, .8], textP:[.38, .87], via:[.38, .08], maxW:'min(340px, 80vw)' }, // travels along the top
-    { lamp:[.2, .47], text:[.78, .47], lampP:[.16, .34], textP:[.62, .6], via:[.3, .16], maxW:'min(340px, 80vw)' }   // curls down to the left side
-  ];
-  const tall = ()=> vh > vw * 1.2;
-  const lampAt = (L, i)=>{
-    const f = (tall() && L.lampP) ? L.lampP : L.lamp;
-    const p = { x:clamp(f[0] * vw, margin, vw - margin), y:clamp(f[1] * vh, margin, vh - margin) };
-    if(i % LAYOUTS.length === 0) p.y = Math.min(p.y, vh - 60 * k);   // the upright lamp's body must stay on screen
-    return p;
-  };
-  /* builds every line inside the beam, aims the lamp at it, and sizes one beam wide enough for all of them */
-  function prepareScenes(scenes){
-    const poses = scenes.map((s, i)=>{
-      const L = LAYOUTS[i % LAYOUTS.length];
-      const t = document.createElement('div');
-      t.className = 'in-text' + (i === 0 ? ' name' : (String(s.big).length > 26 ? ' long' : ''));   // the first line is the name: set in the site's display serif
-      t.innerHTML = `<span class="in-small"></span><span class="in-big"></span>`;
-      t.firstChild.textContent = s.small || '';
-      t.lastChild.textContent = String(s.big).replace(/ · /g, String.fromCharCode(160) + '· ');   // a line never starts with "·"
-      t.style.maxWidth = L.maxW || 'min(420px, 80vw)';
-      layer.appendChild(t);
-      const w = t.offsetWidth, h = t.offsetHeight, spot = (tall() && L.textP) ? L.textP : L.text;
-      const cx = clamp(spot[0] * vw, 16 + w / 2, vw - 16 - w / 2), cy = clamp(spot[1] * vh, 50 + h / 2, vh - 60 - h / 2);
-      t.style.left = cx + 'px'; t.style.top = cy + 'px';
-      const p = lampAt(L, i);
-      p.a = Math.atan2(cy - p.y, cx - p.x) * 180 / Math.PI;
-      p.via = { x:clamp(L.via[0] * vw, margin, vw - margin), y:clamp(L.via[1] * vh, margin, vh - margin) };
-      p.text = t;
-      p.need = 8;
-      [[-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2]].forEach(([dx, dy])=>{
-        let d = Math.atan2(cy + dy - p.y, cx + dx - p.x) * 180 / Math.PI - p.a;
-        d = ((d + 540) % 360) - 180;
-        p.need = Math.max(p.need, Math.abs(d) + 2);
-      });
-      return p;
-    });
-    /* one beam for the whole intro (like the real lamp): its fully-lit core fits the widest line */
-    const spread = clamp(Math.max(12, ...poses.map(p=> p.need)) / .95, 14, 56);
-    const len = Math.hypot(vw, vh) * 1.1;
-    beamH = LENS + 2 * len * Math.tan(rad(spread));
-    const y0 = beamH / 2;
-    beamEl.style.width = len + 'px'; beamEl.style.height = beamH + 'px';
-    const S = spread, apexX = -(LENS / 2) / Math.tan(rad(S)), c = 'rgba(160,198,255,';   // brand-blue light
-    /* everything in the beam (light, dust, lit lines) is masked by a soft-edged cone, not cut with a hard edge,
-       so lines fade out at the rim of the light like they would under a real spotlight */
-    beamEl.style.webkitMaskImage = beamEl.style.maskImage =
-      `conic-gradient(from 0deg at ${apexX}px ${y0}px, transparent ${90 - S}deg, #000 ${90 - S * .9}deg, #000 ${90 + S * .9}deg, transparent ${90 + S}deg)`;
-    /* the light itself: one cone painted with an angular gradient centred just behind the lens, so it is
-       brightest along the middle and melts away towards its edges; a mask fades it with distance */
-    const ray = document.createElement('div');
-    ray.className = 'in-ray';
-    /* most of the light sits in a tight core; it thins out well before the edge, so the beam reads narrow */
-    ray.style.background = `conic-gradient(from 0deg at ${apexX}px ${y0}px, ${c}0) ${90 - S}deg, ${c}.03) ${90 - S * .85}deg, ${c}.12) ${90 - S * .6}deg, ${c}.3) ${90 - S * .25}deg, ${c}.38) 90deg, ${c}.3) ${90 + S * .25}deg, ${c}.12) ${90 + S * .6}deg, ${c}.03) ${90 + S * .85}deg, ${c}0) ${90 + S}deg)`;
-    ray.style.webkitMaskImage = ray.style.maskImage = 'linear-gradient(90deg, #000 0%, rgba(0,0,0,.7) 30%, rgba(0,0,0,.35) 65%, rgba(0,0,0,.15) 100%)';
-    beamEl.insertBefore(ray, layer);
-    /* dust floating in the light (it lives in the beam, so it swings with it) */
-    for(let d = 0; d < 26; d++){
-      const x = LENS + Math.random() * len * .7, w = LENS / 2 + x * Math.tan(rad(spread * .8));
-      const y = y0 + (Math.random() * 2 - 1) * w * .9, s = .6 + Math.random() * .9, o = .25 + Math.random() * .6;
-      const dx = (Math.random() * 2 - 1) * 26, dy = (Math.random() * 2 - 1) * 18;
-      const p = document.createElement('i');
-      p.className = 'in-dust';
-      beamEl.insertBefore(p, layer);
-      p.animate([
-        { transform:`translate(${x}px,${y}px) scale(${s})`, opacity:o * .2 },
-        { transform:`translate(${x + dx}px,${y + dy}px) scale(${s})`, opacity:o },
-        { transform:`translate(${x + dx * 2}px,${y - dy * .5}px) scale(${s})`, opacity:o * .2 }
-      ], { duration:3000 + Math.random() * 4000, delay:-Math.random() * 3000, iterations:Infinity, direction:'alternate', easing:'ease-in-out' });
-    }
-    return poses;
-  }
-
-  const panel = (cls)=>{ const p = document.createElement('div'); p.className = 'in-panel ' + cls; stage.appendChild(p); return p; };
-  /* long words (CINEMATOGRAPHER on a phone) shrink until they fit the given share of the screen width */
-  function fit(node, share){
-    const max = vw * share, width = node.offsetWidth;
-    if(width > max) node.style.fontSize = (parseFloat(getComputedStyle(node).fontSize) * max / width).toFixed(1) + 'px';
-  }
-  /* a closing word: a thin outline, with a filled copy on top that is uncovered from the left */
-  function title(parent, word){
-    const w = document.createElement('div');
-    w.className = 'in-title';
-    w.innerHTML = `<span class="ol">${esc(word)}</span><span class="fw" aria-hidden="true"><span>${esc(word)}</span></span>`;
-    parent.appendChild(w);
-    fit(w, .88);
-    const fw = w.querySelector('.fw');
-    fw.style.transform = 'translateX(-101%)'; fw.firstChild.style.transform = 'translateX(101%)';
-    w.style.opacity = '0';
-    return w;
-  }
-  function drawIn(w){
-    const fw = w.querySelector('.fw'), fill = { duration:460, delay:180, easing:'cubic-bezier(.65,0,.35,1)' };
-    run(w, [{ opacity:0, transform:'scale(1.05)' }, { opacity:1, transform:'none' }], { duration:300, easing:'cubic-bezier(.2,.8,.2,1)' });   // the outline draws in
-    run(fw, [{ transform:'translateX(-101%)' }, { transform:'none' }], fill);                                                                 // then fills, left to right
-    run(fw.firstChild, [{ transform:'translateX(101%)' }, { transform:'none' }], fill);
-  }
-
-  async function play(){
-    for(let i = 0; i < 40 && (window.innerWidth < 50 || window.innerHeight < 50); i++) await wait(50);   // tab not laid out yet
-    measure();
-    const fontsReady = Promise.race([ document.fonts && document.fonts.load
-      ? Promise.all([document.fonts.load('600 40px Fraunces'), document.fonts.load('600 28px Inter'), document.fonts.load('700 120px Inter')]) : 0, wait(1500) ]).catch(()=>{});
-    const scenes = (C.scenes || []).filter(s=> s && s.big);
-    const words = (C.words || []).filter(Boolean);
-    /* timings below are measured from the reference clip (60 fps), so the intro moves on the same beats */
-    const sweepMs = i=> i === 1 ? 1100 : (i === scenes.length - 1 ? 650 : 1000);
-    let total = 1250 + 400 + 700 + 500 + 300 + 700 + 120 + 380 + words.length * 800 + 1700 + 420;
-    for(let i = 1; i < scenes.length; i++) total += sweepMs(i);
-    const clock = progress.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:D(total), easing:'linear', fill:'forwards' });
-    /* every step starts at a fixed time on the intro's own clock (the progress bar), so small per-step delays
-       never pile up: if one step ends late, the pause before the next simply gets shorter */
-    const until = ms=>{ alive(); const rest = D(ms) - (clock.currentTime || 0); return rest > 1 ? stage.animate(null, { duration:rest }).finished : Promise.resolve(); };
-
-    /* 1) the lamp body is tossed up from below the screen, spinning, floats at the top, then drops onto its spot */
-    const land = lampAt(LAYOUTS[0], 0); land.a = -90;
-    const top = { x:land.x, y:vh * .26, a:-90 }, peak = { x:land.x, y:vh * .24, a:-90 };
-    const start = { x:land.x, y:vh + 80 * k, a:-90 - 540 };
-    rig.style.transform = rigT(start);
-    await until(80);
-    run(blurCopy, [{ opacity:.85 }, { opacity:.85, offset:.35 }, { opacity:0 }], { duration:520 });   // blurred while it shoots up
-    await move(path(start, top, EASE.outCubic, null, 30, t=> 1 - Math.pow(1 - t, 1.6)), 760, false);   // keeps spinning almost to the top
-    await move(path(top, peak, EASE.inOutSine, null, 8), 240, false);
-    await move(path(peak, land, EASE.inQuad, null, 10), 170, false);
-    run(rig, [{ transform:rigT(land) }, { transform:rigT({ x:land.x, y:land.y - 5 * k, a:-90 }) }, { transform:rigT(land) }], { duration:160, easing:'ease-out' });
-
-    /* 2) the lens pops off the body, flips over and lands on top of it; the light flickers on as it lands */
-    await fontsReady;
-    const poses = prepareScenes(scenes);
-    let cur = poses.length ? poses[0] : land;
-    beamEl.style.transform = beamT(cur); layer.style.transform = layerT(cur);
-    const H = (dx, dy, r, s)=> `translate(${dx * k}px,${dy * k}px) rotate(${r}deg) scale(${s})`;
-    await until(1250);
-    run(head, [
-      { opacity:0, transform:H(-14, 0, 0, .4), easing:'ease-out' },
-      { opacity:1, transform:H(20, -6, -90, 1), offset:.15, easing:'ease-out' },
-      { opacity:1, transform:H(62, -14, -240, 1), offset:.5, easing:'ease-in' },
-      { opacity:1, transform:H(22, -4, -330, 1), offset:.8, easing:'ease-out' },
-      { opacity:1, transform:H(0, 0, -360, 1) }
-    ], { duration:480 });
-
-    /* 3) the light flickers on (bright, out, half, full...), revealing the first line */
-    await until(1650);
-    if(poses.length) poses[0].text.style.visibility = 'visible';
-    const FLICK = [0, .4, .75, 1, .15, .45, .9, .6, 1];
-    run(beamEl, FLICK.map(o=> ({ opacity:o })), { duration:700, easing:'linear' });
-    run(glow, FLICK.map(o=> ({ opacity:o })), { duration:700, easing:'linear' });          // the lens glows with the light
-    run(lensFace, FLICK.map(o=> ({ opacity:.25 + .75 * o })), { duration:700, easing:'linear' });
-
-    /* 4) the lamp swings to each next line with the light still on: the beam sweeps off one line and onto the next */
-    let t = 2850;
-    for(let i = 1; i < poses.length; i++){
-      await until(t);
-      const to = turnTowards(cur, poses[i]);
-      poses[i].text.style.visibility = 'visible';
-      const ms = sweepMs(i);
-      motionBlur(ms, 260 / ms);
-      const moved = move(path(cur, to, EASE.swing, poses[i].via, 60), ms);
-      await until(t + ms * .4);                        // the whip is done: let the old line go out with the light
-      const old = poses[i - 1].text;
-      run(old, [{ opacity:1 }, { opacity:0 }], { duration:160, easing:'ease-in' }).then(()=>{ old.style.visibility = 'hidden'; });
-      await moved;
-      cur = to; t += ms;
-    }
-
-    /* 5) it leans back, then dashes to the right edge; the beam slides off the last line */
-    await until(t);
-    const lean = { x:clamp(cur.x - vw * .07, margin, vw), y:cur.y, a:0 };
-    await move(path(cur, turnTowards(cur, lean), EASE.inOutCubic, null, 12), 300);
-    const edge = { x:vw - Math.max(14, vw * .035), y:cur.y, a:0 };
-    await until(t + 300);
-    motionBlur(700, .12);
-    await move(path(lean, edge, EASE.dash, null, 40), 700);
-    cur = edge;
-    t += 1120;
-
-    /* 6) the light flickers out and the lamp slides away off the right edge, leaving a dark stage */
-    await until(t);
-    const OFF = [1, .25, .75, .1, .5, 0];
-    run(beamEl, OFF.map(o=> ({ opacity:o })), { duration:340, easing:'linear' });
-    run(glow, OFF.map(o=> ({ opacity:o })), { duration:340, easing:'linear' });
-    run(lensFace, OFF.map(o=> ({ opacity:.25 + .75 * o })), { duration:340, easing:'linear' });
-    await until(t + 160);
-    motionBlur(220, .5);
-    await move(path(cur, { x:vw + 140 * k, y:cur.y, a:0 }, EASE.inQuad, null, 16), 220, false);
-    rig.style.visibility = 'hidden'; beamEl.style.visibility = 'hidden';
-    t += 380;
-
-    /* 7) the words: each is drawn as a thin brand-blue outline, then filled in from left to right;
-          the previous word lifts away as the next one arrives */
-    const titles = document.createElement('div');
-    titles.className = 'in-titles';
-    stage.appendChild(titles);
-    let last = null;
-    for(const word of words){
-      await until(t);
-      if(last){ const old = last; run(old, [{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(-22%)' }], { duration:180, easing:'ease-in' }).then(()=> old.remove()); }
-      await until(t + 120);                            // the old word is gone before the new outline starts
-      last = title(titles, word);
-      drawIn(last);
-      t += 800;                                        // outline 0.3s, filled by ~0.6s, then a beat to read it
-    }
-
-    /* 8) the last word squeezes into a single bar (reference 2), which tips and rights itself ... */
-    await until(t);
-    if(last){ await run(last, [{ transform:'none' }, { transform:'scaleX(.015)' }], { duration:260, easing:'cubic-bezier(.55,0,.75,.35)' }); last.remove(); }
-    const bar = document.createElement('div');
-    bar.className = 'in-bar';
-    titles.appendChild(bar);
-    run(bar, [{ transform:'rotate(0deg)' }, { transform:'rotate(-24deg)', offset:.45 }, { transform:'rotate(0deg)' }], { duration:300, easing:'ease-in-out' });
-
-    /* ... and the name grows out of it from the middle outwards, letter by letter (U, then H V, then S O) */
-    const logo = String(C.logo || SITE.name);
-    const wrap = document.createElement('div');
-    wrap.className = 'in-logo-wrap';
-    wrap.innerHTML = [...logo].map(ch=> `<span class="lt">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('') + '<span class="in-dot"></span>';
-    titles.appendChild(wrap);
-    fit(wrap, .86);
-    const letters = [...wrap.querySelectorAll('.lt')], dot = wrap.querySelector('.in-dot');
-    const wr = wrap.getBoundingClientRect(), centre = wr.left + (wr.width - dot.offsetWidth) / 2, mid = (letters.length - 1) / 2;
-    letters.forEach(s=> s.style.opacity = '0'); dot.style.opacity = '0';
-    await until(t + 420);
-    run(bar, [{ opacity:1 }, { opacity:0 }], { duration:180 }).then(()=> bar.remove());
-    letters.forEach((s, i)=>{
-      const r = s.getBoundingClientRect(), from = centre - (r.left + r.width / 2);
-      run(s, [{ opacity:1, transform:`translateX(${from.toFixed(1)}px) scaleX(.06)` }, { opacity:1, transform:'none' }],
-        { duration:360, delay:Math.floor(Math.abs(i - mid) + .01) * 120, easing:'cubic-bezier(.2,.8,.2,1)' });
-    });
-    run(dot, [{ opacity:0, transform:'scale(0)' }, { opacity:1, transform:'scale(1.4)', offset:.6 }, { opacity:1, transform:'none' }],
-      { duration:360, delay:480, easing:'ease-out' });
-
-    /* 9) the name turns into glossy brand-blue glass and a sheen of light runs across it (reference 1) */
-    await until(t + 1000);
-    const gloss = document.createElement('div');
-    gloss.className = 'in-logo-wrap';
-    gloss.style.fontSize = wrap.style.fontSize;
-    gloss.innerHTML = `<span class="tx">${esc(logo)}</span><span class="in-dot"></span>`;
-    gloss.style.opacity = '0';
-    titles.appendChild(gloss);
-    run(gloss, [{ opacity:0 }, { opacity:1 }], { duration:300 });                     // the glass version lands on top first,
-    run(wrap, [{ opacity:1 }, { opacity:0 }], { duration:140, delay:240 }).then(()=> wrap.remove());   // then the plain one underneath goes
-    run(gloss.firstChild, [{ backgroundPosition:'135% 0, 0 0' }, { backgroundPosition:'-35% 0, 0 0' }], { duration:900, delay:60, easing:'cubic-bezier(.4,0,.2,1)' });
-
-    /* 10) hold, then a black wipe hands over to the site */
-    await until(t + 1700);
-    await run(panel('in-black'), [{ transform:'translateY(100%)' }, { transform:'none' }], { duration:420, easing:'cubic-bezier(.65,0,.35,1)' });   // pure black = the site's own black veil
-  }
-
-  play().then(()=>{ if(!skipping) end(); }, ()=>{ if(!skipping) end(); });
-  return done;
-})();
-
 /* ============================= DEEP LINKS (#portfolio, #gallery …) ============================= */
 const HASH_WINS = ['showreel','portfolio','gallery','contact','social','about'];
 function syncHash(){
@@ -2747,7 +2247,7 @@ function openFromHash(){
   if(HASH_WINS.includes(h)) openWindow(h);
 }
 window.addEventListener('hashchange', openFromHash);
-introFinished.then(()=> setTimeout(openFromHash, 900));   /* a shared #link opens its window once the intro is over */
+openFromHash();   /* a shared #link opens its window right away */
 
 /* ============================= KEYBOARD SHORTCUTS ============================= */
 document.addEventListener('keydown', (e)=>{
