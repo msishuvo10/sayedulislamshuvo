@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,450&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- lock-screen clock: only the digits 0-9 and ":" are downloaded -->
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&text=0123456789%3A&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&text=0123456789%3A&display=block" rel="stylesheet">
 <script>
 /* the lock screen opens the site on every visit; add ?lock=0 to a link to go straight to the desktop */
 (function(){ try{ if(!/[?&]lock=0(&|$)/.test(location.search)) document.documentElement.classList.add('lock-on'); }catch(e){} })();
@@ -738,14 +738,19 @@ html.lock-on body{ overflow:hidden; }
 .lk-pic img{ object-fit:cover; object-position:50% 50%; }
 .lk-fg, .lk-clock, .lk-date{ pointer-events:none; }
 
-/* the clock: liquid-glass digits, tall and rounded (Google Sans Flex, roundness 100). An SVG filter makes the glass:
-   a frosted body (a soft-focus copy of the wallpaper, lined up with it), a light inner edge, a highlight from above
-   and a soft shadow. The hidden copy of the time gives the box its size; the lock script sizes and places it. */
-.lk-clock{ position:absolute; left:0; top:0; margin:0; white-space:nowrap; line-height:1; font-size:100px;
-  font-family:'Google Sans Flex', var(--font-ui); font-weight:500; font-stretch:40%;
-  font-variation-settings:'ROND' 100, 'opsz' 144; font-variant-numeric:tabular-nums; }
-.lk-measure{ display:block; visibility:hidden; }
-.lk-glass{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
+/* the clock: frosted-glass digits; the fill is a soft-focus copy of the wallpaper lined up with it */
+.lk-clock{ position:absolute; left:0; top:0; margin:0; white-space:nowrap; font-family:'Roboto Flex', var(--font-ui);
+  font-weight:560; font-stretch:62%; font-size:100px; line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.lk-clock > span{ display:block; }
+.lk-clock .lk-depth, .lk-clock .lk-rim{ position:absolute; left:0; top:0; }
+.lk-depth{ color:transparent; text-shadow:0 .02em .08em rgba(0,6,24,.5); }
+.lk-fill{ position:relative; color:transparent; background-color:rgba(200,216,244,.55);
+  background-image:linear-gradient(175deg, rgba(255,255,255,.5) 0%, rgba(226,237,255,.38) 45%, rgba(200,220,255,.3) 100%), var(--lk-blur, none);
+  background-repeat:no-repeat; -webkit-background-clip:text; background-clip:text;
+  filter:drop-shadow(0 0 .6px rgba(255,255,255,.75)) drop-shadow(0 .6px 0 rgba(255,255,255,.22)); }   /* thin bright glass edge */
+/* sheen on the upper part of the digits (a gradient, not a stroke: the font's overlapping shapes stay hidden) */
+.lk-rim{ color:transparent; -webkit-background-clip:text; background-clip:text;
+  background-image:linear-gradient(180deg, rgba(255,255,255,0) 10%, rgba(255,255,255,.3) 16%, rgba(255,255,255,.07) 40%, rgba(255,255,255,0) 62%, rgba(255,255,255,.08) 84%); }
 .lk-date{ position:absolute; left:0; top:0; transform:translateX(-50%); white-space:nowrap; font-weight:600; font-size:22px;
   letter-spacing:.01em; color:rgba(242,247,255,.95); text-shadow:0 1px 14px rgba(0,8,30,.45); }
 
@@ -794,35 +799,7 @@ html.lock-on body{ overflow:hidden; }
       <source media="(max-aspect-ratio: 1/1)" sizes="(min-aspect-ratio: 3/4) 100vw, 75.0vh" srcset="assets/lockscreen/lock-tablet-810.webp 810w, assets/lockscreen/lock-tablet-1215.webp 1215w, assets/lockscreen/lock-tablet-1620.webp 1620w, assets/lockscreen/lock-tablet-2160.webp 2160w, assets/lockscreen/lock-tablet-3240.webp 3240w">
       <img src="assets/lockscreen/lock-landscape-1920.webp" sizes="(min-aspect-ratio: 16/9) 100vw, 177.78vh" srcset="assets/lockscreen/lock-landscape-1920.webp 1920w, assets/lockscreen/lock-landscape-2880.webp 2880w, assets/lockscreen/lock-landscape-3840.webp 3840w, assets/lockscreen/lock-landscape-5760.webp 5760w, assets/lockscreen/lock-landscape-7680.webp 7680w" alt="" fetchpriority="high">
     </picture>
-    <div class="lk-clock" aria-hidden="true">
-      <span class="lk-measure"></span>
-      <svg class="lk-glass" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="lkFrost" patternUnits="userSpaceOnUse"><image preserveAspectRatio="none"/></pattern>
-          <!-- sizes (blur, shadow drop, bump height) are set by the lock script in proportion to the digits -->
-          <filter id="lkGlass" x="-15%" y="-15%" width="130%" height="145%" color-interpolation-filters="sRGB">
-            <feGaussianBlur id="lkGlassShadow" in="SourceAlpha" stdDeviation="7" result="sh0"/>
-            <feOffset id="lkGlassDrop" in="sh0" dy="4" result="sh1"/>
-            <feComponentTransfer in="sh1" result="shadow"><feFuncA type="linear" slope=".35"/></feComponentTransfer>
-            <feFlood flood-color="#fff" result="white"/>
-            <feComposite in="white" in2="SourceAlpha" operator="in" result="whiteA"/>
-            <feComponentTransfer in="SourceGraphic" result="bright"><feFuncR type="linear" slope="1.5" intercept=".06"/><feFuncG type="linear" slope="1.5" intercept=".06"/><feFuncB type="linear" slope="1.4" intercept=".06"/></feComponentTransfer>
-            <feComposite in="bright" in2="whiteA" operator="arithmetic" k2=".72" k3=".28" result="body"/>
-            <feGaussianBlur id="lkGlassEdge" in="SourceAlpha" stdDeviation="5" result="b1"/>
-            <feComposite in="SourceAlpha" in2="b1" operator="arithmetic" k2="1" k3="-1" result="edge0"/>
-            <feComponentTransfer in="edge0" result="edge"><feFuncA type="gamma" amplitude="1.6" exponent=".8"/></feComponentTransfer>
-            <feComposite in="white" in2="edge" operator="in" result="glow0"/>
-            <feComponentTransfer in="glow0" result="glow"><feFuncA type="linear" slope=".85"/></feComponentTransfer>
-            <feGaussianBlur id="lkGlassBump" in="SourceAlpha" stdDeviation="6" result="bump"/>
-            <feSpecularLighting id="lkGlassLight" in="bump" surfaceScale="9" specularConstant="1.1" specularExponent="22" lighting-color="#fff" result="spec0"><feDistantLight azimuth="250" elevation="48"/></feSpecularLighting>
-            <feComposite in="spec0" in2="SourceAlpha" operator="in" result="spec1"/>
-            <feComponentTransfer in="spec1" result="spec"><feFuncA type="linear" slope=".8"/></feComponentTransfer>
-            <feMerge><feMergeNode in="shadow"/><feMergeNode in="body"/><feMergeNode in="glow"/><feMergeNode in="spec"/></feMerge>
-          </filter>
-        </defs>
-        <text class="lk-digits" text-anchor="middle" fill="url(#lkFrost)" filter="url(#lkGlass)"></text>
-      </svg>
-    </div>
+    <div class="lk-clock" aria-hidden="true"><span class="lk-depth"></span><span class="lk-fill"></span><span class="lk-rim"></span></div>
     <picture class="lk-pic lk-fg">
       <source media="(max-aspect-ratio: 11/20)" sizes="(min-aspect-ratio: 6/13) 100vw, 46.15vh" srcset="assets/lockscreen/lock-tall-fg-520.webp 520w, assets/lockscreen/lock-tall-fg-780.webp 780w, assets/lockscreen/lock-tall-fg-1040.webp 1040w, assets/lockscreen/lock-tall-fg-1560.webp 1560w, assets/lockscreen/lock-tall-fg-1994.webp 1994w">
       <source media="(max-aspect-ratio: 1/1)" sizes="(min-aspect-ratio: 3/4) 100vw, 75.0vh" srcset="assets/lockscreen/lock-tablet-fg-810.webp 810w, assets/lockscreen/lock-tablet-fg-1215.webp 1215w, assets/lockscreen/lock-tablet-fg-1620.webp 1620w, assets/lockscreen/lock-tablet-fg-2160.webp 2160w, assets/lockscreen/lock-tablet-fg-3240.webp 3240w">
@@ -2438,25 +2415,19 @@ const SHAPE_MQ = [['tall','(max-aspect-ratio: 11/20)'], ['tablet','(max-aspect-r
 /* the clock as in the chosen reference: digits 1.43 lamp units tall (lamp unit = glass centre minus the top
    of the arc), centred over the arc, with the top of the arc reaching 36% of the way up into the digits */
 const CAP = 1.43, DROP = 0.36;
-const STRETCH = { landscape:42, tablet:38, tall:34 };    /* digit width (Google Sans Flex width axis), narrower on upright screens */
-/* the glass filter's sizes, as a share of the font size */
-const GLASS = [['#lkGlassShadow', 'stdDeviation', .026], ['#lkGlassDrop', 'dy', .014], ['#lkGlassEdge', 'stdDeviation', .019],
-               ['#lkGlassBump', 'stdDeviation', .023], ['#lkGlassLight', 'surfaceScale', .035]];
+const STRETCH = { landscape:62, tablet:48, tall:36 };    /* digit width (Roboto Flex width axis), narrower on upright screens */
 
 const $ = s => lock.querySelector(s);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const clock = $('.lk-clock'), measure = $('.lk-measure'), digits = $('.lk-digits'), dateEl = $('.lk-date');
-const frost = $('#lkFrost'), frostImg = $('#lkFrost image');
-const glass = GLASS.map(([sel, attr, f]) => [$(sel), attr, f]).filter(g => g[0]);
+const clock = $('.lk-clock'), digits = [...clock.children], fill = $('.lk-fill'), dateEl = $('.lk-date');
 const pics = [...lock.querySelectorAll('.lk-pic img')];
 const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* keyboard and screen readers stay on the lock screen until it opens */
 const others = [...document.body.children].filter(el => el !== lock && !/^(SCRIPT|NOSCRIPT)$/.test(el.tagName));
 others.forEach(el => { el.inert = true; });
 
-/* where the digits sit inside the clock's line box (line-height 1), as a share of the font size: top of the digits,
-   their height and the baseline */
-let DIG = { top:.15, h:.71, base:.86 };
+/* where the digits sit inside the clock's line box (line-height 1), as a share of the font size */
+let DIG = { top:.13, h:.71 };
 const clockFont = () => { const cs = getComputedStyle(clock); return `${cs.fontWeight} 100px ${cs.fontFamily}`; };
 function measureDigits(){
   try{
@@ -2464,7 +2435,7 @@ function measureDigits(){
     c.font = clockFont();
     const m = c.measureText('0123456789');
     const A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent, cap = m.actualBoundingBoxAscent;
-    if(A > 0 && cap > 0){ const base = (100 - (A + D)) / 2 + A; DIG = { top:(base - cap) / 100, h:(cap + Math.max(0, m.actualBoundingBoxDescent || 0)) / 100, base:base / 100 }; }
+    if(A > 0 && cap > 0){ const base = (100 - (A + D)) / 2 + A; DIG = { top:(base - cap) / 100, h:(cap + Math.max(0, m.actualBoundingBoxDescent || 0)) / 100 }; }
   }catch(e){}
 }
 function shapeNow(){ for(const [k, q] of SHAPE_MQ) if(q === 'all' || matchMedia(q).matches) return k; return 'landscape'; }
@@ -2502,14 +2473,10 @@ function layout(){
   const F = h / DIG.h, w = F * ratio, cx = clamp(ax, leftLimit + w / 2, rightLimit - w / 2);
   const digTop = ay + DROP * h - h, boxLeft = cx - w / 2, boxTop = digTop - F * DIG.top;
   clock.style.fontSize = F + 'px'; clock.style.left = boxLeft + 'px'; clock.style.top = boxTop + 'px';
-  digits.setAttribute('x', (w / 2).toFixed(2));
-  digits.setAttribute('y', (F * DIG.base).toFixed(2));
-  glass.forEach(([el, attr, f]) => el.setAttribute(attr, (f * F).toFixed(2)));
-  /* the glass body = soft-focus wallpaper lined up with the real one */
-  const blurSrc = `assets/lockscreen/lock-${k}-blur.webp`;
-  if(frostImg.getAttribute('href') !== blurSrc) frostImg.setAttribute('href', blurSrc);
-  [['x', ox - boxLeft], ['y', oy - boxTop], ['width', W], ['height', H]].forEach(([a, v]) => frost.setAttribute(a, v.toFixed(2)));
-  frostImg.setAttribute('width', W.toFixed(2)); frostImg.setAttribute('height', H.toFixed(2));
+  /* frosted fill = soft-focus wallpaper lined up with the real one, under a light frost */
+  lock.style.setProperty('--lk-blur', `url("assets/lockscreen/lock-${k}-blur.webp")`);
+  fill.style.backgroundSize = `100% 100%, ${W}px ${H}px`;
+  fill.style.backgroundPosition = `0 0, ${ox - boxLeft}px ${oy - boxTop}px`;
 
   dateEl.style.fontSize = dateSize + 'px';
   dateEl.style.left = cx + 'px';
@@ -2525,7 +2492,7 @@ function tick(){
   lastKey = key;
   const h = now.getHours(), m = String(now.getMinutes()).padStart(2, '0');
   const text = hour12 ? (h % 12 || 12) + ':' + m : String(h).padStart(2, '0') + ':' + m;
-  measure.textContent = text; digits.textContent = text;
+  digits.forEach(el => { el.textContent = text; });
   dateEl.textContent = now.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
   if(text.length !== lastLen){ lastLen = text.length; layout(); }
 }
