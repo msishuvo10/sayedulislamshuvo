@@ -22,6 +22,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,450&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- lock-screen clock: only the digits 0-9 and ":" are downloaded -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&text=0123456789%3A&display=block" rel="stylesheet">
+<script>
+/* the lock screen opens the site on every visit; add ?lock=0 to a link to go straight to the desktop */
+(function(){ try{ if(!/[?&]lock=0(&|$)/.test(location.search)) document.documentElement.classList.add('lock-on'); }catch(e){} })();
+</script>
 <style>
 /* ============================= TOKENS ============================= */
 :root{
@@ -715,12 +721,218 @@ button{font-family:inherit;}
 .mb-drop-item:focus-visible{ outline:none; background:var(--accent-grad); color:#fff; }
 .window:focus{ outline:none; }
 .win-titlebar, .win-resize{ touch-action:none; }
+
+/* ============================= LOCK SCREEN (first screen on every visit) ============================= */
+/* layers, bottom to top: wallpaper → glass clock → lamp glow → the lamp post cut out → date, widgets
+   (so the time reads as standing behind the lamp post). The lock script at the end of the page places the clock. */
+#lock{ display:none; }
+html.lock-on #lock{ display:block; }
+html.lock-on body{ overflow:hidden; }
+#lock{ position:fixed; inset:0; z-index:10000; overflow:hidden; background:#020a18; color:#eef4ff; font-family:var(--font-ui);
+  -webkit-user-select:none; user-select:none; touch-action:none; -webkit-tap-highlight-color:transparent; outline:none; }
+.lk-scene, .lk-ui{ position:absolute; inset:0; }
+.lk-scene{ opacity:0; transition:opacity .9s ease; }
+.lk-ui{ opacity:0; transform:translateY(10px); transition:opacity .8s ease .25s, transform 1s cubic-bezier(.2,.8,.2,1) .25s; }
+#lock.ready .lk-scene, #lock.ready .lk-ui{ opacity:1; transform:none; }
+.lk-pic, .lk-pic img{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.lk-pic img{ object-fit:cover; object-position:50% 50%; }
+.lk-fg, .lk-clock, .lk-glow, .lk-date{ pointer-events:none; }
+
+/* the clock: frosted-glass digits; the fill is a soft-focus copy of the wallpaper lined up with it */
+.lk-clock{ position:absolute; left:0; top:0; margin:0; white-space:nowrap; font-family:'Roboto Flex', var(--font-ui);
+  font-weight:560; font-stretch:62%; font-size:100px; line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.lk-clock > span{ display:block; }
+.lk-clock .lk-depth, .lk-clock .lk-rim{ position:absolute; left:0; top:0; }
+.lk-depth{ color:transparent; text-shadow:0 .02em .08em rgba(0,6,24,.5); }
+.lk-fill{ position:relative; color:transparent; background-color:rgba(200,216,244,.55);
+  background-image:linear-gradient(175deg, rgba(255,255,255,.5) 0%, rgba(226,237,255,.38) 45%, rgba(200,220,255,.3) 100%), var(--lk-blur, none);
+  background-repeat:no-repeat; -webkit-background-clip:text; background-clip:text;
+  filter:drop-shadow(0 0 .6px rgba(255,255,255,.75)) drop-shadow(0 .6px 0 rgba(255,255,255,.22)); }   /* thin bright glass edge */
+/* sheen on the upper part of the digits (a gradient, not a stroke: the font's overlapping shapes stay hidden) */
+.lk-rim{ color:transparent; -webkit-background-clip:text; background-clip:text;
+  background-image:linear-gradient(180deg, rgba(255,255,255,0) 10%, rgba(255,255,255,.3) 16%, rgba(255,255,255,.07) 40%, rgba(255,255,255,0) 62%, rgba(255,255,255,.08) 84%); }
+.lk-glow{ position:absolute; left:0; top:0; width:0; height:0; border-radius:50%; mix-blend-mode:screen;
+  background:radial-gradient(closest-side, rgba(255,228,170,.5), rgba(255,214,150,.18) 45%, rgba(255,205,140,0)); }
+.lk-date{ position:absolute; left:0; top:0; transform:translateX(-50%); white-space:nowrap; font-weight:600; font-size:22px;
+  letter-spacing:.01em; color:rgba(242,247,255,.95); text-shadow:0 1px 14px rgba(0,8,30,.45); }
+
+/* top: padlock and status */
+.lk-top{ position:absolute; left:0; right:0; top:calc(12px + env(safe-area-inset-top)); height:22px; pointer-events:none; }
+.lk-padlock{ position:absolute; left:50%; top:0; width:20px; height:20px; margin-left:-10px; color:rgba(240,246,255,.92); filter:drop-shadow(0 1px 6px rgba(0,8,30,.5)); }
+.lk-shackle{ transition:transform .35s cubic-bezier(.3,1.5,.5,1); }
+#lock.opening .lk-shackle{ transform:translateY(-3px); }
+.lk-status{ position:absolute; top:2px; right:calc(18px + env(safe-area-inset-right)); display:flex; align-items:center; gap:9px; color:rgba(240,246,255,.9); }
+.lk-status svg{ height:13px; width:auto; display:block; }
+
+/* widgets */
+.lk-col{ position:absolute; left:calc(clamp(18px, 2.4vw, 40px) + env(safe-area-inset-left)); top:clamp(56px, 10vh, 112px);
+  width:clamp(150px, 13.5vw, 190px); display:flex; flex-direction:column; align-items:flex-start; gap:clamp(14px, 2.8vh, 28px); }
+.lk-w{ color:#f2f6ff; text-shadow:0 1px 10px rgba(0,8,30,.35); }
+.lk-w-label{ display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:rgba(226,236,255,.8); }
+.lk-w-label svg{ width:13px; height:13px; flex:0 0 auto; }
+.lk-w-big{ font-size:clamp(19px, 1.7vw, 25px); font-weight:600; line-height:1.15; margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.lk-w-small{ font-size:11.5px; color:rgba(226,236,255,.72); margin-top:2px; white-space:nowrap; }
+.lk-dial{ width:clamp(52px, 4.6vw, 64px); height:auto; display:block; margin-bottom:8px; overflow:visible; }
+.lk-dial .ring{ fill:none; stroke:rgba(235,242,255,.26); stroke-width:5; }
+.lk-dial .tick{ stroke:rgba(235,242,255,.75); stroke-width:1.6; stroke-linecap:round; }
+.lk-dial .hand{ stroke:#f4f8ff; stroke-linecap:round; }
+.lk-sun{ width:100%; }
+.lk-sun-curve{ display:block; width:100%; max-width:170px; height:auto; margin:8px 0 3px; overflow:visible; }
+.lk-card{ background:rgba(190,212,255,.13); border:1px solid rgba(220,234,255,.18); border-radius:22px;
+  -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%);
+  box-shadow:0 18px 40px -18px rgba(0,8,30,.65), inset 0 1px 0 rgba(255,255,255,.14); }
+.lk-reel{ position:relative; width:clamp(126px, 10.5vw, 148px); aspect-ratio:1; padding:12px; display:flex; flex-direction:column; justify-content:space-between;
+  color:#fff; text-align:left; font:inherit; cursor:pointer; transition:transform .2s ease, background .2s ease; }
+.lk-reel:hover{ background:rgba(200,220,255,.2); transform:translateY(-1px); }
+.lk-art{ display:block; border-radius:10px; background:#0d1f45 url("assets/wallpapers/lens-thumb.jpg") center/cover; box-shadow:0 6px 16px -6px rgba(0,0,0,.6); }
+.lk-reel-top{ display:flex; justify-content:space-between; align-items:flex-start; }
+.lk-reel .lk-art{ width:48%; aspect-ratio:1; }
+.lk-reel-text{ display:block; min-width:0; }
+.lk-reel b, .lk-reel i{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lk-reel b{ font-size:12.5px; font-weight:600; line-height:1.25; }
+.lk-reel i{ font-style:normal; font-size:11px; color:rgba(230,238,255,.72); }
+.lk-reel-play{ flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.92); color:#0b1630; display:grid; place-items:center; box-shadow:0 4px 12px -4px rgba(0,8,30,.6); }
+.lk-reel-play svg{ width:12px; height:12px; margin-left:2px; }
+
+/* now-playing card */
+.lk-player{ position:absolute; left:50%; bottom:calc(clamp(18px, 4vh, 40px) + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  width:min(430px, calc(100vw - 32px)); padding:14px 16px 8px; color:#fff; }
+.lk-pl-row{ display:flex; align-items:center; gap:12px; }
+.lk-player .lk-art{ flex:0 0 auto; width:46px; height:46px; }
+.lk-pl-text{ flex:1; min-width:0; }
+.lk-pl-text b, .lk-pl-text i{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lk-pl-text b{ font-size:14px; font-weight:600; }
+.lk-pl-text i{ font-style:normal; font-size:12.5px; color:rgba(230,238,255,.72); margin-top:1px; }
+.lk-pl-eq{ display:flex; align-items:flex-end; gap:2px; height:15px; flex:0 0 auto; }
+.lk-pl-eq i{ width:3px; height:100%; border-radius:1.5px; background:rgba(235,242,255,.75); transform-origin:bottom; animation:lkEq 1.2s ease-in-out infinite; }
+.lk-pl-eq i:nth-child(2){ animation-delay:-.4s; } .lk-pl-eq i:nth-child(3){ animation-delay:-.8s; } .lk-pl-eq i:nth-child(4){ animation-delay:-.2s; }
+@keyframes lkEq{ 0%,100%{ transform:scaleY(.3); } 50%{ transform:scaleY(1); } }
+.lk-pl-bar{ height:4px; border-radius:2px; background:rgba(235,242,255,.22); margin:13px 0 2px; overflow:hidden; }
+.lk-pl-bar span{ display:block; width:4%; height:100%; border-radius:2px; background:rgba(245,249,255,.85); }
+.lk-pl-ctrls{ display:flex; justify-content:center; }
+.lk-play{ display:inline-flex; align-items:center; gap:8px; border:0; background:none; color:#fff; font:inherit; font-size:12.5px; font-weight:600; padding:6px 16px; border-radius:999px; cursor:pointer; transition:background .2s ease; }
+.lk-play:hover{ background:rgba(255,255,255,.12); }
+.lk-play svg{ width:22px; height:22px; }
+
+/* how to open */
+.lk-hint{ position:absolute; right:calc(22px + env(safe-area-inset-right)); bottom:calc(20px + env(safe-area-inset-bottom)); border:0; background:none; padding:6px 4px;
+  font:inherit; font-size:13px; color:rgba(235,242,255,.82); cursor:pointer; text-shadow:0 1px 10px rgba(0,8,30,.5); }
+.lk-hint-touch, .lk-homebar{ display:none; }
+#lock button:focus-visible{ outline:2px solid rgba(160,200,255,.9); outline-offset:3px; }
+
+@media (hover:none) and (pointer:coarse){
+  .lk-hint{ left:0; right:0; margin:0 auto; width:max-content; bottom:calc(20px + env(safe-area-inset-bottom)); }
+  .lk-hint-mouse{ display:none; } .lk-hint-touch{ display:inline; }
+  .lk-homebar{ display:block; position:absolute; left:50%; bottom:calc(7px + env(safe-area-inset-bottom)); width:134px; height:5px; margin-left:-67px; border-radius:3px; background:rgba(240,246,255,.85); }
+  .lk-player{ bottom:calc(58px + env(safe-area-inset-bottom)); }
+}
+/* phones and upright tablets: widgets sit in a row above the now-playing card */
+@media (orientation:portrait), (max-width:760px){
+  .lk-col{ left:calc(14px + env(safe-area-inset-left)); right:calc(14px + env(safe-area-inset-right)); top:auto; bottom:200px; width:auto; flex-direction:row; align-items:stretch; gap:10px; }
+  .lk-col > .lk-w{ flex:1 1 0; min-width:0; padding:12px 14px; border-radius:20px; background:rgba(190,212,255,.12); border:1px solid rgba(220,234,255,.16);
+    -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%); }
+  .lk-reel{ display:none; }
+  .lk-dhaka{ display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; }
+  .lk-dhaka .lk-dial{ grid-row:1 / span 3; width:40px; margin:0; }
+  .lk-sun-curve, .lk-wide-only{ display:none; }
+  .lk-w-big{ font-size:18px; }
+  .lk-player{ left:calc(14px + env(safe-area-inset-left)); right:calc(14px + env(safe-area-inset-right)); width:auto; transform:none; }
+}
+@media (orientation:portrait) and (min-width:600px){
+  .lk-col, .lk-player{ left:50%; right:auto; width:min(560px, calc(100% - 28px)); transform:translateX(-50%); }
+  .lk-sun-curve{ display:block; max-width:150px; margin:6px 0 2px; }
+  .lk-wide-only{ display:inline; }
+}
+/* small phones upright: keep just the clock, the lamp and the now-playing card */
+@media (orientation:portrait) and (max-height:700px){ .lk-col{ display:none; } }
+/* phones on their side: no room for the widget column */
+@media (orientation:landscape) and (max-height:540px){
+  .lk-col{ display:none; }
+  .lk-player{ left:50%; right:auto; width:min(360px, 56vw); transform:translateX(-50%); padding:10px 12px; bottom:calc(12px + env(safe-area-inset-bottom)); }
+  .lk-pl-bar{ display:none; }
+  .lk-pl-ctrls{ position:absolute; right:8px; top:50%; transform:translateY(-50%); }
+  .lk-pl-ctrls .lk-play span{ display:none; }
+  .lk-pl-eq{ margin-right:52px; }
+  .lk-hint{ left:auto; right:calc(14px + env(safe-area-inset-right)); margin:0; bottom:calc(16px + env(safe-area-inset-bottom)); }
+  .lk-homebar{ display:none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .lk-scene, .lk-ui{ transition:opacity .3s ease; transform:none; }
+  .lk-pl-eq i{ animation:none; transform:scaleY(.6); }
+}
 </style>
 </head>
 <body data-wallpaper="portrait">
 <h1 class="sr-only">Sayedul Islam Shuvo — Video Editor &amp; Visual Storyteller</h1>
 <p class="sr-only">Portfolio of Sayedul Islam Shuvo, a video editor and visual storyteller based in Dhaka, Bangladesh. Films, edits and photography. Contact: sayedulislamshuvoo@gmail.com</p>
 <noscript><p style="position:fixed;inset:0;z-index:99999;margin:0;padding:32px;background:#060911;color:#f2f5fb;font-family:sans-serif;line-height:1.6;">Sayedul Islam Shuvo — Video Editor &amp; Visual Storyteller, Dhaka, Bangladesh.<br>This portfolio needs JavaScript to display. Please enable it, or email <a href="mailto:sayedulislamshuvoo@gmail.com" style="color:#4f8ff7">sayedulislamshuvoo@gmail.com</a>.</p></noscript>
+
+<!-- ============================= LOCK SCREEN (every visit; its script is at the end of the page) ============================= -->
+<!-- pictures come in four shapes (made by tools/make-lockscreen.py): tall = phones, tablet = upright tablets,
+     landscape = laptops / desktops, wide = phones on their side and ultra-wide screens -->
+<div id="lock" role="dialog" aria-modal="true" aria-label="Lock screen. Press Enter to open the portfolio." tabindex="-1">
+  <div class="lk-scene">
+    <picture class="lk-pic lk-bg">
+      <source media="(max-aspect-ratio: 11/20)" srcset="assets/lockscreen/lock-tall.webp">
+      <source media="(max-aspect-ratio: 1/1)" srcset="assets/lockscreen/lock-tablet.webp">
+      <source media="(max-aspect-ratio: 19/10)" srcset="assets/lockscreen/lock-landscape.webp">
+      <img src="assets/lockscreen/lock-wide.webp" alt="" fetchpriority="high">
+    </picture>
+    <div class="lk-clock" aria-hidden="true"><span class="lk-depth"></span><span class="lk-fill"></span><span class="lk-rim"></span></div>
+    <div class="lk-glow"></div>
+    <picture class="lk-pic lk-fg">
+      <source media="(max-aspect-ratio: 11/20)" srcset="assets/lockscreen/lock-tall-fg.webp">
+      <source media="(max-aspect-ratio: 1/1)" srcset="assets/lockscreen/lock-tablet-fg.webp">
+      <source media="(max-aspect-ratio: 19/10)" srcset="assets/lockscreen/lock-landscape-fg.webp">
+      <img src="assets/lockscreen/lock-wide-fg.webp" alt="" fetchpriority="high">
+    </picture>
+  </div>
+  <div class="lk-ui">
+    <div class="lk-top">
+      <svg class="lk-padlock" viewBox="0 0 24 24" aria-hidden="true"><path class="lk-shackle" d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.8" fill="currentColor"/></svg>
+      <div class="lk-status" aria-hidden="true">
+        <svg viewBox="0 0 20 14"><path d="M10 13.2 7.3 10a3.8 3.8 0 0 1 5.4 0zM3.6 6.9a9 9 0 0 1 12.8 0l-1.6 1.7a6.7 6.7 0 0 0-9.6 0zM.4 3.6a13.6 13.6 0 0 1 19.2 0L18 5.3a11.3 11.3 0 0 0-16 0z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.1"/><rect x="2.3" y="2.3" width="15" height="8.4" rx="1.9" fill="currentColor"/><path d="M25 4.4v4.2c.9-.3 1.4-1.1 1.4-2.1s-.5-1.8-1.4-2.1z" fill="currentColor" fill-opacity=".5"/></svg>
+      </div>
+    </div>
+    <div class="lk-date" aria-hidden="true"></div>
+    <div class="lk-col">
+      <div class="lk-w lk-dhaka">
+        <svg class="lk-dial" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="28"/><g class="ticks"></g><line class="hand lk-hh" x1="32" y1="32" x2="32" y2="19" stroke-width="3.4"/><line class="hand lk-mh" x1="32" y1="32" x2="32" y2="12" stroke-width="2.2"/><circle cx="32" cy="32" r="2.6" fill="#f4f8ff"/></svg>
+        <div class="lk-w-label">Dhaka</div>
+        <div class="lk-w-big" data-lk="dhaka"></div>
+        <div class="lk-w-small"><span class="lk-wide-only">Based here · </span>GMT+6</div>
+      </div>
+      <button class="lk-card lk-reel" type="button" data-lock-open="showreel" aria-label="Open the site and play the showreel">
+        <span class="lk-reel-top"><span class="lk-art"></span><span class="lk-reel-play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 1.3v9.4L10.4 6z" fill="currentColor"/></svg></span></span>
+        <span class="lk-reel-text"><b data-reel-title>Showreel 2026</b><i data-site-name>Sayedul Islam Shuvo</i></span>
+      </button>
+      <div class="lk-w lk-sun">
+        <div class="lk-w-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-lk="sun-label">Sunset</span></div>
+        <div class="lk-w-big" data-lk="sun-time"></div>
+        <svg class="lk-sun-curve" viewBox="0 0 160 46" aria-hidden="true">
+          <defs><clipPath id="lkAbove"><rect class="lk-above" x="-6" y="-6" width="172" height="0"/></clipPath><clipPath id="lkBelow"><rect class="lk-below" x="-6" y="0" width="172" height="60"/></clipPath></defs>
+          <line class="lk-horizon" x1="0" x2="160" y1="30" y2="30" stroke="rgba(235,242,255,.32)" stroke-width="1"/>
+          <path class="lk-sc" clip-path="url(#lkBelow)" fill="none" stroke="rgba(235,242,255,.34)" stroke-width="2" stroke-linecap="round"/>
+          <path class="lk-sc" clip-path="url(#lkAbove)" fill="none" stroke="#f2f6ff" stroke-width="2" stroke-linecap="round"/>
+          <circle class="lk-sun-dot" r="4.2" cx="-20" cy="-20" fill="#fff" stroke="rgba(10,20,50,.45)" stroke-width="1.2"/>
+        </svg>
+        <div class="lk-w-small" data-lk="sun-other"></div>
+      </div>
+    </div>
+    <div class="lk-card lk-player">
+      <div class="lk-pl-row">
+        <span class="lk-art"></span>
+        <span class="lk-pl-text"><b data-reel-title>Showreel 2026</b><i data-site-name>Sayedul Islam Shuvo</i></span>
+        <span class="lk-pl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="lk-pl-bar" aria-hidden="true"><span></span></div>
+      <div class="lk-pl-ctrls"><button class="lk-play" type="button" data-lock-open="showreel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><span>Play showreel</span></button></div>
+    </div>
+    <button class="lk-hint" type="button" data-lock-open=""><span class="lk-hint-mouse">Click to open</span><span class="lk-hint-touch">Swipe up to open</span></button>
+    <span class="lk-homebar" aria-hidden="true"></span>
+  </div>
+</div>
 
 <div id="desktop" data-wallpaper="portrait">
   <div id="wallpaper"></div>
@@ -2265,6 +2477,12 @@ function openFromHash(){
 window.addEventListener('hashchange', openFromHash);
 openFromHash();   /* a shared #link opens its window right away */
 
+/* lock screen: its cards use the showreel details from SITE, and ▶ there opens the Showreel once unlocked */
+document.querySelectorAll('[data-reel-title]').forEach(el=> el.textContent = SITE.showreel.title || 'Showreel');
+document.querySelectorAll('[data-site-name]').forEach(el=> el.textContent = SITE.name);
+if(SITE.showreel.poster) document.querySelectorAll('#lock .lk-art').forEach(el=> el.style.backgroundImage = `url("${SITE.showreel.poster}")`);
+document.addEventListener('lockscreen:open', (e)=>{ const id = e.detail && e.detail.open; if(id && WIN_TITLES[id]) openWindow(id); });
+
 /* ============================= KEYBOARD SHORTCUTS ============================= */
 document.addEventListener('keydown', (e)=>{
   const mod = e.metaKey || e.ctrlKey;
@@ -2294,6 +2512,240 @@ document.addEventListener('keydown', (e)=>{
   }
 });
 
+})();
+</script>
+
+<script>
+/* ============================= LOCK SCREEN =============================
+   Its own script, so the lock screen still opens if anything else on the page fails.
+   Click / tap / Enter / any letter opens it, and so does swiping (or dragging) it up.
+   LOCK_SHAPES is printed by tools/make-lockscreen.py: picture size and where the lamp is (share of width / height). */
+(function(){
+"use strict";
+const root = document.documentElement, lock = document.getElementById('lock');
+if(!lock) return;
+if(!root.classList.contains('lock-on')){ lock.remove(); return; }
+
+const LOCK_SHAPES = {"wide":{"w":2000,"h":941,"glass":[0.486,0.3007],"glassW":0.0495,"arcTop":[0.5203,0.1286],"poleX":0.554},"landscape":{"w":2000,"h":1125,"glass":[0.479,0.4861],"glassW":0.0505,"arcTop":[0.5135,0.3396],"poleX":0.548},"tablet":{"w":844,"h":1125,"glass":[0.4182,0.4861],"glassW":0.1197,"arcTop":[0.5,0.3396],"poleX":0.5818},"tall":{"w":519,"h":1125,"glass":[0.368,0.4861],"glassW":0.1946,"arcTop":[0.501,0.3396],"poleX":0.6339}};
+/* the picture the browser shows: same media queries in the same order as the <source> tags */
+const SHAPE_MQ = [['tall','(max-aspect-ratio: 11/20)'], ['tablet','(max-aspect-ratio: 1/1)'], ['landscape','(max-aspect-ratio: 19/10)'], ['wide','all']];
+/* where the digits go, in lamp units (glass centre minus top of the arc) from the glass centre; stretch = digit width */
+const PLACE = {
+  wide:      { top:-1.15, bot:0.95, stretch:66 },
+  landscape: { top:-1.65, bot:0.35, stretch:62 },
+  tablet:    { top:-1.9,  bot:0.45, stretch:48 },
+  tall:      { top:-2.3,  bot:0.55, stretch:36 },
+};
+const DHAKA = { lat:23.8103, lon:90.4125, tz:'Asia/Dhaka' };
+
+const $ = s => lock.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const clock = $('.lk-clock'), digits = [...clock.children], fill = $('.lk-fill'), glow = $('.lk-glow'), dateEl = $('.lk-date');
+const col = $('.lk-col'), player = $('.lk-player');
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* keyboard and screen readers stay on the lock screen until it opens */
+const others = [...document.body.children].filter(el => el !== lock && !/^(SCRIPT|NOSCRIPT)$/.test(el.tagName));
+others.forEach(el => { el.inert = true; });
+
+/* where the digits sit inside the clock's line box (line-height 1), as a share of the font size */
+let DIG = { top:.13, h:.71 };
+function measureDigits(){
+  try{
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = '560 100px "Roboto Flex"';
+    const m = c.measureText('0123456789');
+    const A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent, cap = m.actualBoundingBoxAscent;
+    if(A > 0 && cap > 0){ const base = (100 - (A + D)) / 2 + A; DIG = { top:(base - cap) / 100, h:(cap + Math.max(0, m.actualBoundingBoxDescent || 0)) / 100 }; }
+  }catch(e){}
+}
+const shown = el => !!el && getComputedStyle(el).display !== 'none';
+function shapeNow(){ for(const [k, q] of SHAPE_MQ) if(q === 'all' || matchMedia(q).matches) return k; return 'landscape'; }
+
+function layout(){
+  const vw = innerWidth, vh = innerHeight;
+  if(!vw || !vh) return;
+  const k = shapeNow(), S = LOCK_SHAPES[k], P = PLACE[k];
+  /* the same "cover" fit the pictures get, so the clock can be lined up with the lamp */
+  const sc = Math.max(vw / S.w, vh / S.h), W = S.w * sc, H = S.h * sc, ox = (vw - W) / 2, oy = (vh - H) / 2;
+  const gx = ox + S.glass[0] * W, gy = oy + S.glass[1] * H, ax = ox + S.arcTop[0] * W, ay = oy + S.arcTop[1] * H;
+  const L = Math.max(10, gy - ay);
+
+  /* phones: the widget row sits right above the now-playing card */
+  const rowMode = shown(col) && getComputedStyle(col).flexDirection === 'row';
+  col.style.bottom = rowMode ? (vh - player.offsetTop + 10) + 'px' : '';
+
+  /* room for the clock: under the date, above the cards, beside the widget column */
+  const dateSize = Math.round(clamp(Math.min(vw, vh) * 0.046, 16, 28));
+  const topMin = 50 + dateSize * 1.25 + vh * 0.05;        /* padlock, then the date line, then the digits */
+  let bottomMax = vh - 16;
+  if(shown(player)) bottomMax = Math.min(bottomMax, player.offsetTop - 14);
+  if(rowMode) bottomMax = Math.min(bottomMax, col.offsetTop - 14);
+  let leftLimit = vw * 0.04;
+  const rightLimit = vw * 0.96;
+  if(shown(col) && !rowMode) leftLimit = Math.max(leftLimit, col.offsetLeft + col.offsetWidth + 22);
+
+  const top = Math.max(gy + P.top * L, topMin), bot = Math.min(gy + P.bot * L, bottomMax);
+  clock.style.fontStretch = P.stretch + '%';
+  clock.style.fontSize = '100px';
+  const ratio = clock.offsetWidth / 100;                 /* clock width per px of font size */
+  let F = Math.max(24, (bot - top) / DIG.h);
+  const maxW = rightLimit - leftLimit;
+  if(F * ratio > maxW) F = maxW / ratio;                  /* too wide: shrink, keeping the bottom on the lamp */
+  const w = F * ratio, cx = clamp(ax, leftLimit + w / 2, rightLimit - w / 2);
+  const digTop = bot - F * DIG.h, boxTop = digTop - F * DIG.top, boxLeft = cx - w / 2;
+  clock.style.fontSize = F + 'px'; clock.style.left = boxLeft + 'px'; clock.style.top = boxTop + 'px';
+  /* frosted fill = soft-focus wallpaper lined up with the real one, under a light frost */
+  lock.style.setProperty('--lk-blur', `url("assets/lockscreen/lock-${k}-blur.webp")`);
+  fill.style.backgroundSize = `100% 100%, ${W}px ${H}px`;
+  fill.style.backgroundPosition = `0 0, ${ox - boxLeft}px ${oy - boxTop}px`;
+
+  dateEl.style.fontSize = dateSize + 'px';
+  dateEl.style.left = cx + 'px';
+  dateEl.style.top = (digTop - Math.max(8, F * 0.06) - dateSize * 1.25) + 'px';
+
+  const gs = S.glassW * W * 7;                            /* warm light around the glass, spilling over the digits */
+  glow.style.width = glow.style.height = gs + 'px';
+  glow.style.left = (gx - gs / 2) + 'px'; glow.style.top = (gy - gs / 2) + 'px';
+}
+
+/* ---- time, Dhaka clock and Dhaka sunrise / sunset ---- */
+const hour12 = (() => { try{ const o = new Intl.DateTimeFormat(undefined, { hour:'numeric' }).resolvedOptions(); return o.hourCycle ? /h1[12]/.test(o.hourCycle) : o.hour12 !== false; }catch(e){ return true; } })();
+const fmtDhaka = new Intl.DateTimeFormat('en-US', { timeZone:DHAKA.tz, hour:'numeric', minute:'2-digit' });
+const fmtDhakaHM = new Intl.DateTimeFormat('en-GB', { timeZone:DHAKA.tz, hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+(function dialTicks(){
+  const g = $('.lk-dial .ticks');
+  for(let i = 0; i < 12; i++){
+    const a = i * Math.PI / 6, r1 = i % 3 ? 20.5 : 18.5, l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    l.setAttribute('class', 'tick');
+    l.setAttribute('x1', 32 + r1 * Math.sin(a)); l.setAttribute('y1', 32 - r1 * Math.cos(a));
+    l.setAttribute('x2', 32 + 23.5 * Math.sin(a)); l.setAttribute('y2', 32 - 23.5 * Math.cos(a));
+    g.appendChild(l);
+  }
+})();
+/* sunrise equation (NOAA / Wikipedia), Dhaka; accurate to about a minute */
+function sunTimes(ms){
+  const rad = Math.PI / 180, J = ms / 864e5 + 2440587.5;
+  const n = Math.ceil(J - 2451545 + 0.0008), Js = n - DHAKA.lon / 360;
+  const M = (357.5291 + 0.98560028 * Js) % 360;
+  const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+  const lam = (M + C + 282.9372) % 360;
+  const Jt = 2451545 + Js + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * lam * rad);
+  const dec = Math.asin(Math.sin(lam * rad) * Math.sin(23.4397 * rad));
+  const cw = (Math.sin(-0.833 * rad) - Math.sin(DHAKA.lat * rad) * Math.sin(dec)) / (Math.cos(DHAKA.lat * rad) * Math.cos(dec));
+  const w = Math.acos(clamp(cw, -1, 1)) / rad / 360, toMs = j => (j - 2440587.5) * 864e5;
+  return { rise:toMs(Jt - w), set:toMs(Jt + w), noon:toMs(Jt) };
+}
+function sun(now){
+  const t = now.getTime();
+  let s = sunTimes(t), label, at, other;
+  if(t < s.rise){ label = 'Sunrise'; at = s.rise; other = 'Sunset: ' + fmtDhaka.format(s.set); }
+  else if(t < s.set){ label = 'Sunset'; at = s.set; other = 'Sunrise: ' + fmtDhaka.format(s.rise); }
+  else { s = sunTimes(t + 12 * 36e5); label = 'Sunrise'; at = s.rise; other = 'Sunset: ' + fmtDhaka.format(s.set); }
+  $('[data-lk="sun-label"]').textContent = label;
+  $('[data-lk="sun-time"]').textContent = fmtDhaka.format(at);
+  $('[data-lk="sun-other"]').textContent = other;
+  /* the curve: one day around the nearest solar noon, the sun's height as a cosine, the horizon where it rises / sets */
+  const day = 864e5, noon = s.noon - day * Math.round((s.noon - t) / day);
+  const Y = ms => 24 - 18 * Math.cos((ms - noon) / day * 2 * Math.PI), X = ms => (ms - noon + day / 2) / day * 160;
+  let d = '';
+  for(let i = 0; i <= 40; i++){ const ms = noon - day / 2 + day * i / 40; d += (i ? 'L' : 'M') + X(ms).toFixed(1) + ' ' + Y(ms).toFixed(1); }
+  lock.querySelectorAll('.lk-sc').forEach(p => p.setAttribute('d', d));
+  const yh = Y(s.set).toFixed(1), hz = $('.lk-horizon'), dot = $('.lk-sun-dot');
+  hz.setAttribute('y1', yh); hz.setAttribute('y2', yh);
+  $('.lk-above').setAttribute('height', +yh + 6); $('.lk-below').setAttribute('y', yh);
+  dot.setAttribute('cx', clamp(X(t), 0, 160).toFixed(1)); dot.setAttribute('cy', Y(t).toFixed(1));
+}
+let lastKey = '', lastLen = 0;
+function tick(){
+  const now = new Date(), key = now.getHours() + ':' + now.getMinutes();
+  if(key === lastKey) return;
+  lastKey = key;
+  const h = now.getHours(), m = String(now.getMinutes()).padStart(2, '0');
+  const text = hour12 ? (h % 12 || 12) + ':' + m : String(h).padStart(2, '0') + ':' + m;
+  digits.forEach(el => { el.textContent = text; });
+  dateEl.textContent = now.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+  $('[data-lk="dhaka"]').textContent = fmtDhaka.format(now);
+  const [dh, dm] = fmtDhakaHM.format(now).split(':').map(Number);
+  $('.lk-hh').setAttribute('transform', `rotate(${(dh % 12) * 30 + dm * 0.5} 32 32)`);
+  $('.lk-mh').setAttribute('transform', `rotate(${dm * 6} 32 32)`);
+  sun(now);
+  if(text.length !== lastLen){ lastLen = text.length; layout(); }
+}
+
+/* ---- opening ---- */
+let state = 'locked', dragY = 0, drag = null;
+function unlock(openId){
+  if(state !== 'locked') return;
+  state = 'opening';
+  lock.classList.add('opening');
+  others.forEach(el => { el.inert = false; });
+  document.dispatchEvent(new CustomEvent('lockscreen:open', { detail:{ open:openId || null } }));
+  const desk = document.getElementById('desktop');
+  if(desk && desk.animate && !reduce) desk.animate([{ transform:'scale(1.05)', filter:'brightness(.55)' }, { transform:'none', filter:'none' }], { duration:760, easing:'cubic-bezier(.2,.8,.2,1)' });
+  const done = () => {
+    if(state === 'open') return;
+    state = 'open';
+    clearInterval(timer);
+    window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', layout);
+    root.classList.remove('lock-on');
+    lock.remove();
+  };
+  const a = lock.animate ? lock.animate(reduce ? [{ opacity:1 }, { opacity:0 }] : [{ transform:`translateY(${dragY}px)` }, { transform:'translateY(-100%)' }],
+                                        { duration:reduce ? 240 : 640, easing:reduce ? 'ease' : 'cubic-bezier(.32,.72,0,1)', fill:'forwards' }) : null;
+  if(a && a.finished) a.finished.then(done, done); else done();
+  setTimeout(done, 1600);                                 /* in case the animation never reports back (hidden tab) */
+}
+lock.addEventListener('click', e => { const b = e.target.closest('[data-lock-open]'); if(b) unlock(b.dataset.lockOpen); });
+lock.addEventListener('pointerdown', e => {
+  if(state !== 'locked' || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button')) return;
+  drag = { id:e.pointerId, x:e.clientX, y:e.clientY, moved:false, lastY:e.clientY, lastT:e.timeStamp, v:0 };
+  try{ lock.setPointerCapture(e.pointerId); }catch(err){}
+});
+lock.addEventListener('pointermove', e => {
+  if(!drag || e.pointerId !== drag.id) return;
+  const dy = e.clientY - drag.y;
+  if(!drag.moved && Math.hypot(e.clientX - drag.x, dy) > 8) drag.moved = true;
+  if(!drag.moved) return;
+  drag.v = (e.clientY - drag.lastY) / Math.max(1, e.timeStamp - drag.lastT); drag.lastY = e.clientY; drag.lastT = e.timeStamp;
+  dragY = dy < 0 ? dy : dy * 0.15;                       /* follows the finger up, resists going down */
+  lock.style.transform = `translateY(${dragY}px)`;
+});
+function endDrag(e, cancelled){
+  if(!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  drag = null;
+  if(!d.moved){ if(!cancelled) unlock(); return; }       /* a plain click or tap opens it too */
+  if(!cancelled && (dragY < -Math.min(140, innerHeight * 0.16) || d.v < -0.45)){ unlock(); return; }
+  const from = dragY;
+  dragY = 0; lock.style.transform = '';
+  if(lock.animate) lock.animate([{ transform:`translateY(${from}px)` }, { transform:'none' }], { duration:420, easing:'cubic-bezier(.2,.8,.2,1)' });
+}
+lock.addEventListener('pointerup', e => endDrag(e, false));
+lock.addEventListener('pointercancel', e => endDrag(e, true));
+lock.addEventListener('wheel', e => { if(Math.abs(e.deltaY) > 6) unlock(); }, { passive:true });
+function onKey(e){
+  if(state !== 'locked' || e.key === 'Tab') return;      /* Tab moves between the cards */
+  if((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('#lock button')) return;
+  e.stopImmediatePropagation();                          /* the desktop's own shortcuts wait until it is open */
+  if(e.ctrlKey || e.metaKey || e.altKey) return;          /* browser shortcuts still work */
+  if(e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Escape' || e.key.length === 1){ e.preventDefault(); unlock(); }
+}
+window.addEventListener('keydown', onKey, true);
+
+/* ---- start: show once the pictures and the clock font are ready (or after 3.5 s at most) ---- */
+const timer = setInterval(tick, 1000);
+measureDigits(); tick(); layout();
+window.addEventListener('resize', layout);
+const wait = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, ms))]);
+Promise.all([
+  ...[...lock.querySelectorAll('.lk-pic img')].map(img => wait(img.decode ? img.decode() : null, 3500)),
+  wait(document.fonts && document.fonts.load('560 100px "Roboto Flex"', '0123456789:'), 3000),
+]).then(() => {
+  measureDigits(); layout();
+  requestAnimationFrame(() => lock.classList.add('ready'));
+  try{ lock.focus({ preventScroll:true }); }catch(e){}
+});
 })();
 </script>
 </body>
