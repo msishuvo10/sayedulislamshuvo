@@ -723,7 +723,7 @@ button{font-family:inherit;}
 .win-titlebar, .win-resize{ touch-action:none; }
 
 /* ============================= LOCK SCREEN (first screen on every visit) ============================= */
-/* layers, bottom to top: wallpaper → glass clock → lamp glow → the lamp post cut out → date, widgets
+/* layers, bottom to top: wallpaper → glass clock → the lamp post cut out → date, widgets
    (so the time reads as standing behind the lamp post). The lock script at the end of the page places the clock. */
 #lock{ display:none; }
 html.lock-on #lock{ display:block; }
@@ -736,7 +736,7 @@ html.lock-on body{ overflow:hidden; }
 #lock.ready .lk-scene, #lock.ready .lk-ui{ opacity:1; transform:none; }
 .lk-pic, .lk-pic img{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .lk-pic img{ object-fit:cover; object-position:50% 50%; }
-.lk-fg, .lk-clock, .lk-glow, .lk-date{ pointer-events:none; }
+.lk-fg, .lk-clock, .lk-date{ pointer-events:none; }
 
 /* the clock: frosted-glass digits; the fill is a soft-focus copy of the wallpaper lined up with it */
 .lk-clock{ position:absolute; left:0; top:0; margin:0; white-space:nowrap; font-family:'Roboto Flex', var(--font-ui);
@@ -751,8 +751,6 @@ html.lock-on body{ overflow:hidden; }
 /* sheen on the upper part of the digits (a gradient, not a stroke: the font's overlapping shapes stay hidden) */
 .lk-rim{ color:transparent; -webkit-background-clip:text; background-clip:text;
   background-image:linear-gradient(180deg, rgba(255,255,255,0) 10%, rgba(255,255,255,.3) 16%, rgba(255,255,255,.07) 40%, rgba(255,255,255,0) 62%, rgba(255,255,255,.08) 84%); }
-.lk-glow{ position:absolute; left:0; top:0; width:0; height:0; border-radius:50%; mix-blend-mode:screen;
-  background:radial-gradient(closest-side, rgba(255,228,170,.5), rgba(255,214,150,.18) 45%, rgba(255,205,140,0)); }
 .lk-date{ position:absolute; left:0; top:0; transform:translateX(-50%); white-space:nowrap; font-weight:600; font-size:22px;
   letter-spacing:.01em; color:rgba(242,247,255,.95); text-shadow:0 1px 14px rgba(0,8,30,.45); }
 
@@ -868,23 +866,20 @@ html.lock-on body{ overflow:hidden; }
 <noscript><p style="position:fixed;inset:0;z-index:99999;margin:0;padding:32px;background:#060911;color:#f2f5fb;font-family:sans-serif;line-height:1.6;">Sayedul Islam Shuvo — Video Editor &amp; Visual Storyteller, Dhaka, Bangladesh.<br>This portfolio needs JavaScript to display. Please enable it, or email <a href="mailto:sayedulislamshuvoo@gmail.com" style="color:#4f8ff7">sayedulislamshuvoo@gmail.com</a>.</p></noscript>
 
 <!-- ============================= LOCK SCREEN (every visit; its script is at the end of the page) ============================= -->
-<!-- pictures come in four shapes (made by tools/make-lockscreen.py): tall = phones, tablet = upright tablets,
-     landscape = laptops / desktops, wide = phones on their side and ultra-wide screens -->
+<!-- pictures come in three shapes (made by tools/make-lockscreen.py): tall = phones, tablet = upright tablets,
+     landscape = laptops, desktops, ultra-wide screens and phones on their side -->
 <div id="lock" role="dialog" aria-modal="true" aria-label="Lock screen. Press Enter to open the portfolio." tabindex="-1">
   <div class="lk-scene">
     <picture class="lk-pic lk-bg">
       <source media="(max-aspect-ratio: 11/20)" srcset="assets/lockscreen/lock-tall.webp">
       <source media="(max-aspect-ratio: 1/1)" srcset="assets/lockscreen/lock-tablet.webp">
-      <source media="(max-aspect-ratio: 19/10)" srcset="assets/lockscreen/lock-landscape.webp">
-      <img src="assets/lockscreen/lock-wide.webp" alt="" fetchpriority="high">
+      <img src="assets/lockscreen/lock-landscape.webp" alt="" fetchpriority="high">
     </picture>
     <div class="lk-clock" aria-hidden="true"><span class="lk-depth"></span><span class="lk-fill"></span><span class="lk-rim"></span></div>
-    <div class="lk-glow"></div>
     <picture class="lk-pic lk-fg">
       <source media="(max-aspect-ratio: 11/20)" srcset="assets/lockscreen/lock-tall-fg.webp">
       <source media="(max-aspect-ratio: 1/1)" srcset="assets/lockscreen/lock-tablet-fg.webp">
-      <source media="(max-aspect-ratio: 19/10)" srcset="assets/lockscreen/lock-landscape-fg.webp">
-      <img src="assets/lockscreen/lock-wide-fg.webp" alt="" fetchpriority="high">
+      <img src="assets/lockscreen/lock-landscape-fg.webp" alt="" fetchpriority="high">
     </picture>
   </div>
   <div class="lk-ui">
@@ -2526,21 +2521,19 @@ const root = document.documentElement, lock = document.getElementById('lock');
 if(!lock) return;
 if(!root.classList.contains('lock-on')){ lock.remove(); return; }
 
-const LOCK_SHAPES = {"wide":{"w":2000,"h":941,"glass":[0.486,0.3007],"glassW":0.0495,"arcTop":[0.5203,0.1286],"poleX":0.554},"landscape":{"w":2000,"h":1125,"glass":[0.479,0.4861],"glassW":0.0505,"arcTop":[0.5135,0.3396],"poleX":0.548},"tablet":{"w":844,"h":1125,"glass":[0.4182,0.4861],"glassW":0.1197,"arcTop":[0.5,0.3396],"poleX":0.5818},"tall":{"w":519,"h":1125,"glass":[0.368,0.4861],"glassW":0.1946,"arcTop":[0.501,0.3396],"poleX":0.6339}};
+const LOCK_SHAPES = {"landscape":{"w":2000,"h":1125,"glass":[0.479,0.4861],"glassW":0.0505,"arcTop":[0.5135,0.3396],"poleX":0.548},"tablet":{"w":844,"h":1125,"glass":[0.4182,0.4861],"glassW":0.1197,"arcTop":[0.5,0.3396],"poleX":0.5818},"tall":{"w":519,"h":1125,"glass":[0.368,0.4861],"glassW":0.1946,"arcTop":[0.501,0.3396],"poleX":0.6339}};
 /* the picture the browser shows: same media queries in the same order as the <source> tags */
-const SHAPE_MQ = [['tall','(max-aspect-ratio: 11/20)'], ['tablet','(max-aspect-ratio: 1/1)'], ['landscape','(max-aspect-ratio: 19/10)'], ['wide','all']];
-/* where the digits go, in lamp units (glass centre minus top of the arc) from the glass centre; stretch = digit width */
-const PLACE = {
-  wide:      { top:-1.15, bot:0.95, stretch:66 },
-  landscape: { top:-1.65, bot:0.35, stretch:62 },
-  tablet:    { top:-1.9,  bot:0.45, stretch:48 },
-  tall:      { top:-2.3,  bot:0.55, stretch:36 },
-};
+const SHAPE_MQ = [['tall','(max-aspect-ratio: 11/20)'], ['tablet','(max-aspect-ratio: 1/1)'], ['landscape','all']];
+/* the clock as in the chosen reference: digits 1.43 lamp units tall (lamp unit = glass centre minus the top
+   of the arc), centred over the arc, with the top of the arc reaching 36% of the way up into the digits */
+const CAP = 1.43, DROP = 0.36;
+const STRETCH = { landscape:62, tablet:48, tall:36 };    /* digit width (Roboto Flex width axis), narrower on upright screens */
 const DHAKA = { lat:23.8103, lon:90.4125, tz:'Asia/Dhaka' };
 
 const $ = s => lock.querySelector(s);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const clock = $('.lk-clock'), digits = [...clock.children], fill = $('.lk-fill'), glow = $('.lk-glow'), dateEl = $('.lk-date');
+const clock = $('.lk-clock'), digits = [...clock.children], fill = $('.lk-fill'), dateEl = $('.lk-date');
+const pics = [...lock.querySelectorAll('.lk-pic img')];
 const col = $('.lk-col'), player = $('.lk-player');
 const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* keyboard and screen readers stay on the lock screen until it opens */
@@ -2549,10 +2542,11 @@ others.forEach(el => { el.inert = true; });
 
 /* where the digits sit inside the clock's line box (line-height 1), as a share of the font size */
 let DIG = { top:.13, h:.71 };
+const clockFont = () => { const cs = getComputedStyle(clock); return `${cs.fontWeight} 100px ${cs.fontFamily}`; };
 function measureDigits(){
   try{
     const c = document.createElement('canvas').getContext('2d');
-    c.font = '560 100px "Roboto Flex"';
+    c.font = clockFont();
     const m = c.measureText('0123456789');
     const A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent, cap = m.actualBoundingBoxAscent;
     if(A > 0 && cap > 0){ const base = (100 - (A + D)) / 2 + A; DIG = { top:(base - cap) / 100, h:(cap + Math.max(0, m.actualBoundingBoxDescent || 0)) / 100 }; }
@@ -2564,11 +2558,10 @@ function shapeNow(){ for(const [k, q] of SHAPE_MQ) if(q === 'all' || matchMedia(
 function layout(){
   const vw = innerWidth, vh = innerHeight;
   if(!vw || !vh) return;
-  const k = shapeNow(), S = LOCK_SHAPES[k], P = PLACE[k];
+  const k = shapeNow(), S = LOCK_SHAPES[k];
   /* the same "cover" fit the pictures get, so the clock can be lined up with the lamp */
-  const sc = Math.max(vw / S.w, vh / S.h), W = S.w * sc, H = S.h * sc, ox = (vw - W) / 2, oy = (vh - H) / 2;
-  const gx = ox + S.glass[0] * W, gy = oy + S.glass[1] * H, ax = ox + S.arcTop[0] * W, ay = oy + S.arcTop[1] * H;
-  const L = Math.max(10, gy - ay);
+  const sc = Math.max(vw / S.w, vh / S.h), W = S.w * sc, H = S.h * sc, ox = (vw - W) / 2;
+  const ax = ox + S.arcTop[0] * W, L = Math.max(10, (S.glass[1] - S.arcTop[1]) * H);
 
   /* phones: the widget row sits right above the now-playing card */
   const rowMode = shown(col) && getComputedStyle(col).flexDirection === 'row';
@@ -2584,15 +2577,25 @@ function layout(){
   const rightLimit = vw * 0.96;
   if(shown(col) && !rowMode) leftLimit = Math.max(leftLimit, col.offsetLeft + col.offsetWidth + 22);
 
-  const top = Math.max(gy + P.top * L, topMin), bot = Math.min(gy + P.bot * L, bottomMax);
-  clock.style.fontStretch = P.stretch + '%';
+  /* digit height h: as in the reference, unless the screen is too narrow for it */
+  clock.style.fontStretch = STRETCH[k] + '%';
   clock.style.fontSize = '100px';
-  const ratio = clock.offsetWidth / 100;                 /* clock width per px of font size */
-  let F = Math.max(24, (bot - top) / DIG.h);
-  const maxW = rightLimit - leftLimit;
-  if(F * ratio > maxW) F = maxW / ratio;                  /* too wide: shrink, keeping the bottom on the lamp */
-  const w = F * ratio, cx = clamp(ax, leftLimit + w / 2, rightLimit - w / 2);
-  const digTop = bot - F * DIG.h, boxTop = digTop - F * DIG.top, boxLeft = cx - w / 2;
+  const ratio = clock.offsetWidth / 100;                  /* clock width per px of font size */
+  let h = Math.min(CAP * L, (rightLimit - leftLimit) / ratio * DIG.h);
+
+  /* screens wider than the photo crop its top and bottom: slide the photo down (never past its top edge)
+     until there is room for the clock above the lamp; if that is still not enough, the digits get smaller */
+  let oy = (vh - H) / 2, ay = oy + S.arcTop[1] * H;
+  const need = topMin + (1 - DROP) * h;
+  if(ay < need){ oy = Math.min(0, oy + need - ay); ay = oy + S.arcTop[1] * H; }
+  if(ay < need) h = (ay - topMin) / (1 - DROP);
+  if(ay + DROP * h > bottomMax) h = (bottomMax - ay) / DROP;
+  h = Math.max(20, h);
+  const pct = H - vh > 1 ? oy / (vh - H) * 100 : 50;
+  pics.forEach(img => { img.style.objectPosition = `50% ${pct.toFixed(2)}%`; });
+
+  const F = h / DIG.h, w = F * ratio, cx = clamp(ax, leftLimit + w / 2, rightLimit - w / 2);
+  const digTop = ay + DROP * h - h, boxLeft = cx - w / 2, boxTop = digTop - F * DIG.top;
   clock.style.fontSize = F + 'px'; clock.style.left = boxLeft + 'px'; clock.style.top = boxTop + 'px';
   /* frosted fill = soft-focus wallpaper lined up with the real one, under a light frost */
   lock.style.setProperty('--lk-blur', `url("assets/lockscreen/lock-${k}-blur.webp")`);
@@ -2602,10 +2605,6 @@ function layout(){
   dateEl.style.fontSize = dateSize + 'px';
   dateEl.style.left = cx + 'px';
   dateEl.style.top = (digTop - Math.max(8, F * 0.06) - dateSize * 1.25) + 'px';
-
-  const gs = S.glassW * W * 7;                            /* warm light around the glass, spilling over the digits */
-  glow.style.width = glow.style.height = gs + 'px';
-  glow.style.left = (gx - gs / 2) + 'px'; glow.style.top = (gy - gs / 2) + 'px';
 }
 
 /* ---- time, Dhaka clock and Dhaka sunrise / sunset ---- */
@@ -2739,8 +2738,8 @@ measureDigits(); tick(); layout();
 window.addEventListener('resize', layout);
 const wait = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => setTimeout(r, ms))]);
 Promise.all([
-  ...[...lock.querySelectorAll('.lk-pic img')].map(img => wait(img.decode ? img.decode() : null, 3500)),
-  wait(document.fonts && document.fonts.load('560 100px "Roboto Flex"', '0123456789:'), 3000),
+  ...pics.map(img => wait(img.decode ? img.decode() : null, 3500)),
+  wait(document.fonts && document.fonts.load(clockFont(), '0123456789:'), 3000),
 ]).then(() => {
   measureDigits(); layout();
   requestAnimationFrame(() => lock.classList.add('ready'));

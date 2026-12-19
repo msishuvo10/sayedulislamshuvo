@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Builds the lock-screen wallpaper set from the lamp-post photos.
+"""Builds the lock-screen wallpaper set from the 16:9 lamp-post photo.
 
-usage:  python tools/make-lockscreen.py <photo 16:9> <photo extra-wide> [out dir]
+usage:  python tools/make-lockscreen.py <photo 16:9> [out dir]
         (out dir defaults to assets/lockscreen)
 
-Run it again with the full-size camera files to replace the current set.
+Run it again with the full-size camera file to replace the current set.
 
 For every screen shape it writes three files:
   lock-<shape>.webp       the wallpaper
   lock-<shape>-fg.webp    only the lamp post (transparent elsewhere); laid over the clock,
                           so the time reads as standing behind the lamp post
-  lock-<shape>-blur.webp  a soft-focus copy, used as the frosted fill of the clock digits
-Shapes:  wide (phones on their side, ultra-wide monitors), landscape (laptops, desktops,
-         tablets on their side), tablet (upright tablets, square-ish windows), tall (phones).
+  lock-<shape>-blur.webp  a soft-focus copy, used as the frosted-glass fill of the clock digits
+Shapes:  landscape (laptops, desktops, ultra-wide monitors, phones and tablets on their side),
+         tablet (upright tablets, square-ish windows), tall (phones).
 It prints the LOCK_SHAPES block that index.html needs (picture sizes + where the lamp is).
 """
 import json, os, sys
@@ -123,15 +123,12 @@ def load(path):
 
 
 def main():
-    if len(sys.argv) < 3:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
-    out = sys.argv[3] if len(sys.argv) > 3 else os.path.join('assets', 'lockscreen')
+    out = sys.argv[2] if len(sys.argv) > 2 else os.path.join('assets', 'lockscreen')
     os.makedirs(out, exist_ok=True)
-    land, wide = load(sys.argv[1]), load(sys.argv[2])
+    land = load(sys.argv[1])
     shapes = {}
-
-    a, anc = find_lamp(wide)
-    shapes['wide'] = save_set(out, 'wide', wide, a, anc)
 
     a, anc = find_lamp(land)
     shapes['landscape'] = save_set(out, 'landscape', land, a, anc)
