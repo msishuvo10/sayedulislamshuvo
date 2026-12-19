@@ -770,10 +770,6 @@ html.lock-on body{ overflow:hidden; }
 .lk-w-label svg{ width:13px; height:13px; flex:0 0 auto; }
 .lk-w-big{ font-size:clamp(19px, 1.7vw, 25px); font-weight:600; line-height:1.15; margin-top:2px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .lk-w-small{ font-size:11.5px; color:rgba(226,236,255,.72); margin-top:2px; white-space:nowrap; }
-.lk-dial{ width:clamp(52px, 4.6vw, 64px); height:auto; display:block; margin-bottom:8px; overflow:visible; }
-.lk-dial .ring{ fill:none; stroke:rgba(235,242,255,.26); stroke-width:5; }
-.lk-dial .tick{ stroke:rgba(235,242,255,.75); stroke-width:1.6; stroke-linecap:round; }
-.lk-dial .hand{ stroke:#f4f8ff; stroke-linecap:round; }
 .lk-sun{ width:100%; }
 .lk-sun-curve{ display:block; width:100%; max-width:170px; height:auto; margin:8px 0 3px; overflow:visible; }
 .lk-card{ background:rgba(190,212,255,.13); border:1px solid rgba(220,234,255,.18); border-radius:22px;
@@ -830,8 +826,6 @@ html.lock-on body{ overflow:hidden; }
   .lk-col > .lk-w{ flex:1 1 0; min-width:0; padding:12px 14px; border-radius:20px; background:rgba(190,212,255,.12); border:1px solid rgba(220,234,255,.16);
     -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%); }
   .lk-reel{ display:none; }
-  .lk-dhaka{ display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; }
-  .lk-dhaka .lk-dial{ grid-row:1 / span 3; width:40px; margin:0; }
   .lk-sun-curve, .lk-wide-only{ display:none; }
   .lk-w-big{ font-size:18px; }
   .lk-player{ left:calc(14px + env(safe-area-inset-left)); right:calc(14px + env(safe-area-inset-right)); width:auto; transform:none; }
@@ -871,15 +865,15 @@ html.lock-on body{ overflow:hidden; }
 <div id="lock" role="dialog" aria-modal="true" aria-label="Lock screen. Press Enter to open the portfolio." tabindex="-1">
   <div class="lk-scene">
     <picture class="lk-pic lk-bg">
-      <source media="(max-aspect-ratio: 11/20)" srcset="assets/lockscreen/lock-tall.webp">
-      <source media="(max-aspect-ratio: 1/1)" srcset="assets/lockscreen/lock-tablet.webp">
-      <img src="assets/lockscreen/lock-landscape.webp" alt="" fetchpriority="high">
+      <source media="(max-aspect-ratio: 11/20)" sizes="(min-aspect-ratio: 6/13) 100vw, 46.15vh" srcset="assets/lockscreen/lock-tall-520.webp 520w, assets/lockscreen/lock-tall-780.webp 780w, assets/lockscreen/lock-tall-1040.webp 1040w, assets/lockscreen/lock-tall-1560.webp 1560w, assets/lockscreen/lock-tall-1994.webp 1994w">
+      <source media="(max-aspect-ratio: 1/1)" sizes="(min-aspect-ratio: 3/4) 100vw, 75.0vh" srcset="assets/lockscreen/lock-tablet-810.webp 810w, assets/lockscreen/lock-tablet-1215.webp 1215w, assets/lockscreen/lock-tablet-1620.webp 1620w, assets/lockscreen/lock-tablet-2160.webp 2160w, assets/lockscreen/lock-tablet-3240.webp 3240w">
+      <img src="assets/lockscreen/lock-landscape-1920.webp" sizes="(min-aspect-ratio: 16/9) 100vw, 177.78vh" srcset="assets/lockscreen/lock-landscape-1920.webp 1920w, assets/lockscreen/lock-landscape-2880.webp 2880w, assets/lockscreen/lock-landscape-3840.webp 3840w, assets/lockscreen/lock-landscape-5760.webp 5760w, assets/lockscreen/lock-landscape-7680.webp 7680w" alt="" fetchpriority="high">
     </picture>
     <div class="lk-clock" aria-hidden="true"><span class="lk-depth"></span><span class="lk-fill"></span><span class="lk-rim"></span></div>
     <picture class="lk-pic lk-fg">
-      <source media="(max-aspect-ratio: 11/20)" srcset="assets/lockscreen/lock-tall-fg.webp">
-      <source media="(max-aspect-ratio: 1/1)" srcset="assets/lockscreen/lock-tablet-fg.webp">
-      <img src="assets/lockscreen/lock-landscape-fg.webp" alt="" fetchpriority="high">
+      <source media="(max-aspect-ratio: 11/20)" sizes="(min-aspect-ratio: 6/13) 100vw, 46.15vh" srcset="assets/lockscreen/lock-tall-fg-520.webp 520w, assets/lockscreen/lock-tall-fg-780.webp 780w, assets/lockscreen/lock-tall-fg-1040.webp 1040w, assets/lockscreen/lock-tall-fg-1560.webp 1560w, assets/lockscreen/lock-tall-fg-1994.webp 1994w">
+      <source media="(max-aspect-ratio: 1/1)" sizes="(min-aspect-ratio: 3/4) 100vw, 75.0vh" srcset="assets/lockscreen/lock-tablet-fg-810.webp 810w, assets/lockscreen/lock-tablet-fg-1215.webp 1215w, assets/lockscreen/lock-tablet-fg-1620.webp 1620w, assets/lockscreen/lock-tablet-fg-2160.webp 2160w, assets/lockscreen/lock-tablet-fg-3240.webp 3240w">
+      <img src="assets/lockscreen/lock-landscape-fg-1920.webp" sizes="(min-aspect-ratio: 16/9) 100vw, 177.78vh" srcset="assets/lockscreen/lock-landscape-fg-1920.webp 1920w, assets/lockscreen/lock-landscape-fg-2880.webp 2880w, assets/lockscreen/lock-landscape-fg-3840.webp 3840w, assets/lockscreen/lock-landscape-fg-5760.webp 5760w, assets/lockscreen/lock-landscape-fg-7680.webp 7680w" alt="" fetchpriority="high">
     </picture>
   </div>
   <div class="lk-ui">
@@ -893,7 +887,6 @@ html.lock-on body{ overflow:hidden; }
     <div class="lk-date" aria-hidden="true"></div>
     <div class="lk-col">
       <div class="lk-w lk-dhaka">
-        <svg class="lk-dial" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring" cx="32" cy="32" r="28"/><g class="ticks"></g><line class="hand lk-hh" x1="32" y1="32" x2="32" y2="19" stroke-width="3.4"/><line class="hand lk-mh" x1="32" y1="32" x2="32" y2="12" stroke-width="2.2"/><circle cx="32" cy="32" r="2.6" fill="#f4f8ff"/></svg>
         <div class="lk-w-label">Dhaka</div>
         <div class="lk-w-big" data-lk="dhaka"></div>
         <div class="lk-w-small"><span class="lk-wide-only">Based here · </span>GMT+6</div>
@@ -2521,7 +2514,7 @@ const root = document.documentElement, lock = document.getElementById('lock');
 if(!lock) return;
 if(!root.classList.contains('lock-on')){ lock.remove(); return; }
 
-const LOCK_SHAPES = {"landscape":{"w":2000,"h":1125,"glass":[0.479,0.4861],"glassW":0.0505,"arcTop":[0.5135,0.3396],"poleX":0.548},"tablet":{"w":844,"h":1125,"glass":[0.4182,0.4861],"glassW":0.1197,"arcTop":[0.5,0.3396],"poleX":0.5818},"tall":{"w":519,"h":1125,"glass":[0.368,0.4861],"glassW":0.1946,"arcTop":[0.501,0.3396],"poleX":0.6339}};
+const LOCK_SHAPES = {"landscape":{"w":7680,"h":4320,"glass":[0.4791,0.4862],"glassW":0.0508,"arcTop":[0.5138,0.3391],"poleX":0.548},"tablet":{"w":3240,"h":4320,"glass":[0.4182,0.4862],"glassW":0.1204,"arcTop":[0.5005,0.3391],"poleX":0.5818},"tall":{"w":1994,"h":4320,"glass":[0.3672,0.4862],"glassW":0.1956,"arcTop":[0.5009,0.3391],"poleX":0.6329}};
 /* the picture the browser shows: same media queries in the same order as the <source> tags */
 const SHAPE_MQ = [['tall','(max-aspect-ratio: 11/20)'], ['tablet','(max-aspect-ratio: 1/1)'], ['landscape','all']];
 /* the clock as in the chosen reference: digits 1.43 lamp units tall (lamp unit = glass centre minus the top
@@ -2610,17 +2603,6 @@ function layout(){
 /* ---- time, Dhaka clock and Dhaka sunrise / sunset ---- */
 const hour12 = (() => { try{ const o = new Intl.DateTimeFormat(undefined, { hour:'numeric' }).resolvedOptions(); return o.hourCycle ? /h1[12]/.test(o.hourCycle) : o.hour12 !== false; }catch(e){ return true; } })();
 const fmtDhaka = new Intl.DateTimeFormat('en-US', { timeZone:DHAKA.tz, hour:'numeric', minute:'2-digit' });
-const fmtDhakaHM = new Intl.DateTimeFormat('en-GB', { timeZone:DHAKA.tz, hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
-(function dialTicks(){
-  const g = $('.lk-dial .ticks');
-  for(let i = 0; i < 12; i++){
-    const a = i * Math.PI / 6, r1 = i % 3 ? 20.5 : 18.5, l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    l.setAttribute('class', 'tick');
-    l.setAttribute('x1', 32 + r1 * Math.sin(a)); l.setAttribute('y1', 32 - r1 * Math.cos(a));
-    l.setAttribute('x2', 32 + 23.5 * Math.sin(a)); l.setAttribute('y2', 32 - 23.5 * Math.cos(a));
-    g.appendChild(l);
-  }
-})();
 /* sunrise equation (NOAA / Wikipedia), Dhaka; accurate to about a minute */
 function sunTimes(ms){
   const rad = Math.PI / 180, J = ms / 864e5 + 2440587.5;
@@ -2664,9 +2646,6 @@ function tick(){
   digits.forEach(el => { el.textContent = text; });
   dateEl.textContent = now.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
   $('[data-lk="dhaka"]').textContent = fmtDhaka.format(now);
-  const [dh, dm] = fmtDhakaHM.format(now).split(':').map(Number);
-  $('.lk-hh').setAttribute('transform', `rotate(${(dh % 12) * 30 + dm * 0.5} 32 32)`);
-  $('.lk-mh').setAttribute('transform', `rotate(${dm * 6} 32 32)`);
   sun(now);
   if(text.length !== lastLen){ lastLen = text.length; layout(); }
 }
