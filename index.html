@@ -558,7 +558,8 @@ button{font-family:inherit;}
   #dock-wrap{ gap:8px; bottom:calc(12px + var(--safe-b)); padding-bottom:0; }
   #dock{ gap:2px; padding:6px; }
   .dock-apps{ gap:2px; }
-  .dock-item{ width:40px; height:46px; }
+  /* 9 dock buttons: share the screen width, 40px at most, 30px on the smallest phones */
+  .dock-item{ width:clamp(30px, calc((100vw - 60px) / 9), 40px); height:46px; }
   .dock-item::before{ left:-6px; right:-6px; }
   .dock-sep{ margin:0 4px; height:24px; }
   .dock-item svg{ width:22px; height:22px; }
@@ -578,10 +579,9 @@ button{font-family:inherit;}
   .proj-grid{ grid-template-columns:1fr; }
   .gal-grid{ grid-template-columns:1fr 1fr; }
 }
-/* small phones (≤380px): slimmer dock icons so all 8 fit on screen */
+/* small phones (≤380px): tighter dock so all 9 buttons fit on screen */
 @media (max-width:380px){
   #dock{ padding:5px; }
-  .dock-item{ width:34px; }
   .dock-sep{ margin:0 2px; }
 }
 
@@ -906,6 +906,11 @@ button{font-family:inherit;}
     <div id="dock">
       <span class="dock-indicator" id="dockIndicator"></span>
       <div class="dock-apps" id="dockApps">
+        <div class="dock-item" id="dockHome" data-action="home">
+          <span class="dock-tip">Home</span>
+          <span class="dock-ic-chip dic-home"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 9.5v9.5a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5"/><path d="M10 20v-6h4v6"/></svg></span>
+          <span class="dock-label">Home</span>
+        </div>
         <div class="dock-item" data-open="showreel" data-dock="showreel">
           <span class="dock-tip">Showreel</span>
           <span class="dock-ic-chip dic-showreel"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3v5.4l4.5-2.7z"/></svg></span>
@@ -914,7 +919,7 @@ button{font-family:inherit;}
         </div>
         <div class="dock-item" data-open="portfolio" data-dock="portfolio">
           <span class="dock-tip">Portfolio</span>
-          <span class="dock-ic-chip dic-portfolio"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 9.5v9.5a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5"/><path d="M10 20v-6h4v6"/></svg></span>
+          <span class="dock-ic-chip dic-portfolio"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.2c.6-3.9 3.6-6.2 7.5-6.2s6.9 2.3 7.5 6.2"/></svg></span>
           <span class="dock-label">Portfolio</span>
           <span class="dock-dot"></span>
         </div>
@@ -1260,6 +1265,7 @@ document.querySelectorAll('[data-action]').forEach(el=>{
     e.stopPropagation();
     const a = el.dataset.action;
     if(a==='closeAll') closeAllWindows();
+    if(a==='home') goHome();
     if(a==='spotlight') openSpotlight();
     if(a==='shortcuts') openWindow('shortcuts');
     closeAllMenus(); closeCtx();
@@ -1361,6 +1367,16 @@ function closeWindow(id){
   setTimeout(()=> w.el.remove(), 430);
 }
 function closeAllWindows(){ Object.keys(state.windows).forEach(closeWindow); }
+/* Home (dock): close every window (minimized ones too), photo viewer, project sheet, search and menu,
+   so the desktop is back the way it loads; windows opened after this start at their usual spots */
+function goHome(){
+  closeSpotlight();
+  closeLightbox();
+  document.querySelectorAll('.modal-overlay').forEach(m=> m.remove());
+  closeAllMenus(); closeCtx();
+  closeAllWindows();
+  document.querySelectorAll('.folder.selected').forEach(f=> f.classList.remove('selected'));
+}
 
 function minimizeWindow(id){
   const w = state.windows[id]; if(!w) return;
