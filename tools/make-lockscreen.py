@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Builds the lock-screen wallpaper set from the 16:9 lamp-post photo.
 
-usage:  python tools/make-lockscreen.py <photo 16:9> [out dir]
+usage:  python tools/make-lockscreen.py <widened photo> [out dir]
         (out dir defaults to assets/lockscreen)
 
-Give it the biggest copy of the photo you have: it is scaled down to 8K (7680 x 4320) and
-every smaller size is made from that, so phones and laptops download only what they need.
-The current set comes from the 2000 px photo enlarged to 8000 x 4500 with DaVinci Resolve
-Studio's AI Super Scale (2x Enhanced, run twice). With the full-size camera file, run this
-again on that file instead.
+Give it the photo widened by tools/extend-lockscreen.py. Each screen shape gets a view framed
+around the lamp (FRAME below: how wide the view is and where the lamp sits in it), made at up to
+8K (7680 px wide) and in smaller widths, so phones and laptops download only what they need.
+The current set: the 2000 px photo enlarged to 8000 x 4500 with DaVinci Resolve Studio's AI Super
+Scale (2x Enhanced, run twice), then widened. With the full-size camera file, run both tools on it.
 
 For every screen shape it writes:
   lock-<shape>-<width>.webp      the wallpaper, in several widths
@@ -24,11 +24,15 @@ import numpy as np
 import cv2
 from PIL import Image
 
-MASTER_W = 7680                      # 8K UHD; bigger photos are scaled down to this
 SHAPES = {                           # shape: (width / height as a fraction, widths to write)
     'landscape': ((16, 9), (1920, 2880, 3840, 5760, 7680)),
     'tablet':    ((3, 4),  (810, 1215, 1620, 2160, 3240)),
     'tall':      ((6, 13), (520, 780, 1040, 1560, 1994)),      # 9 : 19.5
+}
+FRAME = {                            # shape: (view width in lamp-glass widths, lamp arc top as a share of the height)
+    'landscape': (27.5, 0.42),
+    'tablet':    (15.0, 0.38),
+    'tall':      (9.0, 0.36),
 }
 MEDIA = {'tall': '(max-aspect-ratio: 11/20)', 'tablet': '(max-aspect-ratio: 1/1)'}
 
@@ -148,12 +152,10 @@ def save_set(out, shape, rgb, fg_rgb, alpha, anchors, widths):
     return info, written
 
 
-def shift(anchors, dx):
-    a = json.loads(json.dumps(anchors))
-    for key in ('glass', 'arcTop'):
-        a[key][0] -= dx
-    a['poleX'] -= dx
-    return a
+def reframe(anchors, x0, y0, f):
+    """Anchor points after cropping at (x0, y0) and scaling by f."""
+    return {'glass': [(anchors['glass'][0] - x0) * f, (anchors['glass'][1] - y0) * f], 'glassW': anchors['glassW'] * f,
+            'arcTop': [(anchors['arcTop'][0] - x0) * f, (anchors['arcTop'][1] - y0) * f], 'poleX': (anchors['poleX'] - x0) * f}
 
 
 def load(path):
@@ -163,9 +165,6 @@ def load(path):
     if img.dtype == np.uint16:
         img = img.astype(np.float32) / 257.0
     img = img[..., :3][..., ::-1]                          # BGR(A) -> RGB
-    h, w = img.shape[:2]
-    if w > MASTER_W:
-        img = cv2.resize(img, (MASTER_W, int(round(h * MASTER_W / w))), interpolation=cv2.INTER_AREA)
     return np.ascontiguousarray(np.clip(np.round(img), 0, 255).astype(np.uint8))
 
 
@@ -183,21 +182,35 @@ def main():
         sys.exit(__doc__)
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join('assets', 'lockscreen')
     os.makedirs(out, exist_ok=True)
-    land = load(sys.argv[1])
-    h, w, _ = land.shape
-    alpha, fg, anc = find_lamp(land)
+    master = load(sys.argv[1])
+    h, w, _ = master.shape
+    alpha, fg, anc = find_lamp(master)
     shapes, written = {}, {}
-
-    shapes['landscape'], written['landscape'] = save_set(out, 'landscape', land, fg, alpha, anc, SHAPES['landscape'][1])
-    # upright crops, centred between the glass and the pole so the whole lamp stays in frame
+    # each view is centred between the glass and the pole, so the whole lamp stays in frame
     cx = (anc['glass'][0] + anc['poleX']) / 2
-    for shape in ('tablet', 'tall'):
-        (rw, rh), widths = SHAPES[shape]
-        cw = int(round(h * rw / rh))
-        x0 = int(round(min(max(cx - cw / 2, 0), w - cw)))
-        crop = np.ascontiguousarray(land[:, x0:x0 + cw])
-        shapes[shape], written[shape] = save_set(out, shape, crop, np.ascontiguousarray(fg[:, x0:x0 + cw]), np.ascontiguousarray(alpha[:, x0:x0 + cw]),
-                                                 shift(anc, x0), widths)
+    for shape, ((rw, rh), widths) in SHAPES.items():
+        span, arc = FRAME[shape]
+        cw = span * anc['glassW']
+        ch = cw * rh / rw
+        x0, y0 = cx - cw / 2, anc['arcTop'][1] - arc * ch
+        if x0 < 0 or y0 < 0 or x0 + cw > w or y0 + ch > h:
+            sys.exit(f'{shape}: the view ({cw:.0f} x {ch:.0f} at {x0:.0f}, {y0:.0f}) goes past the photo '
+                     f'({w} x {h}); widen it more or make FRAME smaller')
+        out_w = max(widths)
+        out_h = int(round(out_w * rh / rw))
+        f = out_w / cw
+        if f > 1.02:
+            print(f'note: {shape} is enlarged {f:.2f}x', file=sys.stderr)
+        # crop and scale in one step (an affine warp), so the view need not start on a whole pixel
+        M = np.float32([[f, 0, -x0 * f], [0, f, -y0 * f]])
+        interp = cv2.INTER_AREA if f < 1 else cv2.INTER_CUBIC
+        warp = lambda img: cv2.warpAffine(img, M, (out_w, out_h), flags=interp, borderMode=cv2.BORDER_REPLICATE)
+        if f < 1:   # warpAffine has no area filter: shrink first, then place
+            sm = lambda img: cv2.resize(img, (int(round(w * f)), int(round(h * f))), interpolation=cv2.INTER_AREA)
+            M2 = np.float32([[1, 0, -x0 * f], [0, 1, -y0 * f]])
+            warp = lambda img: cv2.warpAffine(sm(img), M2, (out_w, out_h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        shapes[shape], written[shape] = save_set(out, shape, warp(master), warp(fg), np.clip(warp(alpha), 0, 1),
+                                                 reframe(anc, x0, y0, f), widths)
 
     sizes_of = {}
     for shape, ((rw, rh), _) in SHAPES.items():
