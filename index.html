@@ -2631,6 +2631,10 @@ const SHAPE_MQ = [['tall','(max-aspect-ratio: 11/20)'], ['tablet','(max-aspect-r
    of the arc), with the top of the arc reaching 36% of the way up into the digits. The colon sits inside the
    lamp's hook (COLON_IN: share of the way from the top of the arc towards the glass), hours left, minutes right. */
 const CAP = 1.43, DROP = 0.36, COLON_IN = 0.28;
+/* the digits stand outside the hook, the same distance either side of the colon: the minutes start at the pole.
+   INK: where each digit's ink starts and ends inside its (tabular) box, in em, read from the Inter Lock font */
+const INK = {0:[.0459,.5991],1:[.0977,.5684],2:[.0698,.5762],3:[.0508,.5884],4:[.0308,.6138],5:[.0601,.5820],6:[.0542,.5908],7:[.0757,.5693],8:[.0552,.5898],9:[.0542,.5908]};
+const COLON_MID = .1358;                                  /* middle of the colon's ink, em from its start */
 
 const $ = s => lock.querySelector(s);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -2656,12 +2660,24 @@ function measureDigits(){
   }catch(e){}
 }
 /* distance from the clock's left edge to the middle of its colon, at the current font size */
-function colonOffset(){
-  const t = digits[0] && digits[0].firstChild, i = t && t.data ? t.data.indexOf(':') : -1;
-  if(i < 0) return clock.offsetWidth / 2;
-  const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1);
-  const a = r.getBoundingClientRect(), b = digits[0].getBoundingClientRect();
-  return a.left + a.width / 2 - b.left;
+const charLeft = (node, i) => { const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect().left; };
+const colons = () => digits.map(el => el.querySelector('.lk-colon')).filter(Boolean);
+function colonOffset(F){
+  const c = colons()[0];
+  if(!c || !c.firstChild) return clock.offsetWidth / 2;
+  return charLeft(c.firstChild, 0) + COLON_MID * F - digits[0].getBoundingClientRect().left;
+}
+/* margins either side of the colon so the hours' ink ends, and the minutes' ink starts, `gap` px from its middle */
+function spaceColon(gap, F){
+  const cs = colons(); cs.forEach(c => { c.style.margin = '0'; });
+  const c = cs[0], hN = c && c.previousSibling, mN = c && c.nextSibling;
+  if(!c || !hN || !mN || !hN.data || !mN.data || gap <= 0) return;
+  const a = hN.data.slice(-1), b = mN.data[0];
+  if(!INK[a] || !INK[b]) return;
+  const mid = charLeft(c.firstChild, 0) + COLON_MID * F;
+  const left = Math.max(0, gap - (mid - (charLeft(hN, hN.data.length - 1) + INK[a][1] * F)));
+  const right = Math.max(0, gap - ((charLeft(mN, 0) + INK[b][0] * F) - mid));
+  cs.forEach(x => { x.style.marginLeft = left / F + 'em'; x.style.marginRight = right / F + 'em'; });
 }
 function shapeNow(){ for(const [k, q] of SHAPE_MQ) if(q === 'all' || matchMedia(q).matches) return k; return 'landscape'; }
 
@@ -2673,6 +2689,7 @@ function layout(){
   const sc = Math.max(vw / S.w, vh / S.h), W = S.w * sc, H = S.h * sc, ox = (vw - W) / 2;
   const ax = ox + S.arcTop[0] * W, L = Math.max(10, (S.glass[1] - S.arcTop[1]) * H);
   const colonX = ax - COLON_IN * (S.arcTop[0] - S.glass[0]) * W;    /* where the colon goes: inside the hook */
+  const gap = ox + S.poleX * W - colonX;                             /* colon to the pole: the digits keep outside it */
 
   /* room for the clock: under the padlock and the date, above the open hint */
   const dateSize = Math.round(clamp(Math.min(vw, vh) * 0.046, 16, 28));
@@ -2681,6 +2698,7 @@ function layout(){
 
   /* digit height h: as in the reference, unless the screen is too narrow for it */
   clock.style.fontSize = '100px';
+  colons().forEach(c => { c.style.margin = '0'; });
   const ratio = clock.offsetWidth / 100;                  /* clock width per px of font size */
   let h = Math.min(CAP * L, (rightLimit - leftLimit) / ratio * DIG.h);
 
@@ -2695,9 +2713,19 @@ function layout(){
   const pct = H - vh > 1 ? oy / (vh - H) * 100 : 50;
   pics.forEach(img => { img.style.objectPosition = `50% ${pct.toFixed(2)}%`; });
 
-  const F = h / DIG.h, w = F * ratio;
-  clock.style.fontSize = F + 'px';
-  const boxLeft = clamp(colonX - colonOffset(), leftLimit, Math.max(leftLimit, rightLimit - w)), cx = boxLeft + w / 2;
+  let F = h / DIG.h;
+  clock.style.fontSize = F + 'px'; spaceColon(gap, F);
+  let w = clock.offsetWidth;
+  /* the hours must fit left of the colon and the minutes right of it, with the colon kept in the hook:
+     on narrow screens the digits get smaller (the gaps stay, so a few rounds) */
+  const roomL = colonX - leftLimit, roomR = rightLimit - colonX;
+  for(let i = 0; i < 8; i++){
+    const off = colonOffset(F), k = Math.min(roomL / Math.max(1, off), roomR / Math.max(1, w - off));
+    if(k >= 0.998) break;
+    F *= Math.max(.3, k); clock.style.fontSize = F + 'px'; spaceColon(gap, F); w = clock.offsetWidth;
+  }
+  h = F * DIG.h;
+  const boxLeft = clamp(colonX - colonOffset(F), leftLimit, Math.max(leftLimit, rightLimit - w)), cx = boxLeft + w / 2;
   const digTop = ay + DROP * h - h, boxTop = digTop - F * DIG.top;
   clock.style.left = boxLeft + 'px'; clock.style.top = boxTop + 'px';
   /* frosted fill = soft-focus wallpaper lined up with the real one, under a light frost */
@@ -2773,16 +2801,17 @@ function nudge(){                                          /* a tap somewhere el
 
 /* ---- time ---- */
 const hour12 = (() => { try{ const o = new Intl.DateTimeFormat(undefined, { hour:'numeric' }).resolvedOptions(); return o.hourCycle ? /h1[12]/.test(o.hourCycle) : o.hour12 !== false; }catch(e){ return true; } })();
-let lastKey = '', lastLen = 0;
+let lastKey = '';
 function tick(){
   const now = new Date(), key = now.getHours() + ':' + now.getMinutes();
   if(key === lastKey) return;
   lastKey = key;
   const h = now.getHours(), m = String(now.getMinutes()).padStart(2, '0');
   const text = hour12 ? (h % 12 || 12) + ':' + m : String(h).padStart(2, '0') + ':' + m;
-  digits.forEach(el => { el.textContent = text; });
+  const [hh, mm] = text.split(':');
+  digits.forEach(el => { el.innerHTML = hh + '<span class="lk-colon">:</span>' + mm; });
   dateEl.textContent = now.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
-  if(text.length !== lastLen){ lastLen = text.length; layout(); }
+  layout();                                               /* the gaps by the colon depend on which digits stand there */
 }
 
 /* ---- opening ---- */
