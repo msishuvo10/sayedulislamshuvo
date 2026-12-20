@@ -764,7 +764,7 @@ html.lock-on body{ overflow:hidden; }
 
 
 /* "explore" under the clock, with a hiker standing just before it: a slide-to-open switch. Pull him across the
-   word (drag or swipe; a tap or Enter makes him walk himself) and the letters he passes are wiped away; at the
+   word (drag or swipe; a tap only reminds; Enter makes him walk himself) and the letters he passes are wiped; at the
    end the site opens, let go early and he walks back. The lock script places him and sets --wipe. */
 .lk-explore{ position:absolute; left:0; bottom:calc(clamp(60px, 11vh, 140px) + env(safe-area-inset-bottom));
   font-size:clamp(36px, min(13vw, 9.4vh), 154px); padding:.08em .12em .1em .8em; margin:0; border:0; background:none; color:#fff;
@@ -2408,7 +2408,7 @@ document.addEventListener('keydown', (e)=>{
 <script>
 /* ============================= LOCK SCREEN =============================
    Its own script, so the lock screen still opens if anything else on the page fails.
-   The way in is the hiker under the clock: slide him across "explore" (drag, swipe, tap the word, or Enter).
+   The way in is the hiker under the clock: slide him across "explore" (drag or swipe; a key press for keyboards).
    LOCK_SHAPES is printed by tools/make-lockscreen.py: picture size and where the lamp is (share of width / height). */
 (function(){
 "use strict";
@@ -2609,7 +2609,7 @@ function endDrag(e, cancelled){
   const d = drag;
   drag = null;
   ex.classList.remove('dragging');
-  if(!d.moved){ if(!cancelled) explore(); return; }       /* a tap on the word: he walks there himself */
+  if(!d.moved){ if(!cancelled) nudge(); return; }         /* a tap on him or the word: only a reminder to swipe */
   if(!cancelled && pos > .8) explore(); else walkTo(0);
 }
 ex.addEventListener('pointerup', e => endDrag(e, false));
@@ -2617,7 +2617,6 @@ ex.addEventListener('pointercancel', e => endDrag(e, true));
 ex.addEventListener('click', e => { e.preventDefault(); if(e.detail === 0) explore(); });   /* detail 0: Enter / Space */
 lock.addEventListener('click', e => {
   if(e.target.closest('.lk-explore')) return;
-  if(e.target.closest('.lk-hint')){ explore(); return; }
   nudge();
 });
 function onKey(e){
