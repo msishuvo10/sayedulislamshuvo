@@ -564,8 +564,8 @@ button{font-family:inherit;}
   #dock-wrap{ gap:8px; bottom:calc(12px + var(--safe-b)); padding-bottom:0; }
   #dock{ gap:2px; padding:6px; }
   .dock-apps{ gap:2px; }
-  /* 9 dock buttons: share the screen width, 40px at most, 30px on the smallest phones */
-  .dock-item{ width:clamp(30px, calc((100vw - 60px) / 9), 40px); height:46px; }
+  /* 7 dock buttons: share the screen width, 40px at most, 30px on the smallest phones */
+  .dock-item{ width:clamp(30px, calc((100vw - 60px) / 7), 40px); height:46px; }
   .dock-item::before{ left:-6px; right:-6px; }
   .dock-sep{ margin:0 4px; height:24px; }
   .dock-item svg{ width:22px; height:22px; }
@@ -585,7 +585,7 @@ button{font-family:inherit;}
   .proj-grid{ grid-template-columns:1fr; }
   .gal-grid{ grid-template-columns:1fr 1fr; }
 }
-/* small phones (≤380px): tighter dock so all 9 buttons fit on screen */
+/* small phones (≤380px): tighter dock so all 7 buttons fit on screen */
 @media (max-width:380px){
   #dock{ padding:5px; }
   .dock-sep{ margin:0 2px; }
@@ -1063,18 +1063,6 @@ html.lock-on body{ overflow:hidden; }
           <span class="dock-label">Gallery</span>
           <span class="dock-dot"></span>
         </div>
-        <div class="dock-item" data-open="contact" data-dock="contact">
-          <span class="dock-tip">Contact</span>
-          <span class="dock-ic-chip dic-contact"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5 12 13l8-5.5"/></svg></span>
-          <span class="dock-label">Contact</span>
-          <span class="dock-dot"></span>
-        </div>
-        <div class="dock-item" data-open="social" data-dock="social">
-          <span class="dock-tip">Social Media</span>
-          <span class="dock-ic-chip dic-social"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h.01M12 12a4 4 0 0 1 0 5.7M8 12a4 4 0 0 0 4 5.7"/><circle cx="7" cy="8" r="3"/><circle cx="15" cy="8" r="3"/><path d="M4 20c0-2.4 2.2-4.3 5-4.3M20 20c0-2.4-2.2-4.3-5-4.3"/></svg></span>
-          <span class="dock-label">Social</span>
-          <span class="dock-dot"></span>
-        </div>
         <div class="dock-item" data-open="about" data-dock="about">
           <span class="dock-tip">About Sayedul</span>
           <span class="dock-ic-chip dic-about"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10.7" x2="12" y2="16.3"/><circle cx="12" cy="7.6" r="1" fill="currentColor" stroke="none"/></svg></span>
@@ -1435,7 +1423,7 @@ document.addEventListener('scroll', closeCtx, true);
 const layer = document.getElementById('windows-layer');
 const WIN_TITLES = { showreel:'Showreel', portfolio:'Portfolio', gallery:'Photo Gallery', contact:'Contact', social:'Social Media', about:'About Sayedul', shortcuts:'Keyboard Shortcuts' };
 const DOCK_ICON = { showreel:'▶️', portfolio:'🎞️', gallery:'📷', contact:'✉️', social:'🔗', about:'ℹ️', shortcuts:'⌨️' };
-const DOCK_IDS = ['showreel','portfolio','gallery','contact','social','about'];
+const DOCK_IDS = ['showreel','portfolio','gallery','about'];
 
 function openWindow(id){
   bounceDockIcon(id);
