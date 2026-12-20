@@ -22,8 +22,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,450&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- lock screen: only the clock digits 0-9 and ":" and the letters of "explore" are downloaded -->
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&text=0123456789%3Aexplor&display=block" rel="stylesheet">
+<!-- lock screen font: Roboto Flex (variable, SIL Open Font License), cut down to the clock digits 0-9, ":" and the letters of
+     "explore". It is kept in the site itself so the clock looks the same in every browser, also where Google Fonts is blocked. -->
+<link rel="preload" href="assets/fonts/roboto-flex-lock.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{ font-family:'Roboto Flex'; font-style:normal; font-weight:100 1000; font-stretch:25% 151%; font-display:block;
+  src:url('assets/fonts/roboto-flex-lock.woff2') format('woff2'); unicode-range:U+30-3A, U+65, U+6C, U+6F-70, U+72, U+78; }
+</style>
 <script>
 /* the lock screen opens the site on every visit; add ?lock=0 to a link to go straight to the desktop */
 /* ← LOCK SCREEN: 'every-visit' shows it every time the site is opened;
