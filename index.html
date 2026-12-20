@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Sayedul Islam Shuvo — Learner|Filmmaker</title>
-<meta name="description" content="Portfolio of Sayedul Islam Shuvo — video editor and visual storyteller based in Dhaka, Bangladesh. Films, edits and photography." />
+<title>Sayedul Islam Shuvo — Learner | Filmmaker</title>
+<meta name="description" content="Portfolio of Sayedul Islam Shuvo — learner and filmmaker based in Dhaka, Bangladesh. Films, edits and photography." />
 <meta name="theme-color" content="#060911" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Sayedul Islam Shuvo — Video Editor & Visual Storyteller" />
+<meta property="og:title" content="Sayedul Islam Shuvo — Learner | Filmmaker" />
 <meta property="og:description" content="Films, edits and photography by Sayedul Islam Shuvo. Based in Dhaka, working worldwide." />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Sayedul Islam Shuvo — Video Editor & Visual Storyteller" />
+<meta name="twitter:title" content="Sayedul Islam Shuvo — Learner | Filmmaker" />
 <meta name="twitter:description" content="Films, edits and photography by Sayedul Islam Shuvo. Based in Dhaka, working worldwide." />
 <meta property="og:url" content="https://msishuvo10.github.io/sayedulislamshuvo/" />
 <meta property="og:image" content="https://msishuvo10.github.io/sayedulislamshuvo/og-image.jpg" />
@@ -737,7 +737,6 @@ button{font-family:inherit;}
 .cv-btn:hover{ border-color:var(--accent); background:rgba(255,255,255,.08); }
 .cv-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .cv-btn svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.cv-btn.wide{ width:100%; }
 .about-head .about-cv{ margin-left:auto; flex:0 0 auto; }
 /* ---- Services window ---- */
 .svc-wrap{ padding:24px 26px 28px; }
@@ -878,9 +877,9 @@ html.lock-on body{ overflow:hidden; }
 </style>
 </head>
 <body data-wallpaper="portrait">
-<h1 class="sr-only">Sayedul Islam Shuvo — Video Editor &amp; Visual Storyteller</h1>
-<p class="sr-only">Portfolio of Sayedul Islam Shuvo, a video editor and visual storyteller based in Dhaka, Bangladesh. Films, edits and photography. Contact: sayedulislamshuvoo@gmail.com</p>
-<noscript><p style="position:fixed;inset:0;z-index:99999;margin:0;padding:32px;background:#060911;color:#f2f5fb;font-family:sans-serif;line-height:1.6;">Sayedul Islam Shuvo — Video Editor &amp; Visual Storyteller, Dhaka, Bangladesh.<br>This portfolio needs JavaScript to display. Please enable it, or email <a href="mailto:sayedulislamshuvoo@gmail.com" style="color:#4f8ff7">sayedulislamshuvoo@gmail.com</a>.</p></noscript>
+<h1 class="sr-only">Sayedul Islam Shuvo — Learner | Filmmaker</h1>
+<p class="sr-only">Portfolio of Sayedul Islam Shuvo, a learner and filmmaker based in Dhaka, Bangladesh. Films, edits and photography. Contact: sayedulislamshuvoo@gmail.com</p>
+<noscript><p style="position:fixed;inset:0;z-index:99999;margin:0;padding:32px;background:#060911;color:#f2f5fb;font-family:sans-serif;line-height:1.6;">Sayedul Islam Shuvo — Learner | Filmmaker, Dhaka, Bangladesh.<br>This portfolio needs JavaScript to display. Please enable it, or email <a href="mailto:sayedulislamshuvoo@gmail.com" style="color:#4f8ff7">sayedulislamshuvoo@gmail.com</a>.</p></noscript>
 
 <!-- ============================= LOCK SCREEN (every visit; its script is at the end of the page) ============================= -->
 <!-- pictures come in three shapes (made by tools/make-lockscreen.py): tall = phones, tablet = upright tablets,
@@ -1207,7 +1206,7 @@ const SITE = {
   available:true,                       // true = green "Available"   |   false = amber "Fully booked"
   email:'sayedulislamshuvoo@gmail.com',
   formEndpoint:'',
-  cv:'',                                // ← your CV as a PDF, e.g. 'assets/cv.pdf'. Leave '' and the button says "CV coming soon"                      // ← optional: your Formspree link, e.g. 'https://formspree.io/f/abcdwxyz'
+  cv:'',                                // ← your CV as a PDF, e.g. 'assets/cv.pdf' (Download CV button in About). Leave '' and it says "CV coming soon"                      // ← optional: your Formspree link, e.g. 'https://formspree.io/f/abcdwxyz'
 
   // ← YOUR social links. Paste the full address. Leave '' to hide that icon.
   links:{
@@ -2214,7 +2213,6 @@ function renderContact(){
         <div>⏱ ${esc(SITE.responseTime)}</div>
       </div>
       <div class="copy-email" id="copyEmailBtn" role="button" tabindex="0"><span id="emailText">${esc(SITE.email)}</span><span id="copyLabel">copy</span></div>
-      ${cvButtonHTML('wide')}
     </div>
     <div class="contact-form" id="contactFormWrap">
       <div class="f-group"><label for="cfName">Name</label><input type="text" placeholder="Your name" id="cfName" autocomplete="name"/></div>
@@ -2331,7 +2329,7 @@ function renderServices(){
     <div class="tst-grid">${tst.map(t=>`<figure class="tst-card"><blockquote>${esc(t.quote)}</blockquote><figcaption><b>${esc(t.name)}</b><span>${esc(t.role)}</span></figcaption></figure>`).join('')}</div>` : ''}
     <div class="svc-cta">
       <div><div class="svc-cta-title">Have a project in mind?</div><div class="svc-cta-sub">${esc(SITE.responseTime || '')}</div></div>
-      <div class="svc-cta-btns"><button class="send-btn" type="button" data-go-win="contact">Start a project</button>${cvButtonHTML()}</div>
+      <div class="svc-cta-btns"><button class="send-btn" type="button" data-go-win="contact">Start a project</button></div>
     </div>
   </div>`;
 }
