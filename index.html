@@ -2628,8 +2628,9 @@ const LOCK_SHAPES = {"landscape":{"w":7680,"h":4320,"glass":[0.475,0.5258],"glas
 /* the picture the browser shows: same media queries in the same order as the <source> tags */
 const SHAPE_MQ = [['tall','(max-aspect-ratio: 11/20)'], ['tablet','(max-aspect-ratio: 1/1)'], ['landscape','all']];
 /* the clock as in the chosen reference: digits 1.43 lamp units tall (lamp unit = glass centre minus the top
-   of the arc), centred over the arc, with the top of the arc reaching 36% of the way up into the digits */
-const CAP = 1.43, DROP = 0.36;
+   of the arc), with the top of the arc reaching 36% of the way up into the digits. The colon sits inside the
+   lamp's hook (COLON_IN: share of the way from the top of the arc towards the glass), hours left, minutes right. */
+const CAP = 1.43, DROP = 0.36, COLON_IN = 0.28;
 
 const $ = s => lock.querySelector(s);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -2654,6 +2655,14 @@ function measureDigits(){
     if(A > 0 && cap > 0){ const base = (100 - (A + D)) / 2 + A; DIG = { top:(base - cap) / 100, h:(cap + Math.max(0, m.actualBoundingBoxDescent || 0)) / 100 }; }
   }catch(e){}
 }
+/* distance from the clock's left edge to the middle of its colon, at the current font size */
+function colonOffset(){
+  const t = digits[0] && digits[0].firstChild, i = t && t.data ? t.data.indexOf(':') : -1;
+  if(i < 0) return clock.offsetWidth / 2;
+  const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1);
+  const a = r.getBoundingClientRect(), b = digits[0].getBoundingClientRect();
+  return a.left + a.width / 2 - b.left;
+}
 function shapeNow(){ for(const [k, q] of SHAPE_MQ) if(q === 'all' || matchMedia(q).matches) return k; return 'landscape'; }
 
 function layout(){
@@ -2663,6 +2672,7 @@ function layout(){
   /* the same "cover" fit the pictures get, so the clock can be lined up with the lamp */
   const sc = Math.max(vw / S.w, vh / S.h), W = S.w * sc, H = S.h * sc, ox = (vw - W) / 2;
   const ax = ox + S.arcTop[0] * W, L = Math.max(10, (S.glass[1] - S.arcTop[1]) * H);
+  const colonX = ax - COLON_IN * (S.arcTop[0] - S.glass[0]) * W;    /* where the colon goes: inside the hook */
 
   /* room for the clock: under the padlock and the date, above the open hint */
   const dateSize = Math.round(clamp(Math.min(vw, vh) * 0.046, 16, 28));
@@ -2685,9 +2695,11 @@ function layout(){
   const pct = H - vh > 1 ? oy / (vh - H) * 100 : 50;
   pics.forEach(img => { img.style.objectPosition = `50% ${pct.toFixed(2)}%`; });
 
-  const F = h / DIG.h, w = F * ratio, cx = clamp(ax, leftLimit + w / 2, rightLimit - w / 2);
-  const digTop = ay + DROP * h - h, boxLeft = cx - w / 2, boxTop = digTop - F * DIG.top;
-  clock.style.fontSize = F + 'px'; clock.style.left = boxLeft + 'px'; clock.style.top = boxTop + 'px';
+  const F = h / DIG.h, w = F * ratio;
+  clock.style.fontSize = F + 'px';
+  const boxLeft = clamp(colonX - colonOffset(), leftLimit, Math.max(leftLimit, rightLimit - w)), cx = boxLeft + w / 2;
+  const digTop = ay + DROP * h - h, boxTop = digTop - F * DIG.top;
+  clock.style.left = boxLeft + 'px'; clock.style.top = boxTop + 'px';
   /* frosted fill = soft-focus wallpaper lined up with the real one, under a light frost */
   lock.style.setProperty('--lk-blur', `url("assets/lockscreen/lock-${k}-blur.webp")`);
   fill.style.backgroundSize = `100% 100%, ${W}px ${H}px`;
@@ -2698,7 +2710,8 @@ function layout(){
   dateEl.style.top = (digTop - Math.max(8, F * 0.06) - dateSize * 1.25) + 'px';
 
   /* the hiker and "explore" together, straight under the clock */
-  ex.style.left = clamp(cx - ex.offsetWidth / 2, 8, Math.max(8, vw - ex.offsetWidth - 8)) + 'px';
+  const exC = clamp(ax, leftLimit + w / 2, rightLimit - w / 2);      /* under the lamp, whatever the hour */
+  ex.style.left = clamp(exC - ex.offsetWidth / 2, 8, Math.max(8, vw - ex.offsetWidth - 8)) + 'px';
   layoutHiker();
 }
 
