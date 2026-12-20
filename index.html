@@ -22,12 +22,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,450&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- lock screen font: Roboto Flex (variable, SIL Open Font License), cut down to the clock digits 0-9, ":" and the letters of
-     "explore". It is kept in the site itself so the clock looks the same in every browser, also where Google Fonts is blocked. -->
-<link rel="preload" href="assets/fonts/roboto-flex-lock.woff2" as="font" type="font/woff2" crossorigin>
+<!-- lock screen font: Inter 4.001 SemiBold (clock, date) and Bold ("explore"), Latin letters, SIL Open Font License.
+     It is kept in the site itself so the lock screen looks the same in every browser, also where Google Fonts is blocked. -->
+<link rel="preload" href="assets/fonts/inter-lock-semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-lock-bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{ font-family:'Roboto Flex'; font-style:normal; font-weight:100 1000; font-stretch:25% 151%; font-display:block;
-  src:url('assets/fonts/roboto-flex-lock.woff2') format('woff2'); unicode-range:U+30-3A, U+65, U+6C, U+6F-70, U+72, U+78; }
+@font-face{ font-family:'Inter Lock'; font-style:normal; font-weight:600; font-display:block; src:url('assets/fonts/inter-lock-semibold.woff2') format('woff2'); }
+@font-face{ font-family:'Inter Lock'; font-style:normal; font-weight:700; font-display:block; src:url('assets/fonts/inter-lock-bold.woff2') format('woff2'); }
 </style>
 <script>
 /* the lock screen opens the site on every visit; add ?lock=0 to a link to go straight to the desktop */
@@ -817,8 +818,8 @@ html.lock-on body{ overflow:hidden; }
 .lk-fg, .lk-clock, .lk-date{ pointer-events:none; }
 
 /* the clock: frosted-glass digits; the fill is a soft-focus copy of the wallpaper lined up with it */
-.lk-clock{ position:absolute; left:0; top:0; margin:0; white-space:nowrap; font-family:'Roboto Flex', var(--font-ui);
-  font-weight:560; font-stretch:62%; font-size:100px; line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.lk-clock{ position:absolute; left:0; top:0; margin:0; white-space:nowrap; font-family:'Inter Lock', var(--font-ui);
+  font-weight:600; font-size:100px; line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
 .lk-clock > span{ display:block; }
 .lk-clock .lk-depth, .lk-clock .lk-rim{ position:absolute; left:0; top:0; }
 .lk-depth{ color:transparent; text-shadow:0 .02em .08em rgba(0,6,24,.5); }
@@ -829,7 +830,7 @@ html.lock-on body{ overflow:hidden; }
 /* sheen on the upper part of the digits (a gradient, not a stroke: the font's overlapping shapes stay hidden) */
 .lk-rim{ color:transparent; -webkit-background-clip:text; background-clip:text;
   background-image:linear-gradient(180deg, rgba(255,255,255,0) 10%, rgba(255,255,255,.3) 16%, rgba(255,255,255,.07) 40%, rgba(255,255,255,0) 62%, rgba(255,255,255,.08) 84%); }
-.lk-date{ position:absolute; left:0; top:0; transform:translateX(-50%); white-space:nowrap; font-weight:600; font-size:22px;
+.lk-date{ position:absolute; left:0; top:0; transform:translateX(-50%); white-space:nowrap; font-family:'Inter Lock', var(--font-ui); font-weight:600; font-size:22px;
   letter-spacing:.01em; color:rgba(242,247,255,.95); text-shadow:0 1px 14px rgba(0,8,30,.45); }
 
 /* top: padlock and status */
@@ -849,7 +850,7 @@ html.lock-on body{ overflow:hidden; }
 .lk-ex-mark{ display:inline-block; vertical-align:top; --wipe:-1em;
   -webkit-mask-image:linear-gradient(90deg, transparent var(--wipe), #000 calc(var(--wipe) + .14em));
           mask-image:linear-gradient(90deg, transparent var(--wipe), #000 calc(var(--wipe) + .14em)); }
-.lk-ex-word{ display:block; font-family:'Roboto Flex', var(--font-ui); font-weight:900; font-stretch:40%; font-variation-settings:'opsz' 144;
+.lk-ex-word{ display:block; font-family:'Inter Lock', var(--font-ui); font-weight:700;
   line-height:1; white-space:nowrap; }
 .lk-ex-lore{ color:transparent;
   background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 40'><path fill='%232f6fd6' d='M0.0 40.0 L0.0 37.0 L12.6 37.0 L3.3 37.0 L10.0 28.2 L5.0 30.0 L10.7 21.2 L6.8 23.0 L11.5 14.2 L8.5 16.0 L14.0 9.0 L19.5 16.0 L16.5 14.2 L21.2 23.0 L17.3 21.2 L23.0 30.0 L18.0 28.2 L24.7 37.0 L15.4 37.0 L33.6 37.0 L25.7 37.0 L31.5 30.4 L27.2 31.8 L32.2 25.2 L28.7 26.5 L32.9 19.9 L30.2 21.2 L35.0 16.0 L39.8 21.2 L37.1 19.9 L41.3 26.5 L37.8 25.2 L42.8 31.8 L38.5 30.4 L44.3 37.0 L36.4 37.0 L55.6 37.0 L45.5 37.0 L52.7 27.0 L47.4 29.0 L53.5 19.0 L49.2 21.0 L54.3 11.0 L51.1 13.0 L57.0 5.0 L62.9 13.0 L59.7 11.0 L64.8 21.0 L60.5 19.0 L66.6 29.0 L61.3 27.0 L68.5 37.0 L58.4 37.0 L78.6 37.0 L70.1 37.0 L76.3 29.5 L71.7 31.0 L77.0 23.5 L73.3 25.0 L77.7 17.5 L74.9 19.0 L80.0 13.0 L85.1 19.0 L82.3 17.5 L86.7 25.0 L83.0 23.5 L88.3 31.0 L83.7 29.5 L89.9 37.0 L81.4 37.0 L100.6 37.0 L90.1 37.0 L97.5 26.4 L92.0 28.5 L98.4 17.9 L94.0 20.0 L99.3 9.4 L95.9 11.5 L102.0 3.0 L108.1 11.5 L104.7 9.4 L110.0 20.0 L105.6 17.9 L112.0 28.5 L106.5 26.4 L113.9 37.0 L103.4 37.0 L123.6 37.0 L115.5 37.0 L121.4 30.1 L117.0 31.5 L122.1 24.6 L118.6 26.0 L122.8 19.1 L120.1 20.5 L125.0 15.0 L129.9 20.5 L127.2 19.1 L131.4 26.0 L127.9 24.6 L133.0 31.5 L128.6 30.1 L134.5 37.0 L126.4 37.0 L144.6 37.0 L135.1 37.0 L141.9 27.9 L136.9 29.8 L142.7 20.7 L138.6 22.5 L143.5 13.4 L140.4 15.2 L146.0 8.0 L151.6 15.2 L148.5 13.4 L153.4 22.5 L149.3 20.7 L155.1 29.8 L150.1 27.9 L156.9 37.0 L147.4 37.0 L160.0 37.0 L160.0 40.0Z'/></svg>") 0 100% / 2.3em .5em repeat-x, #fff;
@@ -2629,7 +2630,6 @@ const SHAPE_MQ = [['tall','(max-aspect-ratio: 11/20)'], ['tablet','(max-aspect-r
 /* the clock as in the chosen reference: digits 1.43 lamp units tall (lamp unit = glass centre minus the top
    of the arc), centred over the arc, with the top of the arc reaching 36% of the way up into the digits */
 const CAP = 1.43, DROP = 0.36;
-const STRETCH = { landscape:62, tablet:48, tall:36 };    /* digit width (Roboto Flex width axis), narrower on upright screens */
 
 const $ = s => lock.querySelector(s);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -2670,7 +2670,6 @@ function layout(){
   const bottomMax = Math.min(vh - 60, ex.offsetTop - 18), leftLimit = vw * 0.04, rightLimit = vw * 0.96;
 
   /* digit height h: as in the reference, unless the screen is too narrow for it */
-  clock.style.fontStretch = STRETCH[k] + '%';
   clock.style.fontSize = '100px';
   const ratio = clock.offsetWidth / 100;                  /* clock width per px of font size */
   let h = Math.min(CAP * L, (rightLimit - leftLimit) / ratio * DIG.h);
@@ -2843,7 +2842,7 @@ const wait = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Pr
 Promise.all([
   ...pics.map(img => wait(img.decode ? img.decode() : null, 3500)),
   wait(document.fonts && document.fonts.load(clockFont(), '0123456789:'), 3000),
-  wait(document.fonts && document.fonts.load('900 100px "Roboto Flex"', 'explore'), 3000),
+  wait(document.fonts && document.fonts.load('700 100px "Inter Lock"', 'explore'), 3000),
 ]).then(() => {
   measureDigits(); layout();
   requestAnimationFrame(() => lock.classList.add('ready'));
