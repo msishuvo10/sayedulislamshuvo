@@ -564,8 +564,8 @@ button{font-family:inherit;}
   #dock-wrap{ gap:8px; bottom:calc(12px + var(--safe-b)); padding-bottom:0; }
   #dock{ gap:2px; padding:6px; }
   .dock-apps{ gap:2px; }
-  /* 7 dock buttons: share the screen width, 40px at most, 30px on the smallest phones */
-  .dock-item{ width:clamp(30px, calc((100vw - 60px) / 7), 40px); height:46px; }
+  /* 5 dock buttons: share the screen width, 40px at most, 30px on the smallest phones */
+  .dock-item{ width:clamp(30px, calc((100vw - 60px) / 5), 40px); height:46px; }
   .dock-item::before{ left:-6px; right:-6px; }
   .dock-sep{ margin:0 4px; height:24px; }
   .dock-item svg{ width:22px; height:22px; }
@@ -585,7 +585,7 @@ button{font-family:inherit;}
   .proj-grid{ grid-template-columns:1fr; }
   .gal-grid{ grid-template-columns:1fr 1fr; }
 }
-/* small phones (≤380px): tighter dock so all 7 buttons fit on screen */
+/* small phones (≤380px): tighter dock so all 5 buttons fit on screen */
 @media (max-width:380px){
   #dock{ padding:5px; }
   .dock-sep{ margin:0 2px; }
@@ -1063,18 +1063,8 @@ html.lock-on body{ overflow:hidden; }
           <span class="dock-label">Gallery</span>
           <span class="dock-dot"></span>
         </div>
-        <div class="dock-item" data-open="about" data-dock="about">
-          <span class="dock-tip">About Sayedul</span>
-          <span class="dock-ic-chip dic-about"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10.7" x2="12" y2="16.3"/><circle cx="12" cy="7.6" r="1" fill="currentColor" stroke="none"/></svg></span>
-          <span class="dock-label">About</span>
-          <span class="dock-dot"></span>
-        </div>
       </div>
         <div class="dock-sep"></div>
-        <div class="dock-item" id="dockWallpaper">
-      <span class="dock-tip">Wallpaper</span>
-      <span class="dock-ic-chip dic-wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17 9 11.5 13 15.5 16 12.5 20.5 17"/></svg></span>
-    </div>
         <div class="dock-item" id="dockSpotlight">
       <span class="dock-tip">Spotlight (⌘K)</span>
       <span class="dock-ic-chip dic-spotlight"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><line x1="20" y1="20" x2="15.4" y2="15.4"/></svg></span>
@@ -1356,13 +1346,6 @@ function setWallpaper(name, instant){
 document.querySelectorAll('[data-wp]').forEach(el=>{
   el.addEventListener('click', ()=> setWallpaper(el.dataset.wp));
 });
-document.getElementById('dockWallpaper').addEventListener('click', ()=>{
-  const order = ['portrait','lens'];
-  const cur = document.body.getAttribute('data-wallpaper');
-  const next = order[(order.indexOf(cur)+1) % order.length];
-  setWallpaper(next);
-  toast('Wallpaper: '+ ({portrait:'Portrait — Profile',lens:'Portrait — Behind the Lens'})[next]);
-});
 
 /* ============================= MENU BAR DROPDOWNS ============================= */
 document.querySelectorAll('.mb-item[data-menu]').forEach(item=>{
@@ -1423,7 +1406,7 @@ document.addEventListener('scroll', closeCtx, true);
 const layer = document.getElementById('windows-layer');
 const WIN_TITLES = { showreel:'Showreel', portfolio:'Portfolio', gallery:'Photo Gallery', contact:'Contact', social:'Social Media', about:'About Sayedul', shortcuts:'Keyboard Shortcuts' };
 const DOCK_ICON = { showreel:'▶️', portfolio:'🎞️', gallery:'📷', contact:'✉️', social:'🔗', about:'ℹ️', shortcuts:'⌨️' };
-const DOCK_IDS = ['showreel','portfolio','gallery','about'];
+const DOCK_IDS = ['showreel','portfolio','gallery'];
 
 function openWindow(id){
   bounceDockIcon(id);
