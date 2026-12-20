@@ -26,7 +26,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&text=0123456789%3Aexplor&display=block" rel="stylesheet">
 <script>
 /* the lock screen opens the site on every visit; add ?lock=0 to a link to go straight to the desktop */
-(function(){ try{ if(!/[?&]lock=0(&|$)/.test(location.search)) document.documentElement.classList.add('lock-on'); }catch(e){} })();
+/* ← LOCK SCREEN: 'every-visit' shows it every time the site is opened;
+     'once-per-session' shows it once, then not again until the browser tab is closed. ?lock=0 always skips it. */
+var LOCK_SCREEN = 'every-visit';
+(function(){
+  try{ if(/[?&]lock=0(&|$)/.test(location.search)) return; }catch(e){}
+  try{ if(LOCK_SCREEN === 'once-per-session' && sessionStorage.getItem('sis_unlocked')) return; }catch(e){}
+  document.documentElement.classList.add('lock-on');
+})();
 </script>
 <style>
 /* ============================= TOKENS ============================= */
@@ -185,6 +192,8 @@ button{font-family:inherit;}
 #folders{ position:fixed; top:56px; left:26px; display:flex; flex-direction:column; gap:26px; z-index:20; padding-top:var(--safe-t); }
 /* short screens (phones in landscape, small browser windows): folders wrap into a second column instead of sliding under the dock */
 #folders{ flex-wrap:wrap; align-content:flex-start; column-gap:14px; max-height:calc(100vh - 166px); max-height:calc(100dvh - 166px); }
+/* six folders: on laptop-height screens the rows close up so they still fit in one column */
+@media (min-width:761px) and (max-height:900px){ #folders{ row-gap:clamp(6px, calc((100vh - 166px - 6 * 92px) / 5), 26px); } }
 .folder{
   width:96px; display:flex; flex-direction:column; align-items:center; gap:7px; cursor:default;
   padding:8px 6px; border-radius:9px; border:1px solid transparent;
@@ -705,6 +714,72 @@ button{font-family:inherit;}
 @keyframes raShine{ 0%,62%{ background-position:100% 0; } 85%,100%{ background-position:0 0; } }
 @media (prefers-reduced-motion: reduce){ .ra-w{ animation:none !important; background:none; -webkit-text-fill-color:#a9bbdd; color:#a9bbdd; } .ra-sep, .ra-name{ animation:none !important; } }
 
+/* ---- case study (project panel) ---- */
+.cs-steps{ display:grid; gap:10px; }
+.cs-step{ display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:start; padding:12px 14px; border-radius:10px; background:var(--surface-2); border:1px solid var(--hairline); }
+.cs-num{ font-size:20px; font-weight:800; line-height:1; color:var(--accent); font-variant-numeric:tabular-nums; padding-top:2px; }
+.cs-label{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-3); margin-bottom:4px; }
+.cs-text{ font-size:13px; line-height:1.6; color:#d8dbe3; }
+/* ---- colour grade before / after ---- */
+.ba{ position:relative; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#0b1222; border:1px solid var(--hairline); user-select:none; }
+.ba-img{ position:absolute; inset:0; background:center/cover no-repeat; }
+.ba-after{ clip-path:inset(0 0 0 var(--pos)); }
+.ba-sim{ filter:saturate(.32) contrast(.7) brightness(1.12); }
+.ba-line{ position:absolute; top:0; bottom:0; left:var(--pos); width:2px; margin-left:-1px; background:rgba(255,255,255,.92); box-shadow:0 0 12px rgba(0,0,0,.45); pointer-events:none; }
+.ba-knob{ position:absolute; top:50%; left:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:rgba(255,255,255,.95); box-shadow:0 4px 14px rgba(0,0,0,.4); display:grid; place-items:center; }
+.ba-knob svg{ width:18px; height:18px; fill:none; stroke:#14213d; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.ba-tag{ position:absolute; top:10px; padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:rgba(8,14,30,.6); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); pointer-events:none; }
+.ba-tag-l{ left:10px; } .ba-tag-r{ right:10px; }
+.ba-range{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y; }
+.ba-range:focus-visible + .ba-line, .ba:focus-within .ba-knob{ outline:2px solid var(--accent); outline-offset:2px; }
+/* ---- CV button ---- */
+.cv-btn{ display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 14px; border-radius:9px; border:1px solid var(--hairline-strong); background:rgba(255,255,255,.04); color:#e8eefc; font:inherit; font-size:12.5px; font-weight:600; text-decoration:none; cursor:pointer; transition:border-color .2s ease, background .2s ease; }
+.cv-btn:hover{ border-color:var(--accent); background:rgba(255,255,255,.08); }
+.cv-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.cv-btn svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.cv-btn.wide{ width:100%; }
+.about-head .about-cv{ margin-left:auto; flex:0 0 auto; }
+/* ---- Services window ---- */
+.svc-wrap{ padding:24px 26px 28px; }
+.svc-kicker{ font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); }
+.svc-title{ font-size:22px; font-weight:700; margin:4px 0 18px; letter-spacing:-.01em; }
+.svc-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; }
+.svc-card{ padding:16px; border-radius:12px; background:var(--surface-2); border:1px solid var(--hairline); transition:border-color .2s ease, transform .2s ease; animation:svcIn .6s cubic-bezier(.16,1,.3,1) calc(var(--i) * 70ms) backwards; }
+.svc-card:hover{ border-color:rgba(79,143,247,.45); transform:translateY(-2px); }
+@keyframes svcIn{ from{ opacity:0; transform:translateY(10px); } }
+.svc-ic{ width:38px; height:38px; border-radius:10px; display:grid; place-items:center; background:var(--accent-dim); color:var(--accent); margin-bottom:10px; }
+.svc-ic svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.svc-name{ font-size:14.5px; font-weight:700; margin-bottom:5px; }
+.svc-desc{ font-size:12.5px; line-height:1.6; color:#c9ccd6; }
+.svc-inc{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.svc-inc span{ font-size:10.5px; padding:3px 8px; border-radius:999px; border:1px solid var(--hairline-strong); color:#b9c3d8; }
+.svc-sec{ font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-3); margin:24px 0 10px; display:flex; align-items:center; gap:8px; }
+.svc-sec::after{ content:''; flex:1; height:1px; background:var(--hairline); }
+.svc-steps{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; counter-reset:step; }
+.svc-step{ position:relative; padding:12px; border-radius:10px; border:1px solid var(--hairline); background:rgba(255,255,255,.02); }
+.svc-num{ width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:800; color:#fff; background:var(--accent-grad); margin-bottom:8px; }
+.svc-step-name{ font-size:13px; font-weight:700; margin-bottom:4px; }
+.svc-step-text{ font-size:11.5px; line-height:1.55; color:#b9bfcc; }
+.tst-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+.tst-card{ margin:0; padding:14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--hairline); display:flex; flex-direction:column; gap:12px; }
+.tst-card blockquote{ margin:0; font-size:12.5px; line-height:1.6; color:#dfe3ec; position:relative; padding-top:14px; }
+.tst-card blockquote::before{ content:'\201C'; position:absolute; top:-10px; left:-2px; font-size:34px; line-height:1; color:var(--accent); font-family:Georgia, serif; }
+.tst-card figcaption{ margin-top:auto; display:flex; flex-direction:column; font-size:12px; }
+.tst-card figcaption span{ color:var(--text-3); font-size:11px; margin-top:2px; }
+.svc-cta{ margin-top:24px; padding:16px 18px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  background:linear-gradient(120deg, rgba(79,143,247,.18), rgba(37,99,235,.06)); border:1px solid rgba(79,143,247,.3); }
+.svc-cta-title{ font-size:15px; font-weight:700; }
+.svc-cta-sub{ font-size:12px; color:var(--text-3); margin-top:2px; }
+.svc-cta-btns{ display:flex; gap:10px; flex-wrap:wrap; }
+@media (max-width:760px){
+  .svc-wrap{ padding:16px 14px 22px; }
+  .svc-grid, .tst-grid{ grid-template-columns:1fr; }
+  .svc-steps{ grid-template-columns:1fr 1fr; }
+  .svc-title{ font-size:19px; }
+  .about-head{ flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion: reduce){ .svc-card{ animation:none; } }
+
 /* wallpapers: 16:9 picture for computers, tall picture for phones / upright tablets, same framing everywhere */
 [data-wallpaper="portrait"] #wallpaper, [data-wallpaper="lens"] #wallpaper{ background-position:center center; }
 @media (orientation:portrait){
@@ -860,6 +935,7 @@ html.lock-on body{ overflow:hidden; }
         <div class="mb-drop-item" data-open="showreel">Open Showreel <span class="kbd">⌥5</span></div>
         <div class="mb-drop-item" data-open="portfolio">Open Portfolio <span class="kbd">⌥1</span></div>
         <div class="mb-drop-item" data-open="gallery">Open Gallery <span class="kbd">⌥2</span></div>
+        <div class="mb-drop-item" data-open="services">Open Services</div>
         <div class="mb-drop-item" data-open="contact">Open Contact <span class="kbd">⌥3</span></div>
         <div class="mb-drop-sep"></div>
         <div class="mb-drop-item" data-action="closeAll">Close All Windows</div>
@@ -967,6 +1043,33 @@ html.lock-on body{ overflow:hidden; }
       </div>
       <div class="folder-label">PHOTO GALLERY</div>
     </div>
+    <div class="folder" data-open="services" data-folder="services">
+<div class="folder-icon-wrap">
+        <svg width="54" height="44" viewBox="0 0 62 50">
+          <defs>
+            <linearGradient id="bg-fld-services" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5fd4ff"/><stop offset=".55" stop-color="#2196f0"/><stop offset="1" stop-color="#0d6fd6"/>
+            </linearGradient>
+            <linearGradient id="tabgrad-fld-services" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7fe0ff"/><stop offset="1" stop-color="#39b3f2"/>
+            </linearGradient>
+            <linearGradient id="gloss-fld-services" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="clip-fld-services"><path d="M4,10 C4,7.79 5.79,6 8,6 L22,6 C23.11,6 24.16,6.5 24.86,7.36 L28.14,11.14 C28.84,12 29.89,12.5 31,12.5 L56,12.5 C58.21,12.5 60,14.29 60,16.5 L60,42 C60,44.21 58.21,46 56,46 L8,46 C5.79,46 4,44.21 4,42 Z"/></clipPath>
+          </defs>
+          <path d="M4,10 C4,7.79 5.79,6 8,6 L22,6 C23.11,6 24.16,6.5 24.86,7.36 L28.14,11.14 C28.84,12 29.89,12.5 31,12.5 L56,12.5 C58.21,12.5 60,14.29 60,16.5 L60,42 C60,44.21 58.21,46 56,46 L8,46 C5.79,46 4,44.21 4,42 Z" fill="url(#bg-fld-services)"/>
+          <g clip-path="url(#clip-fld-services)">
+            <rect x="4" y="6" width="26" height="8" fill="url(#tabgrad-fld-services)"/>
+            <rect x="4" y="13.5" width="56" height="4.5" rx="1.5" fill="#f4faff" opacity=".92"/>
+          </g>
+          <path d="M4,10 C4,7.79 5.79,6 8,6 L22,6 C23.11,6 24.16,6.5 24.86,7.36 L28.14,11.14 C28.84,12 29.89,12.5 31,12.5 L56,12.5 C58.21,12.5 60,14.29 60,16.5 L60,42 C60,44.21 58.21,46 56,46 L8,46 C5.79,46 4,44.21 4,42 Z" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".6"/>
+          <path d="M4,10 C4,7.79 5.79,6 8,6 L22,6 C23.11,6 24.16,6.5 24.86,7.36 L28.14,11.14 C28.84,12 29.89,12.5 31,12.5 L56,12.5 C58.21,12.5 60,14.29 60,16.5 L60,42 C60,44.21 58.21,46 56,46 L8,46 C5.79,46 4,44.21 4,42 Z" fill="url(#gloss-fld-services)" opacity=".5"/>
+        </svg>
+        
+      </div>
+      <div class="folder-label">SERVICES</div>
+    </div>
     <div class="folder" data-open="contact" data-folder="contact">
 <div class="folder-icon-wrap">
         <svg width="54" height="44" viewBox="0 0 62 50">
@@ -1065,6 +1168,7 @@ html.lock-on body{ overflow:hidden; }
     <div class="ctx-item" data-open="showreel">Play Showreel</div>
     <div class="ctx-item" data-open="portfolio">Open Portfolio</div>
     <div class="ctx-item" data-open="gallery">Open Photo Gallery</div>
+    <div class="ctx-item" data-open="services">Open Services</div>
     <div class="ctx-item" data-open="contact">Open Contact</div>
     <div class="ctx-sep"></div>
     <div class="ctx-sub">Change Wallpaper</div>
@@ -1102,7 +1206,8 @@ const SITE = {
   responseTime:'Typically responds within 24 hours',
   available:true,                       // true = green "Available"   |   false = amber "Fully booked"
   email:'sayedulislamshuvoo@gmail.com',
-  formEndpoint:'',                      // ← optional: your Formspree link, e.g. 'https://formspree.io/f/abcdwxyz'
+  formEndpoint:'',
+  cv:'',                                // ← your CV as a PDF, e.g. 'assets/cv.pdf'. Leave '' and the button says "CV coming soon"                      // ← optional: your Formspree link, e.g. 'https://formspree.io/f/abcdwxyz'
 
   // ← YOUR social links. Paste the full address. Leave '' to hide that icon.
   links:{
@@ -1124,6 +1229,27 @@ const SITE = {
     duration:'',                          // e.g. '1:45'
     featured:['p1','p3','p5']             // ids from portfolioData below, shown as "Featured in this reel"
   },
+
+  // ← YOUR SERVICES (SERVICES folder). icon: edit | color | motion | camera | sound | story
+  services:[
+    { icon:'edit',   title:'Video Editing',   desc:'Story-first cuts for short films, documentaries, brand films and social content, from first assembly to final delivery.', includes:['Assembly & fine cut','Pacing & structure','Social cut-downs'] },
+    { icon:'color',  title:'Color Grading',   desc:'A consistent, cinematic look across every shot, graded in DaVinci Resolve for web, broadcast or cinema.', includes:['Shot matching','Look development','HDR / Rec.709'] },
+    { icon:'motion', title:'Motion Graphics', desc:'Titles, lower thirds and animated elements that fit the film instead of shouting over it.', includes:['Title sequences','Lower thirds','Kinetic type'] },
+    { icon:'camera', title:'Cinematography',  desc:'Shooting with an editor\'s eye: coverage planned for the cut, light shaped for the grade.', includes:['Camera & lighting','Shot planning','On-set colour'] },
+  ],
+  // ← how a project runs, step by step (Services window)
+  process:[
+    ['Brief',    'We talk about the story, the audience, the length and the deadline.'],
+    ['First cut','You get a rough cut to react to, usually within the first week.'],
+    ['Revisions','Two rounds of changes are included, with clear notes on a timeline.'],
+    ['Delivery', 'Final files in every format you need, colour graded and mixed.'],
+  ],
+  // ← what clients say (Services window). SAMPLE quotes - replace them with real ones or leave the list empty to hide it
+  testimonials:[
+    { quote:'Sample quote: replace this with something a client really said about working with you.', name:'Client Name', role:'Director, Studio Name' },
+    { quote:'Sample quote: a second short review, one or two sentences, works best here.', name:'Client Name', role:'Producer, Agency Name' },
+    { quote:'Sample quote: mention the result or what it was like to work together.', name:'Client Name', role:'Brand Manager, Company' },
+  ],
 
   about:{
     philosophy:'I treat editing as the last act of writing — a way of finding rhythm, withholding just enough, and letting a cut breathe. Every project starts with the question of what the audience should feel one second before they understand why.',
@@ -1225,10 +1351,18 @@ function pGrad(p){ return bgLayers(p.thumb, posterGrad(CATS_COLORS[p.cat] || '#2
        thumb:'assets/projects/ashen-hour.jpg',          // cover picture (16:9, about 1280x720)
        video:'https://vimeo.com/123456789',              // YouTube or Vimeo link -> plays when the play button is clicked
        format:'reel',                                    // 'reel' (vertical 9:16) or 'landscape' (16:9). Leave it out and the site decides from the cover picture / a YouTube Shorts link
+       story:{ brief:'...', approach:'...', result:'...' },   // case study: what was asked, how you did it, what came out of it
+       grade:{ before:'assets/grades/x-before.jpg', after:'assets/grades/x-after.jpg' },   // colour grade before/after slider (same frame, same size)
+                                                         //   with only after:'' the site fakes a flat "log" look for the before side (a preview only)
    cat must be one of: Short Film, Cinematography, Video Editing, Motion Design, Docu Film, Promo Video, Behind The Scenes                      */
 const portfolioData = [
-  { id:'p1', title:'Ashen Hour', cat:'Short Film', role:'Editor & Colorist', overview:'A 14-minute short about a lighthouse keeper waiting out the last storm of the season. Cut for restraint — every dissolve earns its place, letting silence do the emotional work.', notes:{Optics:'Sony FE 35mm f1.4 GM', ColorSpace:'S-Log3 / S-Gamut3.Cine', Frames:'23.976 fps', Aspect:'2.39:1'}, tools:['DaVinci Resolve Studio','Cinema 4D'], crew:[['Director','M. Rahman'],['DP','A. Karim'],['Sound Design','Studio Loft']] },
-  { id:'p2', title:'Northbound', cat:'Docu Film', role:'Editor', overview:'A three-part documentary series following seasonal migration along river routes in northern Bangladesh, cut from over 40 hours of verité footage into a 52-minute arc.', notes:{Optics:'Canon CN-E Zoom', ColorSpace:'C-Log3', Frames:'25 fps', Aspect:'16:9'}, tools:['Premiere Pro','DaVinci Resolve Studio'], crew:[['Director','S. Chowdhury'],['Producer','N. Islam']] },
+  { id:'p1', title:'Ashen Hour', cat:'Short Film', role:'Editor & Colorist', overview:'A 14-minute short about a lighthouse keeper waiting out the last storm of the season. Cut for restraint — every dissolve earns its place, letting silence do the emotional work.', notes:{Optics:'Sony FE 35mm f1.4 GM', ColorSpace:'S-Log3 / S-Gamut3.Cine', Frames:'23.976 fps', Aspect:'2.39:1'}, tools:['DaVinci Resolve Studio','Cinema 4D'], crew:[['Director','M. Rahman'],['DP','A. Karim'],['Sound Design','Studio Loft']],
+    story:{ brief:'SAMPLE: a short film that had to feel slow and quiet without ever losing the audience.', approach:'SAMPLE: long takes kept whole, dissolves only where time passes, and a cool, low-contrast grade that lets the lighthouse beam carry the frame.', result:'SAMPLE: replace with the real outcome: festival selections, views, or what the director said.' },
+    grade:{ after:'assets/lockscreen/lock-landscape-1920.webp' }   // SAMPLE: replace with your own before/after frames
+  },
+  { id:'p2', title:'Northbound', cat:'Docu Film', role:'Editor', overview:'A three-part documentary series following seasonal migration along river routes in northern Bangladesh, cut from over 40 hours of verité footage into a 52-minute arc.', notes:{Optics:'Canon CN-E Zoom', ColorSpace:'C-Log3', Frames:'25 fps', Aspect:'16:9'}, tools:['Premiere Pro','DaVinci Resolve Studio'], crew:[['Director','S. Chowdhury'],['Producer','N. Islam']],
+    story:{ brief:'SAMPLE: 40 hours of river footage had to become three 20-minute episodes.', approach:'SAMPLE: a paper edit first, then one character per episode, with the river itself as the thread between them.', result:'SAMPLE: replace with the real outcome.' }
+  },
   { id:'p3', title:'Glass & Amber', cat:'Promo Video', role:'Editor & Motion Designer', overview:'A 30-second spot for a boutique perfumery, built around macro liquid photography and a bespoke kinetic type system for the closing tagline.', notes:{Optics:'Laowa 25mm Macro', ColorSpace:'Rec.709', Frames:'50 fps', Aspect:'1:1 / 16:9'}, tools:['After Effects','Cinema 4D'], crew:[['Creative Director','L. Faruqi'],['DP','R. Hasan']] },
   { id:'p4', title:'Concrete Choir', cat:'Motion Design', role:'Motion Designer', overview:'Title sequence and end-credits system for an architecture podcast, translating brutalist facades into modular type grids that assemble on the beat.', notes:{Software:'C4D + Redshift', Frames:'30 fps', Delivery:'ProRes 4444'}, tools:['Cinema 4D','After Effects'], crew:[['Sound','Podcast Collective']] },
   { id:'p5', title:'Salt Line', cat:'Cinematography', role:'DP & Colorist', overview:'A cinematography reel shot along the Cox\'s Bazar coastline at first and last light, graded to hold highlight detail in harsh midday reflections.', notes:{Optics:'Sigma 18-35 Art', ColorSpace:'S-Log3', Frames:'24 fps', Aspect:'2.39:1'}, tools:['DaVinci Resolve Studio'], crew:[['Gaffer','T. Ahmed']] },
@@ -1393,7 +1527,7 @@ document.addEventListener('scroll', closeCtx, true);
 
 /* ============================= WINDOW SYSTEM ============================= */
 const layer = document.getElementById('windows-layer');
-const WIN_TITLES = { showreel:'Showreel', portfolio:'Portfolio', gallery:'Photo Gallery', contact:'Contact', social:'Social Media', about:'About Sayedul', shortcuts:'Keyboard Shortcuts' };
+const WIN_TITLES = { showreel:'Showreel', portfolio:'Portfolio', gallery:'Photo Gallery', services:'Services', contact:'Contact', social:'Social Media', about:'About Sayedul', shortcuts:'Keyboard Shortcuts' };
 const DOCK_ICON = { showreel:'▶️', portfolio:'🎞️', gallery:'📷', contact:'✉️', social:'🔗', about:'ℹ️', shortcuts:'⌨️' };
 const DOCK_IDS = ['showreel','portfolio','gallery'];
 
@@ -1409,8 +1543,8 @@ function openWindow(id){
   el.dataset.win = id;
   el.tabIndex = -1; el.setAttribute('role','dialog'); el.setAttribute('aria-label', WIN_TITLES[id] || id);
   const isMobile = window.innerWidth <= 760;
-  const baseW = {showreel:760, portfolio:640, gallery:620, contact:600, social:520, about:560, shortcuts:460}[id] || 560;
-  const baseH = {showreel:560, portfolio:480, gallery:460, contact:420, social:340, about:480, shortcuts:420}[id] || 420;
+  const baseW = {showreel:760, portfolio:640, gallery:620, services:700, contact:600, social:520, about:560, shortcuts:460}[id] || 560;
+  const baseH = {showreel:560, portfolio:480, gallery:460, services:540, contact:440, social:340, about:480, shortcuts:420}[id] || 420;
   const offset = (state.openOrder.length % 6) * 26;
   /* keep the title bar below the menu bar and the window above the dock, also on short screens (phones in landscape) */
   const TOP_MIN = 36, DOCK_RESERVE = 90;
@@ -1685,6 +1819,7 @@ function renderWindowBody(id){
   if(id==='showreel') return renderShowreel();
   if(id==='portfolio') return renderPortfolio();
   if(id==='gallery') return renderGallery();
+  if(id==='services') return renderServices();
   if(id==='contact') return renderContact();
   if(id==='social') return renderSocial();
   if(id==='about') return renderAbout();
@@ -1761,6 +1896,45 @@ function bindPortfolioEvents(root){
   }));
   renderPortResults();
 }
+/* case study: brief → approach → result */
+function caseStudyHTML(st){
+  const steps = [['The brief', st.brief], ['The approach', st.approach], ['The result', st.result]].filter(x=> x[1]);
+  if(!steps.length) return '';
+  return `<div class="pm-sec-title">Case Study</div>
+    <div class="cs-steps">${steps.map(([k,v],i)=>`<div class="cs-step"><div class="cs-num">0${i+1}</div><div><div class="cs-label">${esc(k)}</div><div class="cs-text">${esc(v)}</div></div></div>`).join('')}</div>`;
+}
+/* colour grade before/after: drag the line (or use the arrow keys) to compare the same frame */
+function gradeHTML(g){
+  const url = u => `url('${String(u).replace(/'/g,'%27')}')`;
+  const sim = !g.before;
+  return `<div class="pm-sec-title">Colour Grade · Before / After</div>
+    <div class="ba" style="--pos:50%">
+      <div class="ba-img ba-before${sim ? ' ba-sim' : ''}" style="background-image:${url(g.before || g.after)}"></div>
+      <div class="ba-img ba-after" style="background-image:${url(g.after)}"></div>
+      <div class="ba-line" aria-hidden="true"><span class="ba-knob"><svg viewBox="0 0 24 24"><path d="M9 6 3 12l6 6M15 6l6 6-6 6"/></svg></span></div>
+      <span class="ba-tag ba-tag-l">Before</span><span class="ba-tag ba-tag-r">After</span>
+      <input class="ba-range" type="range" min="0" max="100" value="50" step="0.5" aria-label="Compare the colour grade: before on the left, after on the right">
+    </div>`;
+}
+function bindBeforeAfter(ba){
+  const r = ba.querySelector('.ba-range');
+  const set = () => ba.style.setProperty('--pos', r.value + '%');
+  r.addEventListener('input', set);
+  set();
+}
+/* CV button: a download link once SITE.cv is set, otherwise a "coming soon" note */
+function cvButtonHTML(cls){
+  return SITE.cv
+    ? `<a class="cv-btn ${cls||''}" href="${esc(SITE.cv)}" target="_blank" rel="noopener" download>${CV_ICON}<span>Download CV</span></a>`
+    : `<button class="cv-btn ${cls||''}" type="button" data-cv-soon>${CV_ICON}<span>Download CV</span></button>`;
+}
+const CV_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>';
+document.addEventListener('click', e=>{
+  if(e.target.closest('[data-cv-soon]')) toast('CV coming soon');
+  const go = e.target.closest('[data-go-win]');
+  if(go) openWindow(go.dataset.goWin);
+});
+
 function openProjectModal(pid){
   const p = portfolioData.find(x=>x.id===pid);
   if(!p || !state.windows.portfolio) return;
@@ -1781,6 +1955,8 @@ function openProjectModal(pid){
       <div class="pm-body">
         <div class="pm-meta">${esc(String(p.cat||'').toUpperCase())}${p.role ? ' · ' + esc(p.role) : ''}</div>
         <div class="pm-overview">${esc(p.overview || '')}</div>
+        ${p.story ? caseStudyHTML(p.story) : ''}
+        ${p.grade && p.grade.after ? gradeHTML(p.grade) : ''}
         ${_notes.length ? `
         <div class="pm-sec-title">Technical Notes</div>
         <div class="pm-notes">${_notes.map(([k,v])=>`<div class="pm-note"><div class="pm-note-label">${esc(k)}</div><div class="pm-note-val">${esc(v)}</div></div>`).join('')}</div>` : ''}
@@ -1805,6 +1981,7 @@ function openProjectModal(pid){
     if(!v){ toast('Video link not added yet'); return; }
     hero.classList.add('playing'); hero.insertAdjacentHTML('beforeend', v);
   });
+  overlay.querySelectorAll('.ba').forEach(bindBeforeAfter);
   activeWin.querySelector('.win-body').appendChild(overlay);
   overlay.addEventListener('click', (e)=>{ if(e.target===overlay || e.target.closest('[data-close]')) overlay.remove(); });
   try{ overlay.querySelector('.pm-close').focus({ preventScroll:true }); }catch(e){}
@@ -2037,6 +2214,7 @@ function renderContact(){
         <div>⏱ ${esc(SITE.responseTime)}</div>
       </div>
       <div class="copy-email" id="copyEmailBtn" role="button" tabindex="0"><span id="emailText">${esc(SITE.email)}</span><span id="copyLabel">copy</span></div>
+      ${cvButtonHTML('wide')}
     </div>
     <div class="contact-form" id="contactFormWrap">
       <div class="f-group"><label for="cfName">Name</label><input type="text" placeholder="Your name" id="cfName" autocomplete="name"/></div>
@@ -2123,6 +2301,41 @@ function renderSocial(){
   }).join('')}</div>`;
 }
 
+/* ---- Services: what I do, how a project runs, what clients say ---- */
+const SVC_ICONS = {
+  edit:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M8 5v4M16 5v4M10.5 12.5v4l3.5-2z"/></svg>',
+  color:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 12 4.8 7.8M12 12l7.2-4.2"/></svg>',
+  motion:'<svg viewBox="0 0 24 24"><path d="M4 17c3-9 6-9 8-5s5 4 8-5"/><circle cx="4" cy="17" r="1.6"/><circle cx="20" cy="7" r="1.6"/></svg>',
+  camera:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3z"/></svg>',
+  sound:'<svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
+  story:'<svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>',
+};
+function renderServices(){
+  const svc = SITE.services || [], steps = SITE.process || [], tst = SITE.testimonials || [];
+  return `<div class="svc-wrap">
+    <div class="svc-head">
+      <div class="svc-kicker">Services</div>
+      <div class="svc-title">What I can do for your project</div>
+    </div>
+    <div class="svc-grid">${svc.map((v,i)=>`
+      <div class="svc-card" style="--i:${i}">
+        <div class="svc-ic">${SVC_ICONS[v.icon] || SVC_ICONS.edit}</div>
+        <div class="svc-name">${esc(v.title)}</div>
+        <div class="svc-desc">${esc(v.desc)}</div>
+        ${(v.includes||[]).length ? `<div class="svc-inc">${v.includes.map(x=>`<span>${esc(x)}</span>`).join('')}</div>` : ''}
+      </div>`).join('')}
+    </div>
+    ${steps.length ? `<div class="svc-sec">How we work together</div>
+    <div class="svc-steps">${steps.map(([k,v],i)=>`<div class="svc-step"><div class="svc-num">${i+1}</div><div class="svc-step-name">${esc(k)}</div><div class="svc-step-text">${esc(v)}</div></div>`).join('')}</div>` : ''}
+    ${tst.length ? `<div class="svc-sec">What clients say</div>
+    <div class="tst-grid">${tst.map(t=>`<figure class="tst-card"><blockquote>${esc(t.quote)}</blockquote><figcaption><b>${esc(t.name)}</b><span>${esc(t.role)}</span></figcaption></figure>`).join('')}</div>` : ''}
+    <div class="svc-cta">
+      <div><div class="svc-cta-title">Have a project in mind?</div><div class="svc-cta-sub">${esc(SITE.responseTime || '')}</div></div>
+      <div class="svc-cta-btns"><button class="send-btn" type="button" data-go-win="contact">Start a project</button>${cvButtonHTML()}</div>
+    </div>
+  </div>`;
+}
+
 /* ---- About ---- */
 function renderAbout(){
   const A = SITE.about;
@@ -2130,6 +2343,7 @@ function renderAbout(){
     <div class="about-head">
       ${avatarHTML(54)}
       <div><div class="about-title">${esc(SITE.name)}</div><div class="about-sub">System Report · Creative Profile</div></div>
+      ${cvButtonHTML('about-cv')}
     </div>
     <div class="report-block">
       <div class="report-label">Philosophy</div>
@@ -2245,6 +2459,7 @@ function buildIndex(){
   idx.push({icon:'▶️', title:'Showreel', meta:'Video', action:()=>openWindow('showreel')});
   idx.push({icon:'🎞️', title:'Portfolio', meta:'Folder', action:()=>openWindow('portfolio')});
   idx.push({icon:'📷', title:'Photo Gallery', meta:'Folder', action:()=>openWindow('gallery')});
+  idx.push({icon:'🧰', title:'Services', meta:'Folder', action:()=>openWindow('services')});
   idx.push({icon:'✉️', title:'Contact', meta:'Folder', action:()=>openWindow('contact')});
   idx.push({icon:'🔗', title:'Social Media', meta:'Folder', action:()=>openWindow('social')});
   idx.push({icon:'ℹ️', title:'About Sayedul', meta:'System Report', action:()=>openWindow('about')});
@@ -2344,7 +2559,7 @@ document.getElementById('dockSpotlight').addEventListener('click', openSpotlight
 })();
 
 /* ============================= DEEP LINKS (#portfolio, #gallery …) ============================= */
-const HASH_WINS = ['showreel','portfolio','gallery','contact','social','about'];
+const HASH_WINS = ['showreel','portfolio','gallery','services','contact','social','about'];
 function syncHash(){
   try{
     const top = topWindowId();
@@ -2573,6 +2788,7 @@ function unlock(openId){
     window.removeEventListener('resize', layout);
     root.classList.remove('lock-on');
     lock.remove();
+    try{ sessionStorage.setItem('sis_unlocked', '1'); }catch(e){}
   };
   const a = lock.animate ? lock.animate(reduce ? [{ opacity:1 }, { opacity:0 }] : [{ transform:'none' }, { transform:'translateY(-100%)' }],
                                         { duration:reduce ? 240 : 640, easing:reduce ? 'ease' : 'cubic-bezier(.32,.72,0,1)', fill:'forwards' }) : null;
