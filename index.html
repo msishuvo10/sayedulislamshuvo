@@ -377,6 +377,7 @@ button{font-family:inherit;}
 .pm-close{ position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.2); color:#fff; cursor:pointer; font-size:14px; z-index:2; }
 .pm-body{ padding:22px 24px 26px; }
 .pm-meta{ font-size:12px; color:var(--accent); margin-bottom:14px; }
+.pm-name{ font-size:18px; font-weight:700; line-height:1.35; margin:6px 0 8px; }
 .pm-overview{ font-size:13.5px; line-height:1.7; color:#d3d2ce; margin-bottom:20px; }
 .pm-sec-title{ font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-3); margin:20px 0 9px; }
 .pm-notes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
@@ -1249,11 +1250,11 @@ const SITE = {
     ['Revisions','Two rounds of changes are included, with clear notes on a timeline.'],
     ['Delivery', 'Final files in every format you need, colour graded and mixed.'],
   ],
-  // ← what clients say (Services window). SAMPLE quotes - replace them with real ones or leave the list empty to hide it
+  // ← what clients say (Services window). SAMPLE quotes are hidden (sample:true): add real ones without that flag and the section comes back
   testimonials:[
-    { quote:'Sample quote: replace this with something a client really said about working with you.', name:'Client Name', role:'Director, Studio Name' },
-    { quote:'Sample quote: a second short review, one or two sentences, works best here.', name:'Client Name', role:'Producer, Agency Name' },
-    { quote:'Sample quote: mention the result or what it was like to work together.', name:'Client Name', role:'Brand Manager, Company' },
+    { sample:true, quote:'Sample quote: replace this with something a client really said about working with you.', name:'Client Name', role:'Director, Studio Name' },
+    { sample:true, quote:'Sample quote: a second short review, one or two sentences, works best here.', name:'Client Name', role:'Producer, Agency Name' },
+    { sample:true, quote:'Sample quote: mention the result or what it was like to work together.', name:'Client Name', role:'Brand Manager, Company' },
   ],
 
   about:{
@@ -1350,32 +1351,42 @@ function posterGrad(hex){
 }
 function pGrad(p){ return bgLayers(p.thumb, posterGrad(CATS_COLORS[p.cat] || '#22345c')); }
 
+/* Blocks marked sample:true are placeholders. They stay in this file as examples, but visitors only see them when this is true. */
+const SHOW_SAMPLES = false;
+const isShown = x => SHOW_SAMPLES || !x.sample;
+
 /* ---------- 2) YOUR PROJECTS ----------
    One block per project. Copy a block, change the words, keep the commas.
    Optional extras you can add inside any block:
        thumb:'assets/projects/ashen-hour.jpg',          // cover picture (16:9, about 1280x720)
        video:'https://vimeo.com/123456789',              // YouTube or Vimeo link -> plays when the play button is clicked
        format:'reel',                                    // 'reel' (vertical 9:16) or 'landscape' (16:9). Leave it out and the site decides from the cover picture / a YouTube Shorts link
+       titleOnCover:true,                                // the cover picture already has the title written on it, so the site does not print it on top again
        story:{ brief:'...', approach:'...', result:'...' },   // case study: what was asked, how you did it, what came out of it
        grade:{ before:'assets/grades/x-before.jpg', after:'assets/grades/x-after.jpg' },   // colour grade before/after slider (same frame, same size)
                                                          //   with only after:'' the site fakes a flat "log" look for the before side (a preview only)
    cat must be one of: Short Film, Cinematography, Video Editing, Docu Film, Promo Video, Behind The Scenes                      */
 const portfolioData = [
-  { id:'p1', title:'Ashen Hour', cat:'Short Film', role:'Editor & Colorist', overview:'A 14-minute short about a lighthouse keeper waiting out the last storm of the season. Cut for restraint — every dissolve earns its place, letting silence do the emotional work.', notes:{Optics:'Sony FE 35mm f1.4 GM', ColorSpace:'S-Log3 / S-Gamut3.Cine', Frames:'23.976 fps', Aspect:'2.39:1'}, tools:['DaVinci Resolve Studio'], crew:[['Director','M. Rahman'],['DP','A. Karim'],['Sound Design','Studio Loft']],
+  { id:'helloabbu', title:'Hello Abbu (হ্যালো আব্বু)', cat:'Short Film', role:'Filmmaker, from pre-production to final edit', format:'landscape', titleOnCover:true,
+    video:'https://youtu.be/MplIcg8yibU', thumb:'https://i.ytimg.com/vi/MplIcg8yibU/maxresdefault.jpg',
+    overview:'A short family story that asks whether divorce is the only solution. Released on Sheikh Ahmadullah\'s official YouTube channel, with over 31,000 views by December 2026.',
+    notes:{ Runtime:'2 min 37 sec', Released:'November 2026', Language:'Bangla' },
+    crew:[['Filmmaker','Sayedul Islam Shuvo'],['Released by','Sheikh Ahmadullah (YouTube)']] },
+  { id:'p1', sample:true, title:'Ashen Hour', cat:'Short Film', role:'Editor & Colorist', overview:'A 14-minute short about a lighthouse keeper waiting out the last storm of the season. Cut for restraint — every dissolve earns its place, letting silence do the emotional work.', notes:{Optics:'Sony FE 35mm f1.4 GM', ColorSpace:'S-Log3 / S-Gamut3.Cine', Frames:'23.976 fps', Aspect:'2.39:1'}, tools:['DaVinci Resolve Studio'], crew:[['Director','M. Rahman'],['DP','A. Karim'],['Sound Design','Studio Loft']],
     story:{ brief:'SAMPLE: a short film that had to feel slow and quiet without ever losing the audience.', approach:'SAMPLE: long takes kept whole, dissolves only where time passes, and a cool, low-contrast grade that lets the lighthouse beam carry the frame.', result:'SAMPLE: replace with the real outcome: festival selections, views, or what the director said.' },
     grade:{ after:'assets/lockscreen/lock-landscape-1920.webp' }   // SAMPLE: replace with your own before/after frames
   },
-  { id:'p2', title:'Northbound', cat:'Docu Film', role:'Editor', overview:'A three-part documentary series following seasonal migration along river routes in northern Bangladesh, cut from over 40 hours of verité footage into a 52-minute arc.', notes:{Optics:'Canon CN-E Zoom', ColorSpace:'C-Log3', Frames:'25 fps', Aspect:'16:9'}, tools:['Premiere Pro','DaVinci Resolve Studio'], crew:[['Director','S. Chowdhury'],['Producer','N. Islam']],
+  { id:'p2', sample:true, title:'Northbound', cat:'Docu Film', role:'Editor', overview:'A three-part documentary series following seasonal migration along river routes in northern Bangladesh, cut from over 40 hours of verité footage into a 52-minute arc.', notes:{Optics:'Canon CN-E Zoom', ColorSpace:'C-Log3', Frames:'25 fps', Aspect:'16:9'}, tools:['Premiere Pro','DaVinci Resolve Studio'], crew:[['Director','S. Chowdhury'],['Producer','N. Islam']],
     story:{ brief:'SAMPLE: 40 hours of river footage had to become three 20-minute episodes.', approach:'SAMPLE: a paper edit first, then one character per episode, with the river itself as the thread between them.', result:'SAMPLE: replace with the real outcome.' }
   },
-  { id:'p3', title:'Glass & Amber', cat:'Promo Video', role:'Editor', overview:'A 30-second spot for a boutique perfumery, built around macro liquid photography and cut to the rhythm of the pour.', notes:{Optics:'Laowa 25mm Macro', ColorSpace:'Rec.709', Frames:'50 fps', Aspect:'1:1 / 16:9'}, tools:['Premiere Pro','DaVinci Resolve'], crew:[['Creative Director','L. Faruqi'],['DP','R. Hasan']] },
-  { id:'p5', title:'Salt Line', cat:'Cinematography', role:'DP & Colorist', overview:'A cinematography reel shot along the Cox\'s Bazar coastline at first and last light, graded to hold highlight detail in harsh midday reflections.', notes:{Optics:'Sigma 18-35 Art', ColorSpace:'S-Log3', Frames:'24 fps', Aspect:'2.39:1'}, tools:['DaVinci Resolve Studio'], crew:[['Gaffer','T. Ahmed']] },
-  { id:'p6', title:'Foundry', cat:'Promo Video', role:'Editor', overview:'Brand film for an independent furniture workshop, cut to the rhythm of hand tools and cross-cut with the maker\'s own narration.', notes:{Optics:'Canon RF 24-70', ColorSpace:'Rec.709', Frames:'25 fps', Aspect:'16:9'}, tools:['Premiere Pro','DaVinci Resolve Studio'], crew:[['Producer','Foundry Co.']] },
-  { id:'p7', title:'Interval', cat:'Short Film', role:'Editor', overview:'Experimental short built entirely from static frames and match cuts, exploring the space between one gesture and the next.', notes:{Optics:'Various / Archival', ColorSpace:'Mixed', Frames:'24 fps', Aspect:'4:3'}, tools:['DaVinci Resolve Studio','After Effects'], crew:[['Director','Self']] },
-  { id:'p8', title:'Loop Radio', cat:'Video Editing', role:'Lead Editor', overview:'Weekly episodic edit for an audio-visual radio show — fast-turnaround assembly cuts delivered within 48 hours of raw ingest.', notes:{Optics:'Multi-cam', ColorSpace:'Rec.709', Frames:'30 fps', Aspect:'16:9'}, tools:['Premiere Pro'], crew:[['Host','Loop Radio']] },
-  { id:'p9', title:'On Set: Ashen Hour', cat:'Behind The Scenes', role:'Behind-the-scenes edit', overview:'A sample behind-the-scenes cut: the crew, the set and the making of the film. Replace this with your own making-of video.', notes:{Format:'Documentary style', Frames:'25 fps', Runtime:'3 min', Aspect:'16:9'}, tools:['DaVinci Resolve Studio'], crew:[['Edit','Sayedul Islam Shuvo']] },
-];
-const CAT_LIST = ['All', ...Object.keys(CATS_COLORS)];   // categories come from CATS_COLORS only - add a new one there
+  { id:'p3', sample:true, title:'Glass & Amber', cat:'Promo Video', role:'Editor', overview:'A 30-second spot for a boutique perfumery, built around macro liquid photography and cut to the rhythm of the pour.', notes:{Optics:'Laowa 25mm Macro', ColorSpace:'Rec.709', Frames:'50 fps', Aspect:'1:1 / 16:9'}, tools:['Premiere Pro','DaVinci Resolve'], crew:[['Creative Director','L. Faruqi'],['DP','R. Hasan']] },
+  { id:'p5', sample:true, title:'Salt Line', cat:'Cinematography', role:'DP & Colorist', overview:'A cinematography reel shot along the Cox\'s Bazar coastline at first and last light, graded to hold highlight detail in harsh midday reflections.', notes:{Optics:'Sigma 18-35 Art', ColorSpace:'S-Log3', Frames:'24 fps', Aspect:'2.39:1'}, tools:['DaVinci Resolve Studio'], crew:[['Gaffer','T. Ahmed']] },
+  { id:'p6', sample:true, title:'Foundry', cat:'Promo Video', role:'Editor', overview:'Brand film for an independent furniture workshop, cut to the rhythm of hand tools and cross-cut with the maker\'s own narration.', notes:{Optics:'Canon RF 24-70', ColorSpace:'Rec.709', Frames:'25 fps', Aspect:'16:9'}, tools:['Premiere Pro','DaVinci Resolve Studio'], crew:[['Producer','Foundry Co.']] },
+  { id:'p7', sample:true, title:'Interval', cat:'Short Film', role:'Editor', overview:'Experimental short built entirely from static frames and match cuts, exploring the space between one gesture and the next.', notes:{Optics:'Various / Archival', ColorSpace:'Mixed', Frames:'24 fps', Aspect:'4:3'}, tools:['DaVinci Resolve Studio','After Effects'], crew:[['Director','Self']] },
+  { id:'p8', sample:true, title:'Loop Radio', cat:'Video Editing', role:'Lead Editor', overview:'Weekly episodic edit for an audio-visual radio show — fast-turnaround assembly cuts delivered within 48 hours of raw ingest.', notes:{Optics:'Multi-cam', ColorSpace:'Rec.709', Frames:'30 fps', Aspect:'16:9'}, tools:['Premiere Pro'], crew:[['Host','Loop Radio']] },
+  { id:'p9', sample:true, title:'On Set: Ashen Hour', cat:'Behind The Scenes', role:'Behind-the-scenes edit', overview:'A sample behind-the-scenes cut: the crew, the set and the making of the film. Replace this with your own making-of video.', notes:{Format:'Documentary style', Frames:'25 fps', Runtime:'3 min', Aspect:'16:9'}, tools:['DaVinci Resolve Studio'], crew:[['Edit','Sayedul Islam Shuvo']] },
+].filter(isShown);
+const CAT_LIST = ['All', ...Object.keys(CATS_COLORS).filter(c=> portfolioData.some(p=> p.cat===c))];   // categories come from CATS_COLORS (add a new one there); empty ones stay hidden
 
 /* ---------- 3) YOUR PHOTOS ----------
    One block per photo. Optional extra:   src:'assets/photos/01.jpg'    (your picture, about 1600px wide)
@@ -1386,7 +1397,7 @@ const CAT_LIST = ['All', ...Object.keys(CATS_COLORS)];   // categories come from
 const galleryData = [
   { id:'g13', src:'photos/08.mutedreality.jpg', contest:'Nordic Embassies Photo Competition, 2026', title:'Muted Reality', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/160s', iso:'ISO 1000' },
   { id:'g14', src:'photos/09.silentthundersignal.jpg', contest:'JMC Media Buzz National Photography Contest 2026, Top 25', title:'Silent Thunder Signal', cat:'Documentary', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f4', ss:'1/640s', iso:'ISO 100', loc:'Dhaka' },
-  { id:'g1', contest:'Sample Photo Contest · 2025', title:'Harbor Fog', cat:'Fine Art', cam:'Sony FX3', lens:'24mm f1.4', ap:'f2.8', ss:'1/250s', iso:'ISO 200', loc:'Chittagong', color:'#233642' },
+  { id:'g1', sample:true, contest:'Sample Photo Contest · 2025', title:'Harbor Fog', cat:'Fine Art', cam:'Sony FX3', lens:'24mm f1.4', ap:'f2.8', ss:'1/250s', iso:'ISO 200', loc:'Chittagong', color:'#233642' },
   { id:'g2', src:'photos/01.solitudeinmonochrome.jpg', title:'Solitude in Monochrome', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g3', src:'photos/02.flower.jpg', title:'Silent Flower', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g4', src:'photos/03.sky.jpg', title:'Sky', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
@@ -1394,14 +1405,14 @@ const galleryData = [
   { id:'g5', src:'photos/04.abird.jpg', title:'A Bird', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g6', src:'photos/05.manface.jpg', title:'Window Seat', cat:'Documentary', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g7', src:'photos/06.hand.jpg', title:'Last Reach', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
-  { id:'g8', contest:'Sample Exhibition · 2024', title:'Reed Marsh', cat:'Fine Art', cam:'Sony A7S III', lens:'16-35mm f2.8', ap:'f8', ss:'1/125s', iso:'ISO 100', loc:'Sundarbans', color:'#22331f' },
+  { id:'g8', sample:true, contest:'Sample Exhibition · 2024', title:'Reed Marsh', cat:'Fine Art', cam:'Sony A7S III', lens:'16-35mm f2.8', ap:'f8', ss:'1/125s', iso:'ISO 100', loc:'Sundarbans', color:'#22331f' },
   { id:'g9', src:'photos/07.man.jpg', title:'Monsoon Walk', cat:'Documentary', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
-  { id:'g10', title:'Amber Tea Stall', cat:'Street', cam:'Fujifilm X-Pro3', lens:'50mm f2', ap:'f2', ss:'1/160s', iso:'ISO 800', loc:'Old Dhaka', color:'#3a2a12' },
-  { id:'g11', title:'Halide Test', cat:'Conceptual', cam:'BMPCC 6K', lens:'35mm T1.5', ap:'T2', ss:'1/48s', iso:'ISO 200', loc:'Studio 1', color:'#241f33' },
-  { id:'g12', title:'Study, Profile', cat:'Fine Art', cam:'Sony A7S III', lens:'135mm f1.8', ap:'f2', ss:'1/400s', iso:'ISO 100', loc:'Dhaka', color:'#332222' },
-];
+  { id:'g10', sample:true, title:'Amber Tea Stall', cat:'Street', cam:'Fujifilm X-Pro3', lens:'50mm f2', ap:'f2', ss:'1/160s', iso:'ISO 800', loc:'Old Dhaka', color:'#3a2a12' },
+  { id:'g11', sample:true, title:'Halide Test', cat:'Conceptual', cam:'BMPCC 6K', lens:'35mm T1.5', ap:'T2', ss:'1/48s', iso:'ISO 200', loc:'Studio 1', color:'#241f33' },
+  { id:'g12', sample:true, title:'Study, Profile', cat:'Fine Art', cam:'Sony A7S III', lens:'135mm f1.8', ap:'f2', ss:'1/400s', iso:'ISO 100', loc:'Dhaka', color:'#332222' },
+].filter(isShown);
 galleryData.forEach(g=>{ g.color = g.color || '#1c2a4a'; });   // photos only need: id, src, title, cat
-const GAL_CATS = ['All','Contest Selected','Conceptual','Fine Art','Street','Documentary','Behind The Scenes'].filter(c=> c !== 'Contest Selected' || galleryData.some(g=> g.contest));
+const GAL_CATS = ['All','Contest Selected','Conceptual','Fine Art','Street','Documentary','Behind The Scenes'].filter(c=> c==='All' || galleryData.some(g=> c==='Contest Selected' ? g.contest : g.cat===c));   // empty ones stay hidden
 
 const socialData = [
   { name:'LinkedIn', handle:'/in/sayedulshuvo', color:'#0a66c2', url:'#', svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.78 2.53 4.78 5.83V21h-4v-5.5c0-1.3-.02-3-1.86-3-1.86 0-2.15 1.4-2.15 2.9V21H9z"/></svg>' },
@@ -1866,7 +1877,7 @@ function renderPortResults(){
   if(state.portfolio.view==='grid'){
     container.innerHTML = `<div class="proj-grid masonry">${results.map((p,i)=>{ const r = projRatio(p); return `
       <div class="proj-card${r<1?' vert':''}" data-proj="${p.id}" style="--i:${i}; --r:${r}">
-        <div class="proj-poster" style="background:${pGrad(p)}"><div class="proj-poster-title">${p.title}</div></div>
+        <div class="proj-poster" style="background:${pGrad(p)}">${p.titleOnCover ? '' : `<div class="proj-poster-title">${p.title}</div>`}</div>
         <div class="proj-info"><div class="proj-cat">${p.cat.toUpperCase()}</div><div style="font-size:12.5px;font-weight:600;">${p.title}</div><div class="proj-role">${p.role}</div></div>
       </div>`; }).join('')}</div>`;
     const pgrid = container.querySelector('.proj-grid');
@@ -1956,10 +1967,11 @@ function openProjectModal(pid){
       <div class="pm-hero${projRatio(p)<1?' vert':''}" style="background:${pGrad(p)}; --r:${projRatio(p)}">
         <button class="pm-close" data-close aria-label="Close">✕</button>
         <div class="pm-hero-play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div>
-        <div class="pm-title">${esc(p.title)}</div>
+        ${p.titleOnCover ? '' : `<div class="pm-title">${esc(p.title)}</div>`}
       </div>
       <div class="pm-body">
         <div class="pm-meta">${esc(String(p.cat||'').toUpperCase())}${p.role ? ' · ' + esc(p.role) : ''}</div>
+        ${p.titleOnCover ? `<div class="pm-name">${esc(p.title)}</div>` : ''}
         <div class="pm-overview">${esc(p.overview || '')}</div>
         ${p.story ? caseStudyHTML(p.story) : ''}
         ${p.grade && p.grade.after ? gradeHTML(p.grade) : ''}
@@ -2315,7 +2327,7 @@ const SVC_ICONS = {
   story:'<svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>',
 };
 function renderServices(){
-  const svc = SITE.services || [], steps = SITE.process || [], tst = SITE.testimonials || [];
+  const svc = SITE.services || [], steps = SITE.process || [], tst = (SITE.testimonials || []).filter(isShown);
   return `<div class="svc-wrap">
     <div class="svc-head">
       <div class="svc-kicker">Services</div>
