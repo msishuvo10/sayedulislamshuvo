@@ -377,6 +377,8 @@ button{font-family:inherit;}
 .pm-close{ position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.2); color:#fff; cursor:pointer; font-size:14px; z-index:2; }
 .pm-body{ padding:22px 24px 26px; }
 .pm-meta{ font-size:12px; color:var(--accent); margin-bottom:14px; }
+.pm-link{ display:inline-block; margin:-8px 0 18px; font-size:13px; font-weight:600; color:var(--accent); text-decoration:none; }
+.pm-link:hover,.pm-link:focus-visible{ text-decoration:underline; }
 .pm-name{ font-size:18px; font-weight:700; line-height:1.35; margin:6px 0 8px; }
 .pm-overview{ font-size:13.5px; line-height:1.7; color:#d3d2ce; margin-bottom:20px; }
 .pm-sec-title{ font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-3); margin:20px 0 9px; }
@@ -1365,6 +1367,7 @@ const isShown = x => SHOW_SAMPLES || !x.sample;
        video:'https://vimeo.com/123456789',              // YouTube or Vimeo link -> plays when the play button is clicked
        format:'reel',                                    // 'reel' (vertical 9:16) or 'landscape' (16:9). Leave it out and the site decides from the cover picture / a YouTube Shorts link
        titleOnCover:true,                                // the cover picture already has the title written on it, so the site does not print it on top again
+       link:{ text:'See the post on Facebook', url:'https://...' },   // one extra link under the description
        story:{ brief:'...', approach:'...', result:'...' },   // case study: what was asked, how you did it, what came out of it
        grade:{ before:'assets/grades/x-before.jpg', after:'assets/grades/x-after.jpg' },   // colour grade before/after slider (same frame, same size)
                                                          //   with only after:'' the site fakes a flat "log" look for the before side (a preview only)
@@ -1382,8 +1385,9 @@ const portfolioData = [
     crew:[['Producer & Editor','Sayedul Islam Shuvo'],['Writer & Director','Mohammad Minhazul Haque'],['Cinematography','Mohammad Soyaib Hossain Ratul'],['Cast','Mohammad Minhazul Haque, Sayedul Islam Shuvo']] },
   { id:'wallpaper', title:'Wallpaper', cat:'Short Film', role:'Solo project: story, camera, acting & edit', format:'landscape', titleOnCover:true,
     video:'https://youtu.be/vgAfY1ctWp8', thumb:'assets/projects/wallpaper.jpg',
-    overview:'A man changes his computer wallpaper one evening. The next morning the screen lights up with a reminder to recite Durood, and he does. I made this film alone, start to finish, one month into The Art of Creation course.',
-    notes:{ Runtime:'2 min 8 sec', Released:'October 2025', Project:'Solo, course work' },
+    overview:'A man changes his computer wallpaper one evening. The next morning the screen lights up with a reminder to recite Durood, and he does. I made this film alone, start to finish, one month into The Art of Creation course. As-Sunnah Foundation shared it on its official Facebook page, where it has passed 270,000 views and 7,000 reactions (December 2026).',
+    notes:{ Runtime:'2 min 8 sec', Released:'September 2025', Project:'Solo, course work', Facebook:'270K+ views' },
+    link:{ text:'See the post on Facebook', url:'https://www.facebook.com/assunnahfoundationbd/videos/1453740415847298/' },
     crew:[['Story, camera, acting & edit','Sayedul Islam Shuvo']] },
   { id:'p1', sample:true, title:'Ashen Hour', cat:'Short Film', role:'Editor & Colorist', overview:'A 14-minute short about a lighthouse keeper waiting out the last storm of the season. Cut for restraint — every dissolve earns its place, letting silence do the emotional work.', notes:{Optics:'Sony FE 35mm f1.4 GM', ColorSpace:'S-Log3 / S-Gamut3.Cine', Frames:'23.976 fps', Aspect:'2.39:1'}, tools:['DaVinci Resolve Studio'], crew:[['Director','M. Rahman'],['DP','A. Karim'],['Sound Design','Studio Loft']],
     story:{ brief:'SAMPLE: a short film that had to feel slow and quiet without ever losing the audience.', approach:'SAMPLE: long takes kept whole, dissolves only where time passes, and a cool, low-contrast grade that lets the lighthouse beam carry the frame.', result:'SAMPLE: replace with the real outcome: festival selections, views, or what the director said.' },
@@ -1986,6 +1990,7 @@ function openProjectModal(pid){
         <div class="pm-meta">${esc(String(p.cat||'').toUpperCase())}${p.role ? ' · ' + esc(p.role) : ''}</div>
         ${p.titleOnCover ? `<div class="pm-name">${esc(p.title)}</div>` : ''}
         <div class="pm-overview">${esc(p.overview || '')}</div>
+        ${p.link ? `<a class="pm-link" href="${esc(p.link.url)}" target="_blank" rel="noopener">${esc(p.link.text)} ↗</a>` : ''}
         ${p.story ? caseStudyHTML(p.story) : ''}
         ${p.grade && p.grade.after ? gradeHTML(p.grade) : ''}
         ${_notes.length ? `
