@@ -1283,7 +1283,10 @@ function loadRatio(src){
 function layoutMasonry(grid){
   if(!grid || !grid.isConnected) return;
   const gap = parseFloat(getComputedStyle(grid).columnGap) || 12;
-  Array.from(grid.children).forEach(t=>{ t.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((t.offsetHeight + gap) / 2)); });
+  const tiles = Array.from(grid.children);
+  const spans = tiles.map(t=> Math.max(1, Math.ceil((t.offsetHeight + gap) / 2)));
+  // cards that differ by a few pixels (e.g. a Bangla title is slightly taller) count as equal, so they fill left to right
+  tiles.forEach((t,i)=>{ t.style.gridRowEnd = 'span ' + Math.max(...spans.filter(s=> Math.abs(s - spans[i]) <= 3)); });
   if(!grid._mo && window.ResizeObserver){
     grid._mo = new ResizeObserver(()=>{ if(grid.clientWidth !== grid._w){ grid._w = grid.clientWidth; layoutMasonry(grid); } });
     grid._w = grid.clientWidth; grid._mo.observe(grid);
@@ -1377,6 +1380,11 @@ const portfolioData = [
     overview:'Two people walk the same path with the same snack. One drops the wrapper, the other carries it to the bin. A one-minute film without faces that ends on a single line: the choice has always been yours.',
     notes:{ Runtime:'52 sec', Released:'October 2026' },
     crew:[['Producer & Editor','Sayedul Islam Shuvo'],['Writer & Director','Mohammad Minhazul Haque'],['Cinematography','Mohammad Soyaib Hossain Ratul'],['Cast','Mohammad Minhazul Haque, Sayedul Islam Shuvo']] },
+  { id:'wallpaper', title:'Wallpaper', cat:'Short Film', role:'Solo project: story, camera, acting & edit', format:'landscape', titleOnCover:true,
+    video:'https://youtu.be/vgAfY1ctWp8', thumb:'assets/projects/wallpaper.jpg',
+    overview:'A man changes his computer wallpaper one evening. The next morning the screen lights up with a reminder to recite Durood, and he does. I made this film alone, start to finish, one month into The Art of Creation course.',
+    notes:{ Runtime:'2 min 8 sec', Released:'October 2025', Project:'Solo, course work' },
+    crew:[['Story, camera, acting & edit','Sayedul Islam Shuvo']] },
   { id:'p1', sample:true, title:'Ashen Hour', cat:'Short Film', role:'Editor & Colorist', overview:'A 14-minute short about a lighthouse keeper waiting out the last storm of the season. Cut for restraint — every dissolve earns its place, letting silence do the emotional work.', notes:{Optics:'Sony FE 35mm f1.4 GM', ColorSpace:'S-Log3 / S-Gamut3.Cine', Frames:'23.976 fps', Aspect:'2.39:1'}, tools:['DaVinci Resolve Studio'], crew:[['Director','M. Rahman'],['DP','A. Karim'],['Sound Design','Studio Loft']],
     story:{ brief:'SAMPLE: a short film that had to feel slow and quiet without ever losing the audience.', approach:'SAMPLE: long takes kept whole, dissolves only where time passes, and a cool, low-contrast grade that lets the lighthouse beam carry the frame.', result:'SAMPLE: replace with the real outcome: festival selections, views, or what the director said.' },
     grade:{ after:'assets/lockscreen/lock-landscape-1920.webp' }   // SAMPLE: replace with your own before/after frames
