@@ -1003,7 +1003,7 @@ html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay) *{ letter-spacing:0 !imp
       </div></div>
     </div>
     <div class="mb-right">
-      <button class="mb-lang" id="langBtn" type="button" lang="bn" aria-label="বাংলায় দেখুন">বাংলা</button>
+      <button class="mb-lang" id="langBtn" type="button" lang="bn" aria-label="বাংলায় দেখুন">Bn</button>
       <div class="mb-icon-btn" id="spotlightBtn" title="Spotlight (⌘K)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
       </div>
@@ -1616,7 +1616,7 @@ function setLang(l){
   lang = l; store.set('sis_lang', l);
   document.documentElement.lang = l;
   const b = document.getElementById('langBtn');
-  b.textContent = l === 'bn' ? 'EN' : 'বাংলা'; b.lang = l === 'bn' ? 'en' : 'bn';
+  b.textContent = l === 'bn' ? 'En' : 'Bn'; b.lang = l === 'bn' ? 'en' : 'bn';
   b.setAttribute('aria-label', l === 'bn' ? 'View in English' : 'বাংলায় দেখুন');
   if(l === 'bn'){
     if(!document.getElementById('bnFont')){
