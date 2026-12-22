@@ -19,6 +19,23 @@
 <meta name="twitter:image" content="https://msishuvo10.github.io/sayedulislamshuvo/og-image.jpg" />
 <link rel="canonical" href="https://msishuvo10.github.io/sayedulislamshuvo/" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a2a66'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M27 24l13 8-13 8z' fill='white'/%3E%3C/svg%3E" />
+<!-- who this site is about, in the form search engines read (check changes at https://validator.schema.org) -->
+<script type="application/ld+json">
+{ "@context":"https://schema.org", "@graph":[
+  { "@type":"WebSite", "@id":"https://msishuvo10.github.io/sayedulislamshuvo/#site", "url":"https://msishuvo10.github.io/sayedulislamshuvo/",
+    "name":"Sayedul Islam Shuvo", "inLanguage":["en","bn"], "publisher":{ "@id":"https://msishuvo10.github.io/sayedulislamshuvo/#me" } },
+  { "@type":"ProfilePage", "url":"https://msishuvo10.github.io/sayedulislamshuvo/", "isPartOf":{ "@id":"https://msishuvo10.github.io/sayedulislamshuvo/#site" },
+    "mainEntity":{ "@id":"https://msishuvo10.github.io/sayedulislamshuvo/#me" } },
+  { "@type":"Person", "@id":"https://msishuvo10.github.io/sayedulislamshuvo/#me", "name":"Sayedul Islam Shuvo", "alternateName":"Sayedul Shuvo",
+    "url":"https://msishuvo10.github.io/sayedulislamshuvo/", "image":"https://msishuvo10.github.io/sayedulislamshuvo/og-image.jpg",
+    "description":"Learner and filmmaker based in Dhaka, Bangladesh. Films, edits and photography.", "jobTitle":"Filmmaker",
+    "worksFor":{ "@type":"Organization", "name":"As-Sunnah Foundation" },
+    "address":{ "@type":"PostalAddress", "addressLocality":"Dhaka", "addressCountry":"BD" },
+    "knowsAbout":["Filmmaking","Video editing","Color grading","Cinematography","Photography"],
+    "award":["Selected, Nordic Embassies Photo Competition, 2026","Top 25, JMC Media Buzz National Photography Contest 2026"],
+    "sameAs":["https://www.linkedin.com/in/sayedulshuvo/","https://www.youtube.com/@sayedulshuvoo","https://www.instagram.com/sayedulshuvo/","https://vimeo.com/shuvoo","https://github.com/msishuvo10"] }
+] }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,450&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -37,6 +54,7 @@
 var LOCK_SCREEN = 'every-visit';
 (function(){
   try{ if(/[?&]lock=0(&|$)/.test(location.search)) return; }catch(e){}
+  if(/^#(portfolio|gallery)\/./.test(location.hash)) return;      /* a link to one project or photo opens it straight away */
   try{ if(LOCK_SCREEN === 'once-per-session' && sessionStorage.getItem('sis_unlocked')) return; }catch(e){}
   document.documentElement.classList.add('lock-on');
 })();
@@ -294,7 +312,7 @@ button{font-family:inherit;}
 
 /* ============================= WINDOWS ============================= */
 .window{
-  position:absolute; min-width:340px; min-height:240px;
+  position:absolute; min-width:min(340px, 100vw); min-height:240px;
   background:rgba(14,18,28,.93);
   border:1px solid var(--hairline-strong); border-radius:var(--radius-window);
   box-shadow:var(--shadow-window);
@@ -884,11 +902,34 @@ html.lock-on body{ overflow:hidden; }
 @media (prefers-reduced-motion: reduce){
   .lk-scene, .lk-ui{ transition:opacity .3s ease; transform:none; }
 }
+
+/* ---- language button, copy-link buttons, photo stories ---- */
+.mb-lang{ min-width:30px; height:22px; padding:0 8px; border:1px solid var(--hairline-strong); border-radius:7px; background:rgba(255,255,255,.05); color:#e6e5e1; font:600 11.5px/1 var(--font-ui); cursor:pointer; }
+.mb-lang:hover{ background:rgba(255,255,255,.13); }
+.mb-lang:focus-visible, .pm-share:focus-visible, .lb-story-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.pm-share{ display:inline-flex; align-items:center; gap:7px; margin:0 0 18px; padding:7px 13px; border-radius:9px; border:1px solid var(--hairline-strong); background:rgba(255,255,255,.05); color:var(--text-1); font:600 12px/1.2 var(--font-ui); cursor:pointer; }
+.pm-share:hover{ background:rgba(255,255,255,.11); }
+.pm-share svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.lb-story-btn{ margin-left:auto; padding:8px 14px; border-radius:9px; border:1px solid rgba(255,217,138,.35); background:rgba(255,217,138,.1); color:#ffd98a; font:600 12px/1.2 var(--font-ui); cursor:pointer; }
+.lb-story-btn:hover{ background:rgba(255,217,138,.18); }
+.lb-story{ display:none; width:100%; max-height:21vh; overflow:auto; font-size:13.5px; line-height:1.7; color:#dbe5fb; }
+.lb-story p{ margin:0 0 9px; } .lb-story p:last-child{ margin:0; }
+.lb-frame{ transition:width .45s cubic-bezier(.22,1,.36,1); }
+.lb-frame.story-on{ --sh:min(28vh, 340px); }
+.lb-frame.story-on .lb-meta{ width:max(100%, min(620px, 92vw)); }
+.lightbox:has(.story-on) .lb-nav{ opacity:0; pointer-events:none; }
+.lb-frame.story-on .lb-story{ display:block; }
+.lb-frame.story-on .lb-mi:not(.lb-meta-title):not(.gold){ display:none; }
+/* Bangla: Hind Siliguri behind the Latin fonts, and no letter spacing (it pulls joined letters apart) */
+html[lang="bn"]{ --font-ui:'Inter','Hind Siliguri','Nirmala UI',sans-serif; --font-display:'Fraunces','Hind Siliguri','Nirmala UI',serif; }
+html[lang="bn"] .lb-meta-title{ font-family:var(--font-ui); }
+html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay) *{ letter-spacing:0 !important; }
+@media (max-width:360px){ .mb-lang{ padding:0 4px; min-width:0; } #menubar .mb-item{ padding:0 5px; } #menubar .mb-icon-btn{ width:26px; } }
 </style>
 </head>
 <body data-wallpaper="portrait">
 <h1 class="sr-only">Sayedul Islam Shuvo — Learner | Filmmaker</h1>
-<p class="sr-only">Portfolio of Sayedul Islam Shuvo, a learner and filmmaker based in Dhaka, Bangladesh. Films, edits and photography. Contact: sayedulislamshuvoo@gmail.com</p>
+<p class="sr-only">Portfolio of Sayedul Islam Shuvo, a learner and filmmaker based in Dhaka, Bangladesh. Films, edits and photography, including the short films Hello Abbu, Potato Chips and Wallpaper and the photograph Muted Reality. Contact: sayedulislamshuvoo@gmail.com</p>
 <noscript><p style="position:fixed;inset:0;z-index:99999;margin:0;padding:32px;background:#060911;color:#f2f5fb;font-family:sans-serif;line-height:1.6;">Sayedul Islam Shuvo — Learner | Filmmaker, Dhaka, Bangladesh.<br>This portfolio needs JavaScript to display. Please enable it, or email <a href="mailto:sayedulislamshuvoo@gmail.com" style="color:#4f8ff7">sayedulislamshuvoo@gmail.com</a>.</p></noscript>
 
 <!-- ============================= LOCK SCREEN (every visit; its script is at the end of the page) ============================= -->
@@ -962,6 +1003,7 @@ html.lock-on body{ overflow:hidden; }
       </div></div>
     </div>
     <div class="mb-right">
+      <button class="mb-lang" id="langBtn" type="button" lang="bn" aria-label="বাংলায় দেখুন">বাংলা</button>
       <div class="mb-icon-btn" id="spotlightBtn" title="Spotlight (⌘K)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
       </div>
@@ -1216,6 +1258,7 @@ const SITE = {
   available:true,                       // true = green "Available"   |   false = amber "Fully booked"
   email:'sayedulislamshuvoo@gmail.com',
   formEndpoint:'',                      // ← optional: your Formspree link, e.g. 'https://formspree.io/f/abcdwxyz'
+  goatcounter:'',                       // ← optional: visitor count. Your GoatCounter code, e.g. 'shuvo' for shuvo.goatcounter.com (free, no cookies)
   cv:'assets/sayedul-islam-shuvo-cv.pdf', // ← your CV (Download CV button in About). Its text is in tools/cv/cv.html. Leave '' and it says "CV coming soon"
 
   // ← YOUR social links. Paste the full address. Leave '' to hide that icon.
@@ -1367,6 +1410,8 @@ const isShown = x => SHOW_SAMPLES || !x.sample;
        video:'https://vimeo.com/123456789',              // YouTube or Vimeo link -> plays when the play button is clicked
        format:'reel',                                    // 'reel' (vertical 9:16) or 'landscape' (16:9). Leave it out and the site decides from the cover picture / a YouTube Shorts link
        titleOnCover:true,                                // the cover picture already has the title written on it, so the site does not print it on top again
+       slug:'ashen-hour',                                // short web name: gives the project its own page to share, work/ashen-hour/ (then run: node tools/make-share-pages.mjs)
+       overviewBn:'...',                                 // the overview in Bangla, for the language button
        link:{ text:'See the post on Facebook', url:'https://...' },   // one extra link under the description
        story:{ brief:'...', approach:'...', result:'...' },   // case study: what was asked, how you did it, what came out of it
        grade:{ before:'assets/grades/x-before.jpg', after:'assets/grades/x-after.jpg' },   // colour grade before/after slider (same frame, same size)
@@ -1376,16 +1421,19 @@ const portfolioData = [
   { id:'helloabbu', title:'Hello Abbu (হ্যালো আব্বু)', cat:'Short Film', role:'Filmmaker, from pre-production to final edit', format:'landscape', titleOnCover:true,
     video:'https://youtu.be/MplIcg8yibU', thumb:'assets/projects/hello-abbu.jpg',
     overview:'A short family story that asks whether divorce is the only solution. Released on Sheikh Ahmadullah\'s official YouTube channel, with over 31,000 views by December 2026.',
+    slug:'hello-abbu', overviewBn:'পরিবারের একটি ছোট গল্প, যা প্রশ্ন করে: তালাকই কি একমাত্র সমাধান? শায়খ আহমাদুল্লাহর অফিসিয়াল ইউটিউব চ্যানেলে প্রকাশিত, ডিসেম্বর ২০২৬ পর্যন্ত ৩১ হাজারের বেশি ভিউ।',
     notes:{ Runtime:'2 min 37 sec', Released:'November 2026', Language:'Bangla' },
     crew:[['Filmmaker','Sayedul Islam Shuvo'],['Released by','Sheikh Ahmadullah (YouTube)']] },
   { id:'potatochips', title:'Potato Chips', cat:'Short Film', role:'Producer & Editor', format:'landscape', titleOnCover:true,
     video:'https://youtu.be/rkUrkeQ96kQ', thumb:'assets/projects/potato-chips.jpg',
     overview:'Two people walk the same path, each with a packet of potato chips. One drops the empty packet, the other carries it to the bin. A one-minute film without faces that ends on a single line: the choice has always been yours.',
+    slug:'potato-chips', overviewBn:'দুজন মানুষ একই পথে হাঁটছে, দুজনের হাতেই পটেটো চিপসের প্যাকেট। একজন খালি প্যাকেটটা ফেলে দেয়, অন্যজন সেটা ডাস্টবিন পর্যন্ত নিয়ে যায়। কারও মুখ না দেখানো এক মিনিটের এই ফিল্ম শেষ হয় একটি কথায়: সিদ্ধান্তটা সব সময় আপনারই ছিল।',
     notes:{ Runtime:'52 sec', Released:'October 2026' },
     crew:[['Producer & Editor','Sayedul Islam Shuvo'],['Writer & Director','Mohammad Minhazul Haque'],['Cinematography','Mohammad Soyaib Hossain Ratul'],['Cast','Mohammad Minhazul Haque, Sayedul Islam Shuvo']] },
   { id:'wallpaper', title:'Wallpaper', cat:'Short Film', role:'Solo project: story, camera, acting & edit', format:'landscape', titleOnCover:true,
     video:'https://youtu.be/vgAfY1ctWp8', thumb:'assets/projects/wallpaper.jpg',
     overview:'A man changes his computer wallpaper one evening. The next morning the screen lights up with a reminder to recite Durood, and he does. I made this film alone, start to finish, one month into The Art of Creation course. As-Sunnah Foundation shared it on its official Facebook page, where it has passed 270,000 views and 7,000 reactions (December 2026).',
+    slug:'wallpaper', overviewBn:'এক সন্ধ্যায় একজন মানুষ তার কম্পিউটারের ওয়ালপেপার বদলায়। পরদিন সকালে স্ক্রিন জ্বলে উঠতেই দরুদ পড়ার কথা মনে করিয়ে দেয়, আর সে পড়ে। দি আর্ট অফ ক্রিয়েশন কোর্সের এক মাসের মাথায় ফিল্মটি শুরু থেকে শেষ পর্যন্ত একা বানিয়েছি। আস-সুন্নাহ ফাউন্ডেশন তাদের অফিসিয়াল ফেসবুক পেজে এটি শেয়ার করেছে, সেখানে ২ লাখ ৭০ হাজারের বেশি ভিউ আর ৭ হাজারের বেশি রিঅ্যাকশন (ডিসেম্বর ২০২৬)।',
     notes:{ Runtime:'2 min 8 sec', Released:'September 2025', Project:'Solo, course work', Facebook:'270K+ views' },
     link:{ text:'See the post on Facebook', url:'https://www.facebook.com/assunnahfoundationbd/videos/1453740415847298/' },
     crew:[['Story, camera, acting & edit','Sayedul Islam Shuvo']] },
@@ -1412,8 +1460,16 @@ const CAT_LIST = ['All', ...Object.keys(CATS_COLORS).filter(c=> portfolioData.so
    Photo selected in a contest/exhibition? Add   contest:'Contest name, Year'   -> it also appears under the "Contest Selected" section (right after All) and keeps its own cat.
    color is only the placeholder shade shown while there is no picture – you can leave it.                                */
 const galleryData = [
-  { id:'g13', src:'photos/08.mutedreality.jpg', contest:'Nordic Embassies Photo Competition, 2026', title:'Muted Reality', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/160s', iso:'ISO 1000' },
-  { id:'g14', src:'photos/09.silentthundersignal.jpg', contest:'JMC Media Buzz National Photography Contest 2026, Top 25', title:'Silent Thunder Signal', cat:'Documentary', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f4', ss:'1/640s', iso:'ISO 100', loc:'Dhaka' },
+  { id:'g13', src:'photos/08.mutedreality.jpg', contest:'Nordic Embassies Photo Competition, 2026', title:'Muted Reality', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/160s', iso:'ISO 1000',
+    slug:'muted-reality',
+    // the story behind the photo: one [English, Bangla] pair per paragraph. Any photo can have one
+    story:[
+      ['The photograph holds a deep paradox of modern journalism: a voice that has taken hold of the microphone, but is denied the right to speak. Through visible symbols it tells of that silent protest.',
+       'ছবিটি আধুনিক সাংবাদিকতার এক গভীর paradox তুলে ধরে: যে কণ্ঠ মাইক্রোফোন হাতে নিয়েছে, কিন্তু কথা বলার অধিকার থেকে বঞ্চিত। দৃশ্যমান প্রতীকের মাধ্যমে এটি সেই নীরব প্রতিবাদের কথা বলে।'],
+      ['It was one of 15 photographs selected in the competition of the Norwegian, Danish and Swedish embassies in Dhaka, on the theme “Inclusive Societies: Free and Independent Press”, and was exhibited at the Norwegian Ambassador’s residence on 3 May 2026.',
+       'ঢাকায় অবস্থিত নরওয়ে, ডেনমার্ক ও সুইডেন দূতাবাসের ফটো প্রতিযোগিতায় নির্বাচিত ১৫টি ছবির একটি। থিম ছিল “Inclusive Societies: Free and Independent Press”। প্রদর্শনীটি হয় ৩ মে ২০২৬, নরওয়ের রাষ্ট্রদূতের বাসভবনে।'],
+    ] },
+  { id:'g14', src:'photos/09.silentthundersignal.jpg', contest:'JMC Media Buzz National Photography Contest 2026, Top 25', title:'Silent Thunder Signal', cat:'Documentary', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f4', ss:'1/640s', iso:'ISO 100', loc:'Dhaka', slug:'silent-thunder-signal' },
   { id:'g1', sample:true, contest:'Sample Photo Contest · 2025', title:'Harbor Fog', cat:'Fine Art', cam:'Sony FX3', lens:'24mm f1.4', ap:'f2.8', ss:'1/250s', iso:'ISO 200', loc:'Chittagong', color:'#233642' },
   { id:'g2', src:'photos/01.solitudeinmonochrome.jpg', title:'Solitude in Monochrome', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g3', src:'photos/02.flower.jpg', title:'Silent Flower', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
@@ -1438,6 +1494,149 @@ const socialData = [
   { name:'Vimeo', handle:'/shuvoo', color:'#1ab7ea', url:'#', svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M22 7.4c-.1 2-1.5 4.7-4.2 8.1-2.8 3.5-5.2 5.3-7.1 5.3-1.2 0-2.2-1.1-3-3.3L6 11.3C5.3 9 4.6 7.9 3.8 7.9c-.2 0-.8.4-1.7 1.1L1 7.8c1-.9 2-1.8 3-2.7C5.3 3.9 6.6 3.2 7.4 3.1c1.8-.2 2.9 1 3.4 3.7.5 2.9.9 4.7 1.1 5.4.6 2.7 1.3 4.1 2 4.1.6 0 1.4-.9 2.5-2.6 1.1-1.7 1.7-3 1.7-3.9.1-1.5-.5-2.2-1.9-2.2-.6 0-1.3.1-2 .4C15.4 4.9 17.6 3 20.9 3.1c2.4.1 3.5 1.6 3.1 4.3z"/></svg>' },
   { name:'GitHub', handle:'/msishuvo10', color:'#6e5494', url:'#', svg:'<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-3.16 19.5c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>' },
 ];
+
+/* ============================= VISITOR COUNT ============================= */
+/* off until SITE.goatcounter is filled in */
+if(SITE.goatcounter){
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = `https://${SITE.goatcounter}.goatcounter.com/count`;
+  document.head.appendChild(s);
+}
+function track(name){ try{ if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path:name, title:name, event:true }); }catch(e){} }
+
+/* ============================= LINKS TO SHARE ============================= */
+const LINK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>';
+/* an item with a slug has its own page (made by tools/make-share-pages.mjs), which shows its own picture in WhatsApp and Facebook */
+function shareUrl(win, item){
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  return item.slug ? `${base}${win === 'gallery' ? 'photo' : 'work'}/${item.slug}/` : `${base}#${win}/${item.id}`;
+}
+function copyLink(url){
+  const old = ()=>{
+    const ta = document.createElement('textarea'); ta.value = url; ta.style.cssText = 'position:fixed;top:-1000px;';
+    document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(e){} ta.remove(); return ok;
+  };
+  const say = ok => ok ? toast('Link copied') : window.prompt('Copy this link:', url);
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(()=> say(true), ()=> say(old()));
+  else say(old());
+}
+
+/* ---------- 4) BANGLA TEXT ----------
+   The site is written in English. The বাংলা button swaps every text that is listed here; anything missing simply stays in English.
+   So for a new English text just add a line:  'English text':'বাংলা লেখা'  */
+const BN = {
+  'Learner':'শিক্ষার্থী','Filmmaker':'চলচ্চিত্র নির্মাতা',
+  /* menus, folders, dock */
+  'File':'ফাইল','View':'ভিউ','Window':'উইন্ডো','Help':'সাহায্য','Home':'হোম',
+  'Open Showreel':'শোরিল খুলুন','Open Portfolio':'পোর্টফোলিও খুলুন','Open Gallery':'গ্যালারি খুলুন','Open Photo Gallery':'ছবির গ্যালারি খুলুন','Open Services':'সার্ভিস খুলুন','Open Contact':'যোগাযোগ খুলুন',
+  'Close All Windows':'সব উইন্ডো বন্ধ করুন','Portrait — Profile':'পোর্ট্রেট: প্রোফাইল','Portrait — Behind the Lens':'পোর্ট্রেট: লেন্সের পেছনে','No open windows':'কোনো উইন্ডো খোলা নেই',
+  'About Sayedul':'আমার সম্পর্কে','Keyboard Shortcuts':'কীবোর্ড শর্টকাট','Play Showreel':'শোরিল চালান','Change Wallpaper':'ওয়ালপেপার বদলান','Spotlight Search':'খুঁজুন','Spotlight (⌘K)':'খুঁজুন (⌘K)','Spotlight search':'খুঁজুন',
+  'SHOWREEL':'শোরিল','PORTFOLIO':'পোর্টফোলিও','PHOTO GALLERY':'ছবির গ্যালারি','SERVICES':'সার্ভিস','CONTACT':'যোগাযোগ','SOCIAL MEDIA':'সোশ্যাল মিডিয়া',
+  'Showreel':'শোরিল','Portfolio':'পোর্টফোলিও','Gallery':'গ্যালারি','Photo Gallery':'ছবির গ্যালারি','Services':'সার্ভিস','Contact':'যোগাযোগ','Social Media':'সোশ্যাল মিডিয়া',
+  'Close':'বন্ধ করুন','Minimize':'ছোট করুন','Zoom':'বড় করুন','Previous':'আগেরটি','Next':'পরেরটি',
+  'Drag the hiker to explore':'দেখতে হাইকারকে টেনে নিন','Swipe the hiker to explore':'দেখতে হাইকারকে সোয়াইপ করুন',
+  /* categories */
+  'All':'সব','Short Film':'শর্ট ফিল্ম','Cinematography':'সিনেমাটোগ্রাফি','Video Editing':'ভিডিও এডিটিং','Docu Film':'ডকু ফিল্ম','Promo Video':'প্রোমো ভিডিও','Behind The Scenes':'পর্দার পেছনে',
+  'Contest Selected':'প্রতিযোগিতায় নির্বাচিত','Conceptual':'কনসেপচুয়াল','Fine Art':'ফাইন আর্ট','Street':'স্ট্রিট','Documentary':'ডকুমেন্টারি','★ Selected':'★ নির্বাচিত',
+  /* projects */
+  'Search projects…':'প্রজেক্ট খুঁজুন…','Search frames…':'ছবি খুঁজুন…','Technical Notes':'টেকনিক্যাল তথ্য','Post-Production Suite':'সফটওয়্যার','Crew':'যারা কাজ করেছেন','Production Stills':'শুটিংয়ের ছবি','Case Study':'কাজের গল্প','The brief':'চাহিদা','The approach':'যেভাবে করেছি','The result':'ফলাফল',
+  'Before':'আগে','After':'পরে','Colour Grade · Before / After':'কালার গ্রেড: আগে / পরে','Play project video':'ভিডিও চালান',
+  'Copy link to this project':'এই কাজের লিংক কপি করুন','Copy link to this photo':'এই ছবির লিংক কপি করুন','Link copied':'লিংক কপি হয়েছে','See the post on Facebook ↗':'ফেসবুক পোস্টটি দেখুন ↗','Video link not added yet':'ভিডিওর লিংক এখনো যোগ করা হয়নি',
+  'Filmmaker, from pre-production to final edit':'নির্মাতা, প্রি-প্রোডাকশন থেকে শেষ এডিট পর্যন্ত','Producer & Editor':'প্রযোজক ও এডিটর','Solo project: story, camera, acting & edit':'একক প্রজেক্ট: গল্প, ক্যামেরা, অভিনয় ও এডিট','Story, camera, acting & edit':'গল্প, ক্যামেরা, অভিনয় ও এডিট',
+  'Writer & Director':'লেখক ও পরিচালক','Cast':'অভিনয়','Released by':'প্রকাশ করেছে','Runtime':'দৈর্ঘ্য','Released':'প্রকাশ','Language':'ভাষা','Project':'প্রজেক্ট','Facebook':'ফেসবুক','Bangla':'বাংলা','Solo, course work':'একক, কোর্সের কাজ','270K+ views':'২ লাখ ৭০ হাজার+ ভিউ',
+  /* photos */
+  'Selected at':'যেখানে নির্বাচিত','Camera':'ক্যামেরা','Lens':'লেন্স','Aperture':'অ্যাপারচার','Shutter':'শাটার','Location':'স্থান','Dhaka':'ঢাকা','Read the story':'ছবির গল্প পড়ুন','Hide the story':'গল্প বন্ধ করুন',
+  /* contact */
+  'Available for select work':'কাজের জন্য খোলা আছি','Currently fully booked':'এখন সময় খালি নেই','📍 Dhaka, Bangladesh · Remote Worldwide':'📍 ঢাকা, বাংলাদেশ · বিশ্বের যেকোনো জায়গা থেকে','⏱ Typically responds within 24 hours':'⏱ সাধারণত ২৪ ঘণ্টার মধ্যে উত্তর দিই','Typically responds within 24 hours':'সাধারণত ২৪ ঘণ্টার মধ্যে উত্তর দিই',
+  'copy':'কপি','copied ✓':'কপি হয়েছে ✓','press Ctrl+C':'Ctrl+C চাপুন','Name':'নাম','Email':'ইমেইল','Subject / Scope':'বিষয়','Message':'মেসেজ','Your name':'আপনার নাম','e.g. Short documentary, 6 min':'যেমন: ৬ মিনিটের ডকুমেন্টারি','Tell me about the project, timeline, and budget range…':'কাজটা কী, কবে লাগবে আর বাজেট কেমন, লিখুন…',
+  'Send Message':'মেসেজ পাঠান','Sending…':'পাঠানো হচ্ছে…','Message sent':'মেসেজ পাঠানো হয়েছে','Please fill in your name, email and message':'নাম, ইমেইল আর মেসেজ লিখুন','Please enter a valid email address':'সঠিক ইমেইল ঠিকানা লিখুন',
+  /* services */
+  'What I can do for your project':'আপনার প্রজেক্টে যা করতে পারি','Color Grading':'কালার গ্রেডিং','Sound Design':'সাউন্ড ডিজাইন','Editorial':'এডিটিং',
+  'Story-first cuts for short films, documentaries, brand films and social content, from first assembly to final delivery.':'শর্ট ফিল্ম, ডকুমেন্টারি, ব্র্যান্ড ফিল্ম আর সোশ্যাল কনটেন্টের এডিট, যেখানে গল্পটাই আগে। প্রথম অ্যাসেম্বলি থেকে শেষ ডেলিভারি পর্যন্ত।',
+  'A consistent, cinematic look across every shot, graded in DaVinci Resolve for web, broadcast or cinema.':'প্রতিটি শটে একই রকম সিনেমাটিক লুক। ওয়েব, টিভি বা সিনেমার জন্য DaVinci Resolve-এ গ্রেড করা।',
+  "Shooting with an editor's eye: coverage planned for the cut, light shaped for the grade.":'এডিটরের চোখ দিয়ে শুট করি: এডিটের কথা ভেবে শট, গ্রেডের কথা ভেবে আলো।',
+  'Assembly & fine cut':'অ্যাসেম্বলি ও ফাইন কাট','Pacing & structure':'গতি ও গঠন','Social cut-downs':'সোশ্যালের ছোট ভার্সন','Shot matching':'শট ম্যাচিং','Look development':'লুক তৈরি','Camera & lighting':'ক্যামেরা ও লাইটিং','Shot planning':'শট পরিকল্পনা','On-set colour':'সেটে কালার',
+  'How we work together':'যেভাবে একসাথে কাজ করি','Brief':'আলোচনা','First cut':'প্রথম কাট','Revisions':'সংশোধন','Delivery':'ডেলিভারি',
+  'We talk about the story, the audience, the length and the deadline.':'গল্প, দর্শক, দৈর্ঘ্য আর সময়সীমা নিয়ে কথা বলি।','You get a rough cut to react to, usually within the first week.':'সাধারণত প্রথম সপ্তাহের মধ্যেই একটা রাফ কাট পান, দেখে মতামত দেন।','Two rounds of changes are included, with clear notes on a timeline.':'দুই দফা সংশোধন সাথেই থাকে, টাইমলাইনে পরিষ্কার নোটসহ।','Final files in every format you need, colour graded and mixed.':'যে যে ফরম্যাট দরকার, কালার আর সাউন্ড শেষ করা ফাইল।',
+  'What clients say':'ক্লায়েন্টরা যা বলেন','Have a project in mind?':'মাথায় কোনো প্রজেক্ট আছে?','Start a project':'কাজ শুরু করুন',
+  /* about */
+  'System Report · Creative Profile':'সৃজনশীল প্রোফাইল','System Report':'প্রোফাইল','Download CV':'সিভি ডাউনলোড','Philosophy':'ভাবনা','Core Disciplines':'মূল কাজ','Post-Production Workflow':'পোস্ট-প্রোডাকশনের ধাপ','Hardware':'ক্যামেরা','Cinema Cameras':'সিনেমা ক্যামেরা','Mirrorless':'মিররলেস','Photography':'ফটোগ্রাফি','Based In':'অবস্থান','Dhaka, Bangladesh':'ঢাকা, বাংলাদেশ',
+  /* showreel */
+  'Showreel coming soon':'শোরিল আসছে','Browse all projects':'সব প্রজেক্ট দেখুন','Work with me':'আমার সাথে কাজ করুন','Featured in this reel':'এই রিলে যা আছে','Play showreel':'শোরিল চালান','Showreel 2026':'শোরিল ২০২৬','2026':'২০২৬',
+  /* search, shortcuts */
+  'Search projects, photos, folders…':'প্রজেক্ট, ছবি, ফোল্ডার খুঁজুন…','↑↓ navigate':'↑↓ ওপর-নিচ','↵ open':'↵ খুলুন','esc close':'esc বন্ধ','Folder':'ফোল্ডার','Video':'ভিডিও',
+  'Open Spotlight Search':'খোঁজার বক্স খুলুন','Close the active window':'সামনের উইন্ডো বন্ধ করুন','Quick-launch Portfolio, Gallery, Contact, Social':'পোর্টফোলিও, গ্যালারি, যোগাযোগ, সোশ্যাল সরাসরি খুলুন','Open the Showreel':'শোরিল খুলুন','Move around and open things with the keyboard':'কীবোর্ড দিয়ে ঘোরা আর খোলা','Close modals, lightbox, or command palette':'খোলা প্রজেক্ট, ছবি বা খোঁজার বক্স বন্ধ করুন','Navigate the fullscreen lightbox':'বড় ছবিতে আগে-পরে যান',
+};
+BN[SITE.about.philosophy] = 'আমার কাছে এডিটিং হলো লেখার শেষ ধাপ: ছন্দ খুঁজে পাওয়া, যতটুকু দরকার ততটুকু আড়ালে রাখা, আর কাটকে শ্বাস নিতে দেওয়া। প্রতিটি কাজ শুরু হয় একটা প্রশ্ন দিয়ে: কারণটা বোঝার এক সেকেন্ড আগে দর্শক কী অনুভব করবে?';
+BN[SITE.about.workflow] = 'Premiere Pro বা DaVinci Resolve-এ অ্যাসেম্বলি আর ফাইন কাট, Resolve-এর কালার পেজে কালার, আর শেষ মাস্টারের আগে সাউন্ড ডিজাইনারদের সাথে মিলে অডিও।';
+BN[SITE.showreel.tagline] = 'সাম্প্রতিক এডিট, কালার গ্রেড আর ক্যামেরার কাজের ছোট একটা ঝলক: আমি কীভাবে গল্প গড়ি, তা দেখার সবচেয়ে সহজ উপায়।';
+portfolioData.forEach(p=>{ if(p.overviewBn) BN[p.overview] = p.overviewBn; });
+galleryData.forEach(g=> (g.story || []).forEach(([en, bn])=>{ if(bn) BN[en] = bn; }));
+const bnNum = s => String(s).replace(/\d/g, d=> '০১২৩৪৫৬৭৮৯'[d]);
+const BN_MONTH = { January:'জানুয়ারি', February:'ফেব্রুয়ারি', March:'মার্চ', April:'এপ্রিল', May:'মে', June:'জুন', July:'জুলাই', August:'আগস্ট', September:'সেপ্টেম্বর', October:'অক্টোবর', November:'নভেম্বর', December:'ডিসেম্বর' };
+const BN_RULES = [
+  [/^● (.+)$/, m=> toBn(m[1]) && '● ' + toBn(m[1])],
+  [/^(?:(\d+) min)? ?(?:(\d+) sec)?$/, m=> [m[1] && bnNum(m[1]) + ' মিনিট', m[2] && bnNum(m[2]) + ' সেকেন্ড'].filter(Boolean).join(' ')],
+  [/^([A-Z][a-z]+) (\d{4})$/, m=> BN_MONTH[m[1]] && BN_MONTH[m[1]] + ' ' + bnNum(m[2])],
+  [/^No (?:projects|frames) match “(.*)”\.$/, m=> `“${m[1]}” দিয়ে কিছু পাওয়া যায়নি।`],
+  [/^No results for “(.*)”\.$/, m=> `“${m[1]}” দিয়ে কিছু পাওয়া যায়নি।`],
+  [/^Edited by (.+)$/, m=> `এডিট: ${m[1]}`],
+  [/^Thanks, (.+) — I'll reply within a day at (.+)\.$/, m=> `ধন্যবাদ, ${m[1]}। এক দিনের মধ্যে ${m[2]} ঠিকানায় উত্তর দেবো।`],
+  [/^Opening your email app… if nothing opens, write to (.+)$/, m=> `ইমেইল অ্যাপ খুলছে… না খুললে লিখুন: ${m[1]}`],
+  [/^Couldn't send — please email (.+) directly$/, m=> `পাঠানো যায়নি, সরাসরি ইমেইল করুন: ${m[1]}`],
+];
+const BN_UPPER = {}; Object.keys(BN).forEach(k=>{ BN_UPPER[k.toUpperCase()] = BN_UPPER[k.toUpperCase()] || BN[k]; });
+function toBn(s){
+  const k = s.trim().replace(/\s+/g, ' ');
+  if(!k || !/[A-Za-z0-9★]/.test(k)) return '';
+  if(BN[k]) return BN[k];
+  if(k === k.toUpperCase() && BN_UPPER[k]) return BN_UPPER[k];
+  for(const [re, f] of BN_RULES){ const m = k.match(re); if(m){ const r = f(m); if(r) return r; } }
+  if(k.includes(' · ')){ const parts = k.split(' · '), out = parts.map(x=> toBn(x) || x); if(out.some((x,i)=> x !== parts[i])) return out.join(' · '); }
+  return '';
+}
+/* text used by the search boxes: English and Bangla together, so both can be typed */
+function hay(...a){ return a.filter(Boolean).map(x=> x + ' ' + toBn(x)).join(' ').toLowerCase(); }
+
+let lang = 'en';
+const BN_ATTRS = ['placeholder', 'aria-label', 'title'], bnDone = new Map();   // text node or element -> the English it had
+function bnNode(n){
+  if(n.nodeType === 3){
+    if(n.parentElement && n.parentElement.closest('script,style,textarea,#langBtn,#clock')) return;
+    const bn = toBn(n.nodeValue);
+    if(bn){ bnDone.set(n, n.nodeValue); n.nodeValue = n.nodeValue.replace(/^(\s*)[\s\S]*?(\s*)$/, (m, a, b)=> a + bn + b); }
+  } else if(n.nodeType === 1){
+    if(n.id !== 'langBtn') BN_ATTRS.forEach(a=>{ const v = n.getAttribute(a), bn = v && toBn(v); if(bn){ const o = bnDone.get(n) || {}; o[a] = v; bnDone.set(n, o); n.setAttribute(a, bn); } });
+    n.childNodes.forEach(bnNode);
+  }
+}
+const bnWatch = new MutationObserver(list=> list.forEach(m=>{ m.type === 'characterData' ? bnNode(m.target) : m.addedNodes.forEach(bnNode); }));
+function setLang(l){
+  if(l === lang) return;
+  lang = l; store.set('sis_lang', l);
+  document.documentElement.lang = l;
+  const b = document.getElementById('langBtn');
+  b.textContent = l === 'bn' ? 'EN' : 'বাংলা'; b.lang = l === 'bn' ? 'en' : 'bn';
+  b.setAttribute('aria-label', l === 'bn' ? 'View in English' : 'বাংলায় দেখুন');
+  if(l === 'bn'){
+    if(!document.getElementById('bnFont')){
+      const f = document.createElement('link'); f.id = 'bnFont'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap'; document.head.appendChild(f);
+    }
+    bnNode(document.body);
+    bnWatch.observe(document.body, { childList:true, subtree:true, characterData:true });
+  } else {
+    bnWatch.disconnect();
+    bnDone.forEach((en, n)=>{ if(n.nodeType === 3) n.nodeValue = en; else Object.keys(en).forEach(a=> n.setAttribute(a, en[a])); });
+    bnDone.clear();
+  }
+  document.querySelectorAll('.masonry').forEach(layoutMasonry);
+}
+function initLang(){
+  document.getElementById('langBtn').addEventListener('click', ()=>{ setLang(lang === 'bn' ? 'en' : 'bn'); track('language: ' + lang); });
+  const q = (location.search.match(/[?&]lang=(bn|en)\b/) || [])[1];     /* ?lang=bn in a link opens the site in Bangla */
+  setLang(q || (store.get('sis_lang') === 'bn' ? 'bn' : 'en'));
+}
 
 /* ============================= STATE ============================= */
 const state = {
@@ -1882,7 +2081,7 @@ function renderPortfolio(){
 function filteredProjects(){
   return portfolioData.filter(p=>{
     const catOk = state.portfolio.cat==='All' || p.cat===state.portfolio.cat;
-    const qOk = !state.portfolio.q || (p.title+p.role+p.cat).toLowerCase().includes(state.portfolio.q.toLowerCase());
+    const qOk = !state.portfolio.q || hay(p.title, p.role, p.cat).includes(state.portfolio.q.toLowerCase());
     return catOk && qOk;
   });
 }
@@ -1965,6 +2164,7 @@ function cvButtonHTML(cls){
 const CV_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>';
 document.addEventListener('click', e=>{
   if(e.target.closest('[data-cv-soon]')) toast('CV coming soon');
+  if(e.target.closest('a.cv-btn')) track('CV download');
   const go = e.target.closest('[data-go-win]');
   if(go) openWindow(go.dataset.goWin);
 });
@@ -1972,9 +2172,10 @@ document.addEventListener('click', e=>{
 function openProjectModal(pid){
   const p = portfolioData.find(x=>x.id===pid);
   if(!p || !state.windows.portfolio) return;
+  document.querySelectorAll('.modal-overlay').forEach(m=> m.remove());
   const activeWin = state.windows.portfolio.el;
   const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
+  overlay.className = 'modal-overlay'; overlay.dataset.pid = p.id;
   const _notes  = Object.entries(p.notes || {});
   const _tools  = Array.isArray(p.tools)  ? p.tools  : [];
   const _crew   = Array.isArray(p.crew)   ? p.crew   : [];
@@ -1990,7 +2191,8 @@ function openProjectModal(pid){
         <div class="pm-meta">${esc(String(p.cat||'').toUpperCase())}${p.role ? ' · ' + esc(p.role) : ''}</div>
         ${p.titleOnCover ? `<div class="pm-name">${esc(p.title)}</div>` : ''}
         <div class="pm-overview">${esc(p.overview || '')}</div>
-        ${p.link ? `<a class="pm-link" href="${esc(p.link.url)}" target="_blank" rel="noopener">${esc(p.link.text)} ↗</a>` : ''}
+        <button class="pm-share" type="button">${LINK_ICON}<span>Copy link to this project</span></button>
+        ${p.link ? `<br><a class="pm-link" href="${esc(p.link.url)}" target="_blank" rel="noopener">${esc(p.link.text)} ↗</a>` : ''}
         ${p.story ? caseStudyHTML(p.story) : ''}
         ${p.grade && p.grade.after ? gradeHTML(p.grade) : ''}
         ${_notes.length ? `
@@ -2015,12 +2217,15 @@ function openProjectModal(pid){
     e.stopPropagation();
     const v = videoEmbed(p.video);
     if(!v){ toast('Video link not added yet'); return; }
+    track('play: ' + p.title);
     hero.classList.add('playing'); hero.insertAdjacentHTML('beforeend', v);
   });
   overlay.querySelectorAll('.ba').forEach(bindBeforeAfter);
   activeWin.querySelector('.win-body').appendChild(overlay);
-  overlay.addEventListener('click', (e)=>{ if(e.target===overlay || e.target.closest('[data-close]')) overlay.remove(); });
+  overlay.querySelector('.pm-share').addEventListener('click', ()=> copyLink(shareUrl('portfolio', p)));
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay || e.target.closest('[data-close]')){ overlay.remove(); syncHash(); } });
   try{ overlay.querySelector('.pm-close').focus({ preventScroll:true }); }catch(e){}
+  syncHash(); track('project: ' + p.title);
 }
 
 /* ---- Gallery ---- */
@@ -2038,7 +2243,7 @@ function renderGallery(){
 function filteredGallery(){
   return galleryData.filter(g=>{
     const catOk = state.gallery.cat==='All' || g.cat===state.gallery.cat || (state.gallery.cat==='Contest Selected' && !!g.contest);
-    const qOk = !state.gallery.q || (g.title+' '+g.cat+' '+(g.loc||'')).toLowerCase().includes(state.gallery.q.toLowerCase());
+    const qOk = !state.gallery.q || hay(g.title, g.cat, g.loc).includes(state.gallery.q.toLowerCase());
     return catOk && qOk;
   });
 }
@@ -2093,6 +2298,7 @@ function lbFrameHTML(g){
     <div class="lb-meta">
       <div class="lb-meta-title lb-mi" style="--k:0">${g.title}</div>
       ${items.map(([l,v],k)=>`<div class="lb-mi${l==='Selected at'?' gold':''}" style="--k:${k+1}"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}
+      ${(g.story||[]).length ? `<button class="lb-story-btn" type="button" aria-expanded="false">Read the story</button><div class="lb-story" tabindex="0">${g.story.map(s=>`<p>${esc(s[0])}</p>`).join('')}</div>` : ''}
     </div>`;
 }
 function openLightbox(pid){
@@ -2113,6 +2319,7 @@ function openLightbox(pid){
     <div class="lb-top">
       <div class="lb-count"><b id="lbCur">01</b><i></i><span id="lbTot">${String(L.list.length).padStart(2,'0')}</span></div>
       <div class="lb-actions">
+        <button class="lb-btn" id="lbShare" aria-label="Copy link to this photo" title="Copy link to this photo">${LINK_ICON}</button>
         <button class="lb-btn" id="lbZoom" aria-label="Zoom">${LB_ICON.zoomIn}</button>
         <button class="lb-btn" id="lbClose" aria-label="Close">${LB_ICON.close}</button>
       </div>
@@ -2134,6 +2341,7 @@ function openLightbox(pid){
   lb.querySelector('#lbPrev').addEventListener('click', ()=> stepLightbox(-1));
   lb.querySelector('#lbNext').addEventListener('click', ()=> stepLightbox(1));
   lb.querySelector('#lbZoom').addEventListener('click', toggleLightboxZoom);
+  lb.querySelector('#lbShare').addEventListener('click', ()=> copyLink(shareUrl('gallery', L.list[L.idx])));
   lb.querySelectorAll('.lb-thumb').forEach(t=> t.addEventListener('click', ()=>{
     const i = +t.dataset.i; if(i !== L.idx) showPhoto(i, i > L.idx ? 1 : -1);
   }));
@@ -2141,7 +2349,7 @@ function openLightbox(pid){
   /* drag / swipe to change photo */
   const stage = lb.querySelector('#lbStage');
   let sw = null;
-  stage.addEventListener('pointerdown', (e)=>{ sw = { x:e.clientX, dx:0 }; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointerdown', (e)=>{ if(e.target.closest('.lb-story, .lb-story-btn')) return; sw = { x:e.clientX, dx:0 }; stage.setPointerCapture(e.pointerId); });
   stage.addEventListener('pointermove', (e)=>{
     if(!sw || !L.frame) return;
     sw.dx = e.clientX - sw.x;
@@ -2173,6 +2381,13 @@ function showPhoto(idx, dir, first){
   const nw = document.createElement('div');
   nw.className = 'lb-frame';
   nw.innerHTML = lbFrameHTML(g);
+  const sb = nw.querySelector('.lb-story-btn');
+  if(sb) sb.addEventListener('click', ()=>{
+    const on = nw.classList.toggle('story-on');
+    if(on && L.zoomed) toggleLightboxZoom();
+    sb.textContent = on ? 'Hide the story' : 'Read the story'; sb.setAttribute('aria-expanded', on);
+    if(on) track('story: ' + g.title);
+  });
   if(g.src){ IMG_RATIO[g.src] ? nw.style.setProperty('--r', IMG_RATIO[g.src]) : loadRatio(g.src).then(r=>{ if(r) nw.style.setProperty('--r', r); }); }
   else nw.style.setProperty('--r', .8);
   if(old){   /* leaving frame floats out of the layout so the new one sits in the centre */
@@ -2181,6 +2396,7 @@ function showPhoto(idx, dir, first){
   }
   stage.appendChild(nw);
   L.frame = nw; L.idx = idx; L.zoomed = false;
+  syncHash();
   lb.querySelector('#lbZoom').innerHTML = LB_ICON.zoomIn;
 
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2232,7 +2448,7 @@ function closeLightbox(immediate){
   if(!lb) return;
   if(immediate === true){ lb.remove(); L.el = null; L.frame = null; return; }
   if(lb.classList.contains('closing')) return;
-  lb.classList.add('closing');
+  lb.classList.add('closing'); syncHash();
   if(L.frame) L.frame.animate([{ transform:'scale(1)', opacity:1 }, { transform:'scale(.94) translateY(14px)', opacity:0 }], { duration:320, easing:'ease', fill:'forwards' });
   setTimeout(()=>{ lb.remove(); if(L.el === lb){ L.el = null; L.frame = null; } }, 340);
 }
@@ -2256,6 +2472,7 @@ function renderContact(){
       <div class="f-group"><label for="cfEmail">Email</label><input type="email" placeholder="you@studio.com" id="cfEmail" autocomplete="email"/></div>
       <div class="f-group"><label for="cfSubject">Subject / Scope</label><input type="text" placeholder="e.g. Short documentary, 6 min" id="cfSubject"/></div>
       <div class="f-group"><label for="cfMessage">Message</label><textarea rows="5" placeholder="Tell me about the project, timeline, and budget range…" id="cfMessage"></textarea></div>
+      <input type="text" id="cfTrap" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;"/>
       <button class="send-btn" id="cfSend"><span id="sendLabel">Send Message</span></button>
     </div>
   </div>`;
@@ -2305,8 +2522,10 @@ function bindContactEvents(root){
     sendBtn.disabled = true; label.textContent = 'Sending…';
     try{
       if(SITE.formEndpoint){
+        data._gotcha = root.querySelector('#cfTrap').value;   /* only spam bots fill this in; Formspree drops those */
         const r = await fetch(SITE.formEndpoint, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(data) });
         if(!r.ok) throw new Error('bad response');
+        track('contact form sent');
         done('Message sent', `Thanks, ${esc(data.name.split(' ')[0])} — I'll reply within a day at ${esc(data.email)}.`);
       } else {
         const subject = data.subject || `Project inquiry from ${data.name}`;
@@ -2526,7 +2745,7 @@ function openSpotlight(){
 }
 function renderCmdkResults(q){
   const results = document.getElementById('cmdkResults');
-  const filtered = cmdkItems.filter(i=> !q || (i.title+i.meta).toLowerCase().includes(q.toLowerCase())).slice(0,30);
+  const filtered = cmdkItems.filter(i=> !q || hay(i.title, i.meta).includes(q.toLowerCase())).slice(0,30);
   if(filtered.length===0){ results.innerHTML = `<div class="cmdk-empty">No results for “${esc(q)}”.</div>`; return; }
   results.innerHTML = filtered.map((item,i)=>`
     <div class="cmdk-row ${i===cmdkSel?'sel':''}" data-i="${i}">
@@ -2597,16 +2816,22 @@ const HASH_WINS = ['showreel','portfolio','gallery','services','contact','social
 function syncHash(){
   try{
     const top = topWindowId();
-    const h = (top && HASH_WINS.includes(top)) ? '#' + top : '';
+    let h = (top && HASH_WINS.includes(top)) ? '#' + top : '';
+    const modal = document.querySelector('.modal-overlay'), L = state.lightbox;
+    if(L.el && !L.el.classList.contains('closing')) h = '#gallery/' + L.list[L.idx].id;
+    else if(top === 'portfolio' && modal) h = '#portfolio/' + modal.dataset.pid;
     if(location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
   }catch(e){}
 }
 function openFromHash(){
-  const h = location.hash.replace('#','');
-  if(HASH_WINS.includes(h)) openWindow(h);
+  const [h, item] = location.hash.replace('#','').split('/');
+  if(!HASH_WINS.includes(h)) return;
+  openWindow(h);
+  if(item) setTimeout(()=>{ if(h === 'portfolio') openProjectModal(item); if(h === 'gallery') openLightbox(item); }, 120);
 }
 window.addEventListener('hashchange', openFromHash);
-openFromHash();   /* a shared #link opens its window right away */
+openFromHash();   /* a shared #link opens its window right away; #portfolio/helloabbu and #gallery/g13 open one item */
+initLang();
 
 /* lock screen: a button there with data-lock-open="<window>" opens that window once unlocked */
 document.addEventListener('lockscreen:open', (e)=>{ const id = e.detail && e.detail.open; if(id && WIN_TITLES[id]) openWindow(id); });
@@ -2624,7 +2849,7 @@ document.addEventListener('keydown', (e)=>{
   if(e.key==='Escape'){
     if(cmdkEl){ closeSpotlight(); return; }
     if(document.querySelector('.lightbox')){ closeLightbox(); return; }
-    const modal = document.querySelector('.modal-overlay'); if(modal){ modal.remove(); return; }
+    const modal = document.querySelector('.modal-overlay'); if(modal){ modal.remove(); syncHash(); return; }
     closeAllMenus(); closeCtx();
     return;
   }
