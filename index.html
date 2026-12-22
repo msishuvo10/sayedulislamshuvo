@@ -2472,7 +2472,6 @@ function renderContact(){
       <div class="f-group"><label for="cfEmail">Email</label><input type="email" placeholder="you@studio.com" id="cfEmail" autocomplete="email"/></div>
       <div class="f-group"><label for="cfSubject">Subject / Scope</label><input type="text" placeholder="e.g. Short documentary, 6 min" id="cfSubject"/></div>
       <div class="f-group"><label for="cfMessage">Message</label><textarea rows="5" placeholder="Tell me about the project, timeline, and budget range…" id="cfMessage"></textarea></div>
-      <input type="text" id="cfTrap" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;"/>
       <button class="send-btn" id="cfSend"><span id="sendLabel">Send Message</span></button>
     </div>
   </div>`;
@@ -2522,7 +2521,6 @@ function bindContactEvents(root){
     sendBtn.disabled = true; label.textContent = 'Sending…';
     try{
       if(SITE.formEndpoint){
-        data._gotcha = root.querySelector('#cfTrap').value;   /* only spam bots fill this in; Formspree drops those */
         const r = await fetch(SITE.formEndpoint, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(data) });
         if(!r.ok) throw new Error('bad response');
         track('contact form sent');
