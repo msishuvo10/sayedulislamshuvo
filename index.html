@@ -72,7 +72,7 @@ var LOCK_SCREEN = 'every-visit';
   --hairline-strong: rgba(160,190,255,.2);
   --text-1:#f2f5fb;
   --text-2:#9aa7c4;
-  --text-3:#637090;
+  --text-3:#8290b3;
   --amber:#f2a154;
   --amber-dim: rgba(242,161,84,.16);
   --accent:#4f8ff7;
@@ -245,7 +245,7 @@ button{font-family:inherit;}
 .ctx-item{ padding:7px 10px; border-radius:5px; font-size:12.5px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:14px; transition:background .1s ease;}
 .ctx-item:hover{ background:var(--accent-grad); color:#fff; }
 .ctx-sep{ height:1px; background:var(--hairline); margin:5px 2px; }
-.ctx-sub{ font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:#787b87; padding:6px 10px 3px; }
+.ctx-sub{ font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:#9093a0; padding:6px 10px 3px; }
 .wp-swatches{ display:flex; gap:7px; padding:4px 8px 6px; }
 .wp-swatch{ width:22px; height:22px; border-radius:6px; cursor:pointer; border:2px solid transparent; transition:transform .15s cubic-bezier(.2,.8,.3,1); }
 .wp-swatch:hover{ transform:scale(1.15); }
@@ -337,6 +337,7 @@ button{font-family:inherit;}
 .traffic{ display:flex; gap:8px; }
 .traffic button{ width:12px; height:12px; border-radius:50%; border:none; padding:0; cursor:pointer; position:relative; }
 .tl-close{ background:var(--red); } .tl-min{ background:var(--yellow); } .tl-zoom{ background:var(--green); }
+.traffic button::before{ content:''; position:absolute; inset:-6px -4px; }   /* a larger area to click than the dot you see */
 .traffic button svg{ position:absolute; inset:0; margin:auto; opacity:0; width:7px; height:7px; transition:opacity .15s ease; }
 .win-titlebar:hover .traffic button svg{ opacity:.55; }
 .win-title{ font-size:12.5px; font-weight:600; color:#e5e4e0; flex:1; text-align:center; margin-right:36px; }
@@ -578,6 +579,7 @@ button{font-family:inherit;}
   .win-titlebar{ height:48px; padding:0 14px; gap:14px; cursor:default; }
   .traffic{ gap:10px; }
   .traffic button{ width:16px; height:16px; }
+  .traffic button::before{ inset:-14px -5px; }
   .traffic button svg{ width:9px; height:9px; opacity:.5; }
   .win-title{ margin-right:68px; font-size:13.5px; }
   .window{ backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(11,15,25,.98); }
@@ -926,6 +928,7 @@ html.lock-on body{ overflow:hidden; }
 html[lang="bn"]{ --font-ui:'Inter','Hind Siliguri','Nirmala UI',sans-serif; --font-display:'Fraunces','Hind Siliguri','Nirmala UI',serif; }
 html[lang="bn"] .lb-meta-title{ font-family:var(--font-ui); }
 html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay) *{ letter-spacing:0 !important; }
+@media (max-width:760px){ .mb-lang{ height:30px; } }
 @media (max-width:360px){ .mb-lang{ padding:0 4px; min-width:0; } #menubar .mb-item{ padding:0 5px; } #menubar .mb-icon-btn{ width:26px; } }
 </style>
 </head>
@@ -1226,8 +1229,8 @@ html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay) *{ letter-spacing:0 !imp
     <div class="ctx-sep"></div>
     <div class="ctx-sub">Change Wallpaper</div>
     <div class="wp-swatches">
-      <div class="wp-swatch" data-wp="portrait" style="background-image:url('assets/wallpapers/portrait-thumb.jpg');background-size:cover;background-position:center 20%;"></div>
-      <div class="wp-swatch" data-wp="lens" style="background-image:url('assets/wallpapers/lens-thumb.jpg');background-size:cover;background-position:center 20%;"></div>
+      <div class="wp-swatch" data-wp="portrait" style="background-image:url('assets/wallpapers/portrait-swatch.webp');background-size:cover;background-position:center 20%;"></div>
+      <div class="wp-swatch" data-wp="lens" style="background-image:url('assets/wallpapers/lens-swatch.webp');background-size:cover;background-position:center 20%;"></div>
     </div>
     <div class="ctx-sep"></div>
     <div class="ctx-item" data-action="spotlight">Spotlight Search <span class="kbd" style="opacity:.6;font-size:11px;">⌘K</span></div>
@@ -1541,7 +1544,7 @@ const BN = {
   'All':'সব','Short Film':'শর্ট ফিল্ম','Cinematography':'সিনেমাটোগ্রাফি','Video Editing':'ভিডিও এডিটিং','Docu Film':'ডকু ফিল্ম','Promo Video':'প্রোমো ভিডিও','Behind The Scenes':'পর্দার পেছনে',
   'Contest Selected':'প্রতিযোগিতায় নির্বাচিত','Conceptual':'কনসেপচুয়াল','Fine Art':'ফাইন আর্ট','Street':'স্ট্রিট','Documentary':'ডকুমেন্টারি','★ Selected':'★ নির্বাচিত',
   /* projects */
-  'Search projects…':'প্রজেক্ট খুঁজুন…','Search frames…':'ছবি খুঁজুন…','Technical Notes':'টেকনিক্যাল তথ্য','Post-Production Suite':'সফটওয়্যার','Crew':'যারা কাজ করেছেন','Production Stills':'শুটিংয়ের ছবি','Case Study':'কাজের গল্প','The brief':'চাহিদা','The approach':'যেভাবে করেছি','The result':'ফলাফল',
+  'Search projects…':'প্রজেক্ট খুঁজুন…','Search frames…':'ছবি খুঁজুন…','Search projects':'প্রজেক্ট খুঁজুন','Search frames':'ছবি খুঁজুন','Technical Notes':'টেকনিক্যাল তথ্য','Post-Production Suite':'সফটওয়্যার','Crew':'যারা কাজ করেছেন','Production Stills':'শুটিংয়ের ছবি','Case Study':'কাজের গল্প','The brief':'চাহিদা','The approach':'যেভাবে করেছি','The result':'ফলাফল',
   'Before':'আগে','After':'পরে','Colour Grade · Before / After':'কালার গ্রেড: আগে / পরে','Play project video':'ভিডিও চালান',
   'Copy link to this project':'এই কাজের লিংক কপি করুন','Copy link to this photo':'এই ছবির লিংক কপি করুন','Link copied':'লিংক কপি হয়েছে','See the post on Facebook ↗':'ফেসবুক পোস্টটি দেখুন ↗','Video link not added yet':'ভিডিওর লিংক এখনো যোগ করা হয়নি',
   'Filmmaker, from pre-production to final edit':'নির্মাতা, প্রি-প্রোডাকশন থেকে শেষ এডিট পর্যন্ত','Producer & Editor':'প্রযোজক ও এডিটর','Solo project: story, camera, acting & edit':'একক প্রজেক্ট: গল্প, ক্যামেরা, অভিনয় ও এডিট','Story, camera, acting & edit':'গল্প, ক্যামেরা, অভিনয় ও এডিট',
@@ -2071,7 +2074,7 @@ function renderPortfolio(){
     </div>
   </div>
   <div class="toolbar" style="border-top:none;">
-    <div class="search-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a8d99" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg><input id="portSearch" placeholder="Search projects…" value="${esc(state.portfolio.q)}"/></div>
+    <div class="search-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a8d99" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg><input id="portSearch" aria-label="Search projects" placeholder="Search projects…" value="${esc(state.portfolio.q)}"/></div>
     <div class="view-toggle">
       <button data-view="grid" class="${state.portfolio.view==='grid'?'active':''}">▦</button>
       <button data-view="list" class="${state.portfolio.view==='list'?'active':''}">☰</button>
@@ -2237,7 +2240,7 @@ function renderGallery(){
     <div class="chip-row" id="galCats">${GAL_CATS.map(c=>`<div class="chip ${c===state.gallery.cat?'active':''}" data-gcat="${c}">${c}</div>`).join('')}</div>
   </div>
   <div class="toolbar" style="border-top:none;">
-    <div class="search-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a8d99" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg><input id="galSearch" placeholder="Search frames…" value="${esc(state.gallery.q)}"/></div>
+    <div class="search-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a8d99" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg><input id="galSearch" aria-label="Search frames" placeholder="Search frames…" value="${esc(state.gallery.q)}"/></div>
   </div>
   <div id="galResults"></div>
   `;
