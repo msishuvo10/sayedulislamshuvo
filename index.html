@@ -455,6 +455,8 @@ html[lang="bn"] .pm-name{ font-family:var(--font-ui); }
 .bts{ margin-top:46px; }
 .bts-title{ margin:0 0 16px; font-family:var(--font-display); font-size:clamp(20px, 2.4vw, 27px); font-weight:600; }
 html[lang="bn"] .bts-title{ font-family:var(--font-ui); }
+.bts-text{ margin:0 0 10px; max-width:62ch; font-size:15px; line-height:1.7; color:#dcdfe6; }
+.bts-text + .reel{ margin-top:22px; }
 .reel{ --pitch:390px; overflow:hidden; overflow:clip; border-radius:10px; user-select:none; -webkit-user-select:none; touch-action:pan-y; cursor:grab;
   -webkit-mask:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .reel.held{ cursor:grabbing; }
@@ -1595,6 +1597,11 @@ const portfolioData = [
     notes:{ Runtime:'2 min 37 sec', Released:'November 2026', Language:'Bangla' },
     crew:[['Filmmaker','Sayedul Islam Shuvo'],['Released by','Sheikh Ahmadullah (YouTube)']],
     /* behind-the-scenes photos, shown as a moving film reel: [picture, what it shows]. Every picture also needs a small copy (800 px wide) named "…-small.webp" */
+    /* the words above the reel: [English, Bangla] for each paragraph */
+    stillsText:[['A story of 2 minutes and 37 seconds. Behind it: a script in hand, sunlight in the park, and the care of a whole team.',
+        '২ মিনিট ৩৭ সেকেন্ডের একটা গল্প। পেছনে ছিল হাতে ধরা স্ক্রিপ্ট, পার্কের রোদ, আর একদল মানুষের যত্ন।'],
+      ['I worked on this film from pre-production to the final edit. My heartfelt thanks to everyone who stood beside me.',
+        'প্রি-প্রোডাকশন থেকে ফাইনাল এডিট পর্যন্ত এই ফিল্মে কাজ করেছি। যাঁরা পাশে ছিলেন, সবাইকে আন্তরিক কৃতজ্ঞতা।']],
     stills:[['assets/projects/hello-abbu-bts/script.webp','Going through the script on set'],
       ['assets/projects/hello-abbu-bts/camera-check.webp','Checking the shot beside the camera'],
       ['assets/projects/hello-abbu-bts/monitor.webp','Watching a take on the wireless monitor'],
@@ -1761,7 +1768,7 @@ const BN = {
 BN[SITE.about.philosophy] = 'আমার কাছে এডিটিং হলো লেখার শেষ ধাপ: ছন্দ খুঁজে পাওয়া, যতটুকু দরকার ততটুকু আড়ালে রাখা, আর কাটকে শ্বাস নিতে দেওয়া। প্রতিটি কাজ শুরু হয় একটা প্রশ্ন দিয়ে: কারণটা বোঝার এক সেকেন্ড আগে দর্শক কী অনুভব করবে?';
 BN[SITE.about.workflow] = 'Premiere Pro বা DaVinci Resolve-এ অ্যাসেম্বলি আর ফাইন কাট, Resolve-এর কালার পেজে কালার, আর শেষ মাস্টারের আগে সাউন্ড ডিজাইনারদের সাথে মিলে অডিও।';
 BN[SITE.showreel.tagline] = 'সাম্প্রতিক এডিট, কালার গ্রেড আর ক্যামেরার কাজের ছোট একটা ঝলক: আমি কীভাবে গল্প গড়ি, তা দেখার সবচেয়ে সহজ উপায়।';
-portfolioData.forEach(p=>{ if(p.overviewBn) BN[p.overview] = p.overviewBn; });
+portfolioData.forEach(p=>{ if(p.overviewBn) BN[p.overview] = p.overviewBn; (p.stillsText || []).forEach(([en, bn])=>{ BN[en] = bn; }); });
 galleryData.forEach(g=> (g.story || []).forEach(([en, bn])=>{ if(bn) BN[en] = bn; }));
 const bnNum = s => String(s).replace(/\d/g, d=> '০১২৩৪৫৬৭৮৯'[d]);
 const BN_MONTH = { January:'জানুয়ারি', February:'ফেব্রুয়ারি', March:'মার্চ', April:'এপ্রিল', May:'মে', June:'জুন', July:'জুলাই', August:'আগস্ট', September:'সেপ্টেম্বর', October:'অক্টোবর', November:'নভেম্বর', December:'ডিসেম্বর' };
@@ -2506,7 +2513,7 @@ const smallPic = src=> src.replace(/(\.\w+)$/, '-small$1');
 function reelHTML(p){
   const edge = esc((p.slug || p.id).replace(/-/g,' ').toUpperCase() + '  ▸  BEHIND THE SCENES');
   const frames = copy=> p.stills.map(([src, alt])=>`<button class="reel-frame" type="button" data-src="${esc(src)}" data-edge="${edge}" aria-label="${esc(alt)}"${copy === 1 ? '' : ' tabindex="-1" aria-hidden="true"'}><img src="${esc(smallPic(src))}" alt="" draggable="false" decoding="async"></button>`).join('');
-  return `<section class="bts"><h2 class="bts-title">Behind the scenes</h2><div class="reel"><div class="reel-strip">${[0,1,2].map(frames).join('')}</div></div></section>`;   /* three copies: the strip can run round without a gap */
+  return `<section class="bts"><h2 class="bts-title">Behind the scenes</h2>${(p.stillsText || []).map(([en])=>`<p class="bts-text">${esc(en)}</p>`).join('')}<div class="reel"><div class="reel-strip">${[0,1,2].map(frames).join('')}</div></div></section>`;   /* three copies: the strip can run round without a gap */
 }
 function bindReel(reel){
   const strip = reel.firstElementChild, frames = [...strip.children], count = frames.length / 3, SPEED = 62;   /* px per second */
