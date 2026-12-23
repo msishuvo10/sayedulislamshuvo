@@ -259,6 +259,16 @@ button{font-family:inherit;}
   border-radius:999px;
   box-shadow:0 22px 50px -18px rgba(0,8,30,.75), inset 0 1px 0 rgba(210,230,255,.4), inset 0 -1px 0 rgba(0,0,0,.18);
 }
+/* a small blue light on the edge of the dock: it rests at the top and goes round once now and then (dockLap). .dock-glow shows it only on the 1.5px edge, .dock-halo is its soft shine on the glass */
+.dock-glow{ position:absolute; inset:-1px; border-radius:999px; padding:1.5px; overflow:hidden; pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.dock-glow i, .dock-halo{ position:absolute; left:50%; top:0; border-radius:50%; pointer-events:none; }
+.dock-glow i{ width:190px; height:190px; margin:-95px; background:radial-gradient(closest-side, #fff 8%, #a9dcff 24%, #3f8dff 50%, rgba(37,99,235,.35) 74%, transparent); }
+.dock-halo{ width:120px; height:56px; margin:-28px -60px; background:radial-gradient(closest-side, rgba(96,170,255,.17), rgba(63,141,255,.06) 55%, transparent); }
+@supports (offset-path:inset(0 round 999px)){
+  .dock-glow i, .dock-halo{ left:0; top:0; margin:0; offset-path:inset(0 round 999px); offset-anchor:center; offset-distance:19%; }   /* 19% = the middle of the top edge */
+}
 .dock-apps{ display:flex; align-items:center; gap:4px; }
 .dock-item{
   position:relative; display:flex; align-items:center; justify-content:center;
@@ -1295,6 +1305,7 @@ html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay, .modal-overlay) *{ lette
 
   <div id="dock-wrap">
     <div id="dock">
+      <span class="dock-glow" aria-hidden="true"><i></i></span><i class="dock-halo" aria-hidden="true"></i>
       <span class="dock-indicator" id="dockIndicator"></span>
       <div class="dock-apps" id="dockApps">
         <div class="dock-item" id="dockHome" data-action="home">
@@ -2258,6 +2269,18 @@ if(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches){
   }, { passive:true });
   dock.addEventListener('pointerleave', ()=>{ dock.classList.remove('wave'); chips.forEach(c=> c.chip.style.transform = ''); });
 }
+/* the light goes once round the dock: when the mouse comes to it, on a tap, and by itself every 14 seconds.
+   Between laps nothing moves, so it does not use the battery */
+function dockLap(){
+  if(dockLap.on || document.hidden || calmMotion.matches || document.documentElement.classList.contains('lock-on') || !dock.animate || !(window.CSS && CSS.supports('offset-path','inset(0 round 999px)'))) return;
+  dockLap.on = true;
+  dock.querySelectorAll('.dock-glow i, .dock-halo').forEach(e=>{
+    e.animate([{ offsetDistance:'19%' }, { offsetDistance:'119%' }], { duration:4200, easing:'cubic-bezier(.5,0,.2,1)' }).onfinish = ()=>{ dockLap.on = false; };
+  });
+}
+dock.addEventListener('pointerenter', dockLap);
+dock.addEventListener('click', dockLap);
+setInterval(dockLap, 14000);
 function bounceDockIcon(id){
   const item = document.querySelector(`.dock-item[data-dock="${id}"]`);
   if(!item) return;
