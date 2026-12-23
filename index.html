@@ -395,7 +395,7 @@ button{font-family:inherit;}
 .proj-row .rcat{ font-size:11px; color:var(--text-3); }
 
 /* ---- Project modal ---- */
-.modal-overlay, .modal-leaving{ position:absolute; inset:0; overflow:hidden; background:rgba(4,5,7,.72); display:flex; align-items:center; justify-content:center; padding:26px; z-index:800; animation:fadeIn .45s ease; }
+.modal-overlay, .modal-leaving{ position:absolute; inset:42px 0 0; overflow:hidden; background:rgba(4,5,7,.72); display:flex; align-items:center; justify-content:center; padding:26px; z-index:20; animation:fadeIn .45s ease; }
 @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
 .proj-modal{ width:min(680px,100%); max-height:100%; overflow:auto; background:var(--surface-1); border:1px solid var(--hairline-strong); border-radius:14px; box-shadow:0 40px 90px -20px rgba(0,0,0,.7); animation:panelIn .65s cubic-bezier(.16,1,.3,1); }
 @keyframes panelIn{ from{ opacity:0; transform:scale(.95) translateY(16px); } to{ opacity:1; transform:none; } }
@@ -456,7 +456,7 @@ button{font-family:inherit;}
 
 /* ---- Lightbox ---- */
 @property --lbc{ syntax:'<color>'; inherits:false; initial-value:#1a2540; }
-.lightbox{ position:fixed; inset:0; z-index:5000; display:flex; align-items:center; justify-content:center; overflow:hidden;
+.lightbox{ outline:none; position:fixed; inset:0; z-index:5000; display:flex; align-items:center; justify-content:center; overflow:hidden;
   background:rgba(2,4,9,.95); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); animation:lbFade .45s ease both; }
 .lightbox.closing{ opacity:0; transition:opacity .34s ease; }
 @keyframes lbFade{ from{ opacity:0; } to{ opacity:1; } }
@@ -487,7 +487,11 @@ button{font-family:inherit;}
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='15' rx='2.5'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='M4 17l5-5 3.5 3.5L16 12l4 4'/%3E%3C/svg%3E") center 40%/30% no-repeat; }
 .lb-img::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.11) 50%, transparent 62%); background-size:260% 100%; background-position:120% 0; animation:lbSheen 1.4s cubic-bezier(.22,1,.36,1) .25s both; }
 @keyframes lbSheen{ from{ background-position:120% 0; } to{ background-position:-40% 0; } }
-.lb-frame.zoomed .lb-img{ transform:scale(1.16); }
+.lb-zoom{ position:absolute; inset:0; z-index:5; display:flex; overflow:auto; scrollbar-width:none; background:#020409; cursor:grab; overscroll-behavior:contain; outline:none; animation:lbFade .3s ease both; }
+.lb-zoom::-webkit-scrollbar{ display:none; }
+.lb-zoom.panning{ cursor:grabbing; }
+.lb-zoom img{ display:block; flex:none; margin:auto; max-width:none; user-select:none; -webkit-user-drag:none; }
+.lightbox:has(.lb-zoom) :is(.lb-nav, .lb-thumbs){ visibility:hidden; }
 .lb-cat{ position:absolute; top:16px; left:16px; z-index:2; font-size:11px; letter-spacing:.04em; padding:5px 12px; border-radius:20px; color:#eaf1ff; background:rgba(6,10,20,.55); border:1px solid rgba(170,208,255,.2); backdrop-filter:blur(10px); }
 .lb-meta{ position:relative; z-index:2; margin-top:12px; width:max(100%, min(300px, 90vw)); left:50%; transform:translateX(-50%); padding:12px 16px 13px; border-radius:15px; display:flex; flex-wrap:wrap; gap:10px 26px; align-items:flex-end;
   background:rgba(6,10,20,.6); border:1px solid rgba(170,208,255,.16); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
@@ -543,6 +547,8 @@ button{font-family:inherit;}
 .send-btn:disabled{ opacity:.7; cursor:default; }
 .confirm-screen{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; gap:12px; padding:30px; }
 .confirm-icon{ width:56px; height:56px; border-radius:50%; background:var(--accent-dim); display:flex; align-items:center; justify-content:center; color:var(--accent); font-size:26px; }
+/* iPhones zoom the whole page into a field whose text is smaller than 16px */
+@media (max-width:760px), (hover:none) and (pointer:coarse){ .f-group input, .f-group textarea, .search-box input, .cmdk-overlay input{ font-size:16px !important; } }
 @media (max-width:620px){ .contact-wrap{ grid-template-columns:1fr; } .contact-id{ border-right:none; border-bottom:1px solid var(--hairline); } }
 
 /* ---- Social ---- */
@@ -624,7 +630,7 @@ button{font-family:inherit;}
   .about-wrap{ padding:20px 18px; }
   .spec-grid{ grid-template-columns:1fr; }
   .social-grid{ padding:16px; }
-  .modal-overlay, .modal-leaving{ padding:10px; }
+  .modal-overlay, .modal-leaving{ top:48px; padding:10px; }
   .cmdk-overlay{ padding-top:9vh; }
   #dock-wrap{ gap:8px; bottom:calc(12px + var(--safe-b)); padding-bottom:0; }
   #dock{ gap:2px; padding:6px; }
@@ -867,7 +873,7 @@ button{font-family:inherit;}
 /* keyboard focus (only shows for keyboard users, not mouse clicks) */
 .folder:focus-visible, .dock-item:focus-visible, .mb-icon-btn:focus-visible, .mb-item[data-menu]:focus-visible,
 .traffic button:focus-visible, .chip:focus-visible, .proj-card:focus-visible, .proj-row:focus-visible, .gal-tile:focus-visible,
-.copy-email:focus-visible, .view-toggle button:focus-visible, .send-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.copy-email:focus-visible, .view-toggle button:focus-visible, .send-btn:focus-visible, .pm-hero-play:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .mb-drop-item:focus-visible{ outline:none; background:var(--accent-grad); color:#fff; }
 .window:focus{ outline:none; }
 .win-titlebar, .win-resize{ touch-action:none; }
@@ -1530,12 +1536,12 @@ const galleryData = [
   { id:'g2', src:'photos/01.solitudeinmonochrome.jpg', title:'Solitude in Monochrome', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g3', src:'photos/02.flower.jpg', title:'Silent Flower', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
   { id:'g4', src:'photos/03.sky.jpg', title:'Sky', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
-  // g5, g6, g7, g9: camera details are temporary (copied from the photos above) – replace with the real ones
-  { id:'g5', src:'photos/04.abird.jpg', title:'A Bird', cat:'Fine Art', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
-  { id:'g6', src:'photos/05.manface.jpg', title:'Window Seat', cat:'Documentary', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
-  { id:'g7', src:'photos/06.hand.jpg', title:'Last Reach', cat:'Conceptual', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
+  // g5, g6, g7, g9 have no camera details yet: add the real cam, lens, ap, ss, iso and loc (as in g4) and they show up
+  { id:'g5', src:'photos/04.abird.jpg', title:'A Bird', cat:'Fine Art' },
+  { id:'g6', src:'photos/05.manface.jpg', title:'Window Seat', cat:'Documentary' },
+  { id:'g7', src:'photos/06.hand.jpg', title:'Last Reach', cat:'Conceptual' },
   { id:'g8', sample:true, contest:'Sample Exhibition · 2024', title:'Reed Marsh', cat:'Fine Art', cam:'Sony A7S III', lens:'16-35mm f2.8', ap:'f8', ss:'1/125s', iso:'ISO 100', loc:'Sundarbans', color:'#22331f' },
-  { id:'g9', src:'photos/07.man.jpg', title:'Monsoon Walk', cat:'Documentary', cam:'Canon R5', lens:'70-200mm f2.8', ap:'f2.8', ss:'1/40s', iso:'ISO 160', loc:'Dhaka' },
+  { id:'g9', src:'photos/07.man.jpg', title:'Monsoon Walk', cat:'Documentary' },
   { id:'g10', sample:true, title:'Amber Tea Stall', cat:'Street', cam:'Fujifilm X-Pro3', lens:'50mm f2', ap:'f2', ss:'1/160s', iso:'ISO 800', loc:'Old Dhaka', color:'#3a2a12' },
   { id:'g11', sample:true, title:'Halide Test', cat:'Conceptual', cam:'BMPCC 6K', lens:'35mm T1.5', ap:'T2', ss:'1/48s', iso:'ISO 200', loc:'Studio 1', color:'#241f33' },
   { id:'g12', sample:true, title:'Study, Profile', cat:'Fine Art', cam:'Sony A7S III', lens:'135mm f1.8', ap:'f2', ss:'1/400s', iso:'ISO 100', loc:'Dhaka', color:'#332222' },
@@ -1595,6 +1601,7 @@ const BN = {
   'All':'সব','Short Film':'শর্ট ফিল্ম','Cinematography':'সিনেমাটোগ্রাফি','Video Editing':'ভিডিও এডিটিং','Docu Film':'ডকু ফিল্ম','Promo Video':'প্রোমো ভিডিও','Behind The Scenes':'পর্দার পেছনে',
   'Contest Selected':'প্রতিযোগিতায় নির্বাচিত','Conceptual':'কনসেপচুয়াল','Fine Art':'ফাইন আর্ট','Street':'স্ট্রিট','Documentary':'ডকুমেন্টারি','★ Selected':'★ নির্বাচিত',
   /* projects */
+  'Grid view':'গ্রিড আকারে','List view':'তালিকা আকারে','This project was not found':'এই কাজটি পাওয়া যায়নি','This photo was not found':'এই ছবিটি পাওয়া যায়নি',
   'Search projects…':'প্রজেক্ট খুঁজুন…','Search frames…':'ছবি খুঁজুন…','Search projects':'প্রজেক্ট খুঁজুন','Search frames':'ছবি খুঁজুন','Technical Notes':'টেকনিক্যাল তথ্য','Post-Production Suite':'সফটওয়্যার','Crew':'যারা কাজ করেছেন','Production Stills':'শুটিংয়ের ছবি','Case Study':'কাজের গল্প','The brief':'চাহিদা','The approach':'যেভাবে করেছি','The result':'ফলাফল',
   'Before':'আগে','After':'পরে','Colour Grade · Before / After':'কালার গ্রেড: আগে / পরে','Play project video':'ভিডিও চালান',
   'Copy link to this project':'এই কাজের লিংক কপি করুন','Copy link to this photo':'এই ছবির লিংক কপি করুন','Link copied':'লিংক কপি হয়েছে','See the post on Facebook ↗':'ফেসবুক পোস্টটি দেখুন ↗','Video link not added yet':'ভিডিওর লিংক এখনো যোগ করা হয়নি',
@@ -1701,6 +1708,7 @@ const state = {
   openOrder: [],
   portfolio: { cat:'All', q:'', view:'grid' },
   gallery: { cat:'All', q:'' },
+  contact: {},        // what was typed in the contact form, kept when its window is closed
   lightbox: { list:[], idx:0, zoomed:false },
 };
 /* remembers whether the last action came from the keyboard, so a window opened with Enter can take focus */
@@ -1883,6 +1891,7 @@ function aimAtIcon(el, left, top){
 /* remember which dock button or desktop folder the click came from (runs before the click opens anything) */
 document.addEventListener('click', e=>{ openWindow.from = e.target.closest && e.target.closest('.dock-item[data-open], .folder[data-open]'); setTimeout(()=>{ openWindow.from = null; }, 0); }, true);
 function openWindow(id){
+  if(lightboxOpen()) closeLightbox();   /* opened from the search box or a shortcut: the photo must not cover it */
   bounceDockIcon(id);
   if(state.windows[id] && !state.windows[id].closed){
     if(state.windows[id].minimized) restoreWindow(id);
@@ -1895,7 +1904,7 @@ function openWindow(id){
   el.tabIndex = -1; el.setAttribute('role','dialog'); el.setAttribute('aria-label', WIN_TITLES[id] || id);
   const isMobile = window.innerWidth <= 760;
   const baseW = {showreel:760, portfolio:640, gallery:620, services:700, contact:600, social:520, about:560, shortcuts:460}[id] || 560;
-  const baseH = {showreel:560, portfolio:480, gallery:460, services:540, contact:440, social:340, about:480, shortcuts:420}[id] || 420;
+  const baseH = {showreel:560, portfolio:480, gallery:460, services:540, contact:520, social:340, about:480, shortcuts:420}[id] || 420;
   const offset = (state.openOrder.length % 6) * 26;
   /* keep the title bar below the menu bar and the window above the dock, also on short screens (phones in landscape) */
   const TOP_MIN = 36, DOCK_RESERVE = dockReserve();
@@ -1972,6 +1981,7 @@ function minimizeWindow(id){
   const nextTop = topWindowId(); if(nextTop) focusWindow(nextTop);
   updateDockRunning();
   updateWindowMenu();
+  syncHash();
 }
 function restoreWindow(id){
   const w = state.windows[id]; if(!w) return;
@@ -2006,6 +2016,7 @@ function focusWindow(id){
   });
   updateWindowMenu(id);
   refreshDockFocusRing();
+  syncHash();
 }
 
 function bindWindowChrome(el, id){
@@ -2208,8 +2219,8 @@ function renderPortfolio(){
   <div class="toolbar" style="border-top:none;">
     <div class="search-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a8d99" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg><input id="portSearch" aria-label="Search projects" placeholder="Search projects…" value="${esc(state.portfolio.q)}"/></div>
     <div class="view-toggle">
-      <button data-view="grid" class="${state.portfolio.view==='grid'?'active':''}">▦</button>
-      <button data-view="list" class="${state.portfolio.view==='list'?'active':''}">☰</button>
+      <button data-view="grid" aria-label="Grid view" title="Grid view" aria-pressed="${state.portfolio.view==='grid'}" class="${state.portfolio.view==='grid'?'active':''}">▦</button>
+      <button data-view="list" aria-label="List view" title="List view" aria-pressed="${state.portfolio.view==='list'}" class="${state.portfolio.view==='list'?'active':''}">☰</button>
     </div>
   </div>
   <div id="portResults"></div>
@@ -2261,7 +2272,7 @@ function bindPortfolioEvents(root){
   if(search) search.addEventListener('input', ()=>{ state.portfolio.q = search.value; renderPortResults(); });
   root.querySelectorAll('[data-view]').forEach(b=> b.addEventListener('click', ()=>{
     state.portfolio.view = b.dataset.view;
-    root.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active', x===b));
+    root.querySelectorAll('[data-view]').forEach(x=>{ x.classList.toggle('active', x===b); x.setAttribute('aria-pressed', x===b); });
     renderPortResults();
   }));
   renderPortResults();
@@ -2377,7 +2388,7 @@ function openProjectModal(pid, card){
   const hero = overlay.querySelector('.pm-hero'), playBtn = overlay.querySelector('.pm-hero-play');
   if(p.thumb && !projShapeFixed(p) && !IMG_RATIO[p.thumb]) loadRatio(p.thumb).then(r=>{ if(r){ hero.style.setProperty('--r', r); hero.classList.toggle('vert', r < 1); } });
   if(!p.video) playBtn.classList.add('nolink');
-  playBtn.setAttribute('role','button'); playBtn.setAttribute('aria-label','Play project video');
+  playBtn.tabIndex = 0; playBtn.setAttribute('role','button'); playBtn.setAttribute('aria-label','Play project video');
   playBtn.addEventListener('click', (e)=>{
     e.stopPropagation();
     const v = videoEmbed(p.video);
@@ -2386,7 +2397,7 @@ function openProjectModal(pid, card){
     hero.classList.add('playing'); hero.insertAdjacentHTML('beforeend', v);
   });
   overlay.querySelectorAll('.ba').forEach(bindBeforeAfter);
-  activeWin.querySelector('.win-body').appendChild(overlay);
+  activeWin.appendChild(overlay);   /* on the window itself: inside .win-body it would scroll away with the list */
   overlay.querySelector('.pm-share').addEventListener('click', ()=> copyLink(shareUrl('portfolio', p)));
   overlay.addEventListener('click', (e)=>{ if(e.target===overlay || e.target.closest('[data-close]')) closeProject(); });
   flyPoster(overlay, card && card.classList.contains('proj-card') ? card : null, false);
@@ -2479,7 +2490,8 @@ function openLightbox(pid){
   closeLightbox(true);
   L.zoomed = false;
   const lb = document.createElement('div');
-  lb.className = 'lightbox';
+  lb.className = 'lightbox'; lb.tabIndex = -1;
+  lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true'); lb.setAttribute('aria-label','Photo Gallery');
   lb.innerHTML = `
     <div class="lb-bg"></div>
     <div class="lb-top">
@@ -2537,6 +2549,7 @@ function openLightbox(pid){
   stage.addEventListener('dblclick', toggleLightboxZoom);
 
   showPhoto(L.idx, 0, true);
+  (usingKeyboard ? lb.querySelector('#lbClose') : lb).focus({ preventScroll:true });   /* Enter must not open the photo behind it again */
 }
 function showPhoto(idx, dir, first){
   const L = state.lightbox, lb = L.el;
@@ -2550,7 +2563,6 @@ function showPhoto(idx, dir, first){
   const sb = nw.querySelector('.lb-story-btn');
   if(sb) sb.addEventListener('click', ()=>{
     const on = nw.classList.toggle('story-on');
-    if(on && L.zoomed) toggleLightboxZoom();
     sb.textContent = on ? 'Hide the story' : 'Read the story'; sb.setAttribute('aria-expanded', on);
     if(on) track('story: ' + g.title);
   });
@@ -2561,9 +2573,8 @@ function showPhoto(idx, dir, first){
     old.style.position = 'absolute'; old.style.left = ol+'px'; old.style.top = ot+'px'; old.style.width = ow+'px';
   }
   stage.appendChild(nw);
-  L.frame = nw; L.idx = idx; L.zoomed = false;
+  L.frame = nw; L.idx = idx; endZoom();
   syncHash();
-  lb.querySelector('#lbZoom').innerHTML = LB_ICON.zoomIn;
 
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ease = 'cubic-bezier(.22,1,.36,1)';
@@ -2601,20 +2612,49 @@ function stepLightbox(dir){
   if(n < 2) return;
   showPhoto((L.idx + dir + n) % n, dir);
 }
-function toggleLightboxZoom(){
+/* zoom: the photo larger than the screen; move around it with a finger or by dragging the mouse */
+function endZoom(){
   const L = state.lightbox;
-  if(!L.frame) return;
-  L.zoomed = !L.zoomed;
-  L.frame.classList.toggle('zoomed', L.zoomed);
-  L.el.querySelector('#lbZoom').innerHTML = L.zoomed ? LB_ICON.zoomOut : LB_ICON.zoomIn;
+  L.zoomed = false;
+  if(!L.el) return;
+  L.el.querySelectorAll('.lb-zoom').forEach(z=> z.remove());
+  L.el.querySelector('#lbZoom').innerHTML = LB_ICON.zoomIn;
 }
+function toggleLightboxZoom(e){
+  const L = state.lightbox, g = L.list[L.idx];
+  if(!L.frame || !g.src) return;
+  if(L.zoomed){ endZoom(); syncHash(); return; }
+  L.zoomed = true;
+  const shown = L.frame.querySelector('.lb-img').getBoundingClientRect(), dbl = e && e.type === 'dblclick';
+  const fx = dbl ? Math.max(0, Math.min(1, (e.clientX - shown.left) / shown.width)) : .5, fy = dbl ? Math.max(0, Math.min(1, (e.clientY - shown.top) / shown.height)) : .5;
+  const z = document.createElement('div'); z.className = 'lb-zoom'; z.tabIndex = -1;
+  const im = new Image(); im.alt = g.title; im.draggable = false;
+  im.onload = ()=>{
+    const r = im.naturalWidth / im.naturalHeight, cover = Math.max(innerWidth, innerHeight * r);
+    im.style.width = Math.round(Math.max(shown.width * 1.5, Math.min(cover * (innerWidth <= 760 ? 1 : 1.4), im.naturalWidth))) + 'px';
+    z.scrollLeft = im.offsetWidth * fx - z.clientWidth / 2; z.scrollTop = im.offsetHeight * fy - z.clientHeight / 2;
+  };
+  im.src = g.src; z.appendChild(im);
+  let p = null;
+  z.addEventListener('pointerdown', ev=>{ if(ev.pointerType !== 'mouse' || ev.button) return; p = { x:ev.clientX, y:ev.clientY, l:z.scrollLeft, t:z.scrollTop }; z.setPointerCapture(ev.pointerId); z.classList.add('panning'); });
+  z.addEventListener('pointermove', ev=>{ if(p){ z.scrollLeft = p.l - (ev.clientX - p.x); z.scrollTop = p.t - (ev.clientY - p.y); } });
+  ['pointerup','pointercancel'].forEach(n=> z.addEventListener(n, ()=>{ p = null; z.classList.remove('panning'); }));
+  z.addEventListener('dblclick', toggleLightboxZoom);
+  L.el.appendChild(z);
+  L.el.querySelector('#lbZoom').innerHTML = LB_ICON.zoomOut;
+  syncHash();
+}
+const lightboxOpen = ()=>{ const el = state.lightbox.el; return !!el && !el.classList.contains('closing'); };
 function closeLightbox(immediate){
   const L = state.lightbox;
   const lb = L.el || document.querySelector('.lightbox');
   if(!lb) return;
+  endZoom();
   if(immediate === true){ lb.remove(); L.el = null; L.frame = null; return; }
   if(lb.classList.contains('closing')) return;
   lb.classList.add('closing'); syncHash();
+  const tile = usingKeyboard && L.list[L.idx] && document.querySelector(`.gal-tile[data-photo="${L.list[L.idx].id}"]`);
+  if(tile) tile.focus({ preventScroll:true });
   if(L.frame) L.frame.animate([{ transform:'scale(1)', opacity:1 }, { transform:'scale(.94) translateY(14px)', opacity:0 }], { duration:320, easing:'ease', fill:'forwards' });
   setTimeout(()=>{ lb.remove(); if(L.el === lb){ L.el = null; L.frame = null; } }, 340);
 }
@@ -2670,6 +2710,10 @@ function bindContactEvents(root){
   copyBtn.addEventListener('click', copyEmail);
   copyBtn.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); copyEmail(); } });
 
+  root.querySelectorAll('.f-group input, .f-group textarea').forEach(f=>{
+    f.value = state.contact[f.id] || '';
+    f.addEventListener('input', ()=>{ state.contact[f.id] = f.value; });
+  });
   const sendBtn = root.querySelector('#cfSend');
   const label = root.querySelector('#sendLabel');
   const done = (title, html)=>{
@@ -2689,6 +2733,7 @@ function bindContactEvents(root){
       if(SITE.formEndpoint){
         const r = await fetch(SITE.formEndpoint, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(data) });
         if(!r.ok) throw new Error('bad response');
+        state.contact = {};
         track('contact form sent');
         done('Message sent', `Thanks, ${esc(data.name.split(' ')[0])} — I'll reply within a day at ${esc(data.email)}.`);
       } else {
@@ -2904,7 +2949,7 @@ function openSpotlight(){
   renderCmdkResults('');
   overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeSpotlight(); });
   const input = document.getElementById('cmdkInput');
-  input.focus();
+  input.focus(); syncHash();
   input.addEventListener('input', ()=>{ cmdkSel=0; renderCmdkResults(input.value); });
 }
 function renderCmdkResults(q){
@@ -2921,7 +2966,7 @@ function renderCmdkResults(q){
   });
   cmdkEl._filtered = filtered;
 }
-function closeSpotlight(){ if(cmdkEl){ cmdkEl.remove(); cmdkEl=null; } }
+function closeSpotlight(){ if(cmdkEl){ cmdkEl.remove(); cmdkEl=null; syncHash(); } }
 document.getElementById('spotlightBtn').addEventListener('click', openSpotlight);
 document.getElementById('dockSpotlight').addEventListener('click', openSpotlight);
 
@@ -2977,24 +3022,75 @@ document.getElementById('dockSpotlight').addEventListener('click', openSpotlight
 
 /* ============================= DEEP LINKS (#portfolio, #gallery …) ============================= */
 const HASH_WINS = ['showreel','portfolio','gallery','services','contact','social','about'];
+/* the film sheet that can be seen now (not one in a minimised or closing window) */
+function filmSheet(){ const w = state.windows.portfolio; return w && !w.minimized ? w.el.querySelector('.modal-overlay') : null; }
+/* The Back button closes the last thing that was opened, instead of leaving the site.
+   Every window, film, photo, zoom or search box counts as one step; the browser history gets one entry for each step up.
+   nav.stack holds the number of steps at every history entry so far, and is saved in the entries themselves. */
+const nav = { stack:[0], going:0, hold:false };
+const navTop = ()=> nav.stack[nav.stack.length-1];
+function openSteps(){
+  return Object.values(state.windows).filter(w=> !w.closed && !w.minimized).length
+    + (filmSheet() ? 1 : 0) + (lightboxOpen() ? 1 : 0) + (lightboxOpen() && state.lightbox.zoomed ? 1 : 0) + (cmdkEl ? 1 : 0);
+}
+function closeTopStep(){
+  if(cmdkEl) closeSpotlight();
+  else if(lightboxOpen()){ if(state.lightbox.zoomed) endZoom(); else closeLightbox(); }
+  else if(filmSheet() && topWindowId() === 'portfolio') closeProject();
+  else { const top = topWindowId(); if(top) closeWindow(top); }
+}
+function navUrl(){
+  const top = topWindowId(), film = filmSheet(), L = state.lightbox;
+  let h = (top && HASH_WINS.includes(top)) ? '#' + top : '';
+  if(lightboxOpen()) h = '#gallery/' + L.list[L.idx].id;
+  else if(top === 'portfolio' && film) h = '#portfolio/' + film.dataset.pid;
+  return location.pathname + location.search + h;
+}
+function navSettle(){   /* this history entry now stands for what is on the screen */
+  nav.hold = false;
+  nav.stack = [...nav.stack.slice(0,-1), openSteps()];
+  try{ history.replaceState({ sis:nav.stack }, '', navUrl()); }catch(e){}
+}
 function syncHash(){
   try{
-    const top = topWindowId();
-    let h = (top && HASH_WINS.includes(top)) ? '#' + top : '';
-    const modal = document.querySelector('.modal-overlay'), L = state.lightbox;
-    if(L.el && !L.el.classList.contains('closing')) h = '#gallery/' + L.list[L.idx].id;
-    else if(top === 'portfolio' && modal) h = '#portfolio/' + modal.dataset.pid;
-    if(location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
+    if(nav.hold || nav.going) return;
+    const n = openSteps();
+    if(n > navTop()){ nav.stack = [...nav.stack, n]; history.pushState({ sis:nav.stack }, '', navUrl()); }
+    else if(n < navTop() && nav.stack.length > 1){   /* closed on the page: step back in the history as well */
+      let k = 0; while(k < nav.stack.length-1 && nav.stack[nav.stack.length-1-k] > n) k++;
+      nav.going = setTimeout(()=>{ nav.going = 0; navSettle(); }, 700);
+      history.go(-k);
+    }
+    else if(n !== navTop() || location.pathname + location.search + location.hash !== navUrl()) navSettle();
   }catch(e){}
 }
+window.addEventListener('popstate', e=>{
+  if(!e.state || !e.state.sis) return;             /* a typed #address: hashchange below */
+  nav.stack = e.state.sis;
+  if(nav.going){ clearTimeout(nav.going); nav.going = 0; syncHash(); return; }
+  nav.hold = true;
+  if(openSteps() < navTop()){ openFromHash(); setTimeout(navSettle, 250); return; }   /* Forward */
+  for(let i = 0; i < 20 && openSteps() > navTop(); i++) closeTopStep();
+  navSettle();
+});
 function openFromHash(){
   const [h, item] = location.hash.replace('#','').split('/');
   if(!HASH_WINS.includes(h)) return;
   openWindow(h);
-  if(item) setTimeout(()=>{ if(h === 'portfolio') openProjectModal(item); if(h === 'gallery') openLightbox(item); }, 120);
+  if(!item) return;
+  if(h === 'portfolio' && !portfolioData.some(p=> p.id === item)) toast('This project was not found');
+  else if(h === 'gallery' && !galleryData.some(g=> g.id === item)) toast('This photo was not found');
+  else setTimeout(()=>{ if(h === 'portfolio') openProjectModal(item); if(h === 'gallery') openLightbox(item); }, 120);
 }
-window.addEventListener('hashchange', openFromHash);
-openFromHash();   /* a shared #link opens its window right away; #portfolio/helloabbu and #gallery/g13 open one item */
+window.addEventListener('hashchange', ()=>{
+  if(history.state && history.state.sis) return;   /* our own entries */
+  nav.stack = [...nav.stack, openSteps()]; nav.hold = true;
+  openFromHash(); setTimeout(navSettle, 250);
+});
+/* a shared #link opens its window right away; #portfolio/helloabbu and #gallery/g13 open one item */
+if(history.state && history.state.sis) nav.stack = history.state.sis;
+nav.hold = true;
+openFromHash(); setTimeout(navSettle, 250);
 initLang();
 
 /* lock screen: a button there with data-lock-open="<window>" opens that window once unlocked */
@@ -3012,12 +3108,21 @@ document.addEventListener('keydown', (e)=>{
   }
   if(e.key==='Escape'){
     if(cmdkEl){ closeSpotlight(); return; }
-    if(document.querySelector('.lightbox')){ closeLightbox(); return; }
-    const modal = document.querySelector('.modal-overlay'); if(modal){ closeProject(); return; }
+    if(lightboxOpen()){ if(state.lightbox.zoomed){ endZoom(); syncHash(); } else closeLightbox(); return; }
+    if(filmSheet()){ closeProject(); return; }
     closeAllMenus(); closeCtx();
     return;
   }
-  if(document.querySelector('.lightbox')){
+  /* Tab stays inside the search box, photo or film that is open */
+  if(e.key==='Tab'){
+    const box = cmdkEl || (lightboxOpen() ? state.lightbox.el : topWindowId() === 'portfolio' && filmSheet());
+    if(box){
+      const all = [...box.querySelectorAll('button, a[href], input, iframe, video, [tabindex="0"]')].filter(x=> x.offsetParent && getComputedStyle(x).visibility !== 'hidden'), i = all.indexOf(document.activeElement);
+      if(all.length && (i < 0 || i === (e.shiftKey ? 0 : all.length-1))){ e.preventDefault(); all[e.shiftKey ? all.length-1 : 0].focus(); }
+    }
+    return;
+  }
+  if(lightboxOpen() && !cmdkEl){
     if(e.key==='ArrowLeft') stepLightbox(-1);
     if(e.key==='ArrowRight') stepLightbox(1);
   }
