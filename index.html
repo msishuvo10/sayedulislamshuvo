@@ -404,7 +404,7 @@ button{font-family:inherit;}
 .proj-row .rcat{ font-size:11px; color:var(--text-3); }
 
 /* ---- Film page: covers the whole screen; the light behind the poster has the film's own colour ---- */
-.modal-overlay, .modal-leaving{ --film:#2b5fae; position:fixed; inset:0; z-index:4500; overflow:hidden; background:#05070c; outline:none; animation:fadeIn .45s ease; transition:--film .7s ease; }
+.modal-overlay, .modal-leaving{ --film:#2b5fae; position:fixed; inset:0; z-index:4500; overflow:hidden; overflow:clip; background:#05070c; outline:none; animation:fadeIn .45s ease; transition:--film .7s ease; }
 @keyframes fadeIn{ from{ opacity:0; } }   /* no end value: it stops at the element's own opacity, without a flash */
 @property --film{ syntax:'<color>'; inherits:true; initial-value:transparent; }
 .fp-bg{ position:absolute; inset:-8%; background:center/cover no-repeat; filter:blur(70px) saturate(1.25); opacity:.3; pointer-events:none; }
@@ -451,8 +451,28 @@ html[lang="bn"] .pm-name{ font-family:var(--font-ui); }
 .crew-list{ display:flex; flex-direction:column; gap:6px; }
 .crew-row{ display:flex; justify-content:space-between; gap:18px; font-size:13px; line-height:1.5; padding:9px 0; border-bottom:1px solid var(--hairline); }
 .crew-role{ color:var(--text-2); text-align:right; }
-.stills-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-.still{ height:70px; border-radius:7px; }
+/* behind the scenes: photos on a film strip that keeps running from right to left (bindReel) */
+.bts{ margin-top:46px; }
+.bts-title{ margin:0 0 16px; font-family:var(--font-display); font-size:clamp(20px, 2.4vw, 27px); font-weight:600; }
+html[lang="bn"] .bts-title{ font-family:var(--font-ui); }
+.reel{ --pitch:390px; overflow:hidden; overflow:clip; border-radius:10px; user-select:none; -webkit-user-select:none; touch-action:pan-y; cursor:grab;
+  -webkit-mask:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.reel.held{ cursor:grabbing; }
+.reel-strip{ position:relative; display:flex; width:max-content; padding:46px 0 44px; background:linear-gradient(180deg, #2a130a, #1b0c06 50%, #2a130a); will-change:transform; }
+.reel-strip::before, .reel-strip::after{ content:''; position:absolute; left:0; right:0; height:17px; opacity:.88; background:repeating-linear-gradient(90deg, transparent 0 9px, #ffe0c2 9px 21px, transparent 21px 30px); }   /* the holes repeat every 30px, so --pitch must be a multiple of 30 */
+.reel-strip::before{ top:9px; } .reel-strip::after{ bottom:9px; }
+.reel-frame{ position:relative; flex:0 0 auto; width:calc(var(--pitch) - 12px); margin:0 6px; padding:0; aspect-ratio:3/2; border:0; border-radius:4px; background:#0d0603; cursor:pointer; }
+.reel-frame::after{ content:attr(data-edge); position:absolute; left:2px; top:-17px; font-size:10px; font-weight:600; letter-spacing:.14em; line-height:1.2; color:#ff9d57; white-space:pre; }
+.reel-frame img{ display:block; width:100%; height:100%; object-fit:cover; border-radius:4px; transition:filter .3s ease; }
+.reel-frame:hover img{ filter:brightness(1.1); }
+.reel-frame:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+.reel-frame.lifted img{ visibility:hidden; }
+/* one of these photos, large */
+.still-view{ position:absolute; inset:0; z-index:8; display:grid; place-items:center; background-color:rgba(2,4,9,.96); cursor:zoom-out; animation:lbIn .5s ease; }
+.still-view img{ display:block; width:min(94vw, calc((100vh - 132px) * 1.5), 1500px); aspect-ratio:3/2; object-fit:cover; border-radius:10px; background:center/cover no-repeat; transform-origin:0 0; }
+.still-view .lb-btn{ position:absolute; top:calc(16px + var(--safe-t)); right:22px; animation:fadeIn .45s .15s ease backwards; }
+.still-view.closing{ background-color:transparent; transition:background-color .44s ease; pointer-events:none; }
+.still-view.closing .lb-btn{ opacity:0; transition:opacity .2s ease; }
 
 /* opening from a card: the poster itself flies from the card to its place in the sheet (and back on close) */
 .pm-fly{ position:absolute; z-index:3; transform-origin:0 0; border-radius:16px; pointer-events:none; will-change:transform; }
@@ -698,6 +718,9 @@ html[lang="bn"] .about-quote{ font-size:17px; }
   .proj-modal{ padding:calc(66px + var(--safe-t)) 14px calc(36px + var(--safe-b)); }
   .pm-close{ top:calc(12px + var(--safe-t)); right:14px; }
   .pm-hero{ border-radius:12px; }
+  .reel{ --pitch:270px; }
+  .reel-frame::after{ font-size:8.5px; }
+  .still-view .lb-btn{ top:calc(12px + var(--safe-t)); right:14px; }
   .pm-hero-play{ width:100%; }
   .pm-body{ margin-top:24px; }
   .fp-cols{ grid-template-columns:minmax(0,1fr); gap:28px; margin-top:16px; }
@@ -1570,7 +1593,14 @@ const portfolioData = [
     overview:'A short family story that asks whether divorce is the only solution. Released on Sheikh Ahmadullah\'s official YouTube channel, with over 31,000 views by December 2026.',
     slug:'hello-abbu', overviewBn:'পরিবারের একটি ছোট গল্প, যা প্রশ্ন করে: তালাকই কি একমাত্র সমাধান? শায়খ আহমাদুল্লাহর অফিসিয়াল ইউটিউব চ্যানেলে প্রকাশিত, ডিসেম্বর ২০২৬ পর্যন্ত ৩১ হাজারের বেশি ভিউ।',
     notes:{ Runtime:'2 min 37 sec', Released:'November 2026', Language:'Bangla' },
-    crew:[['Filmmaker','Sayedul Islam Shuvo'],['Released by','Sheikh Ahmadullah (YouTube)']] },
+    crew:[['Filmmaker','Sayedul Islam Shuvo'],['Released by','Sheikh Ahmadullah (YouTube)']],
+    /* behind-the-scenes photos, shown as a moving film reel: [picture, what it shows]. Every picture also needs a small copy (800 px wide) named "…-small.webp" */
+    stills:[['assets/projects/hello-abbu-bts/script.webp','Going through the script on set'],
+      ['assets/projects/hello-abbu-bts/camera-check.webp','Checking the shot beside the camera'],
+      ['assets/projects/hello-abbu-bts/monitor.webp','Watching a take on the wireless monitor'],
+      ['assets/projects/hello-abbu-bts/gimbal.webp','Planning a gimbal shot in the park'],
+      ['assets/projects/hello-abbu-bts/bench-scene.webp','Filming the bench scene with a reflector'],
+      ['assets/projects/hello-abbu-bts/crew.webp','The crew with the camera, gimbal and tripod']] },
   { id:'potatochips', title:'Potato Chips', cat:'Short Film', role:'Producer & Editor', format:'landscape', titleOnCover:true,
     video:'https://youtu.be/rkUrkeQ96kQ', thumb:'assets/projects/potato-chips.jpg',
     overview:'Two people walk the same path, each with a packet of potato chips. One drops the empty packet, the other carries it to the bin. A one-minute film without faces that ends on a single line: the choice has always been yours.',
@@ -1718,7 +1748,9 @@ const BN = {
   'Camera work for freelance clients.':'ফ্রিল্যান্স ক্লায়েন্টদের জন্য ক্যামেরার কাজ।',
   'Awards':'পুরস্কার',"One of 15 selected in the Nordic embassies' press freedom photo competition, May 2026":'নর্ডিক দূতাবাসগুলোর সংবাদমাধ্যমের স্বাধীনতা বিষয়ক ফটো প্রতিযোগিতায় নির্বাচিত ১৫টি ছবির একটি, মে ২০২৬','Top 25, JMC Media Buzz National Photography Contest 2026':'সেরা ২৫, জেএমসি মিডিয়া বাজ জাতীয় ফটোগ্রাফি প্রতিযোগিতা ২০২৬',
   'Skills':'দক্ষতা','Software':'সফটওয়্যার','Film Direction':'চলচ্চিত্র পরিচালনা','Languages':'ভাষা','English':'ইংরেজি','Native':'মাতৃভাষা','Good':'ভালো',
-  'Next film':'পরের ফিল্ম','Play film':'ফিল্ম দেখুন','Details':'তথ্য',
+  'Behind the scenes':'পর্দার পেছনে','Going through the script on set':'শুটিংয়ে স্ক্রিপ্ট দেখে নেওয়া','Checking the shot beside the camera':'ক্যামেরার পাশে শট দেখে নেওয়া',
+  'Watching a take on the wireless monitor':'মনিটরে টেক দেখা','Planning a gimbal shot in the park':'পার্কে গিম্বল শটের পরিকল্পনা','Filming the bench scene with a reflector':'রিফ্লেক্টর দিয়ে বেঞ্চের দৃশ্যের শুটিং','The crew with the camera, gimbal and tripod':'ক্যামেরা, গিম্বল আর ট্রাইপড নিয়ে পুরো টিম',
+ 'Next film':'পরের ফিল্ম','Play film':'ফিল্ম দেখুন','Details':'তথ্য',
  'Download CV':'সিভি ডাউনলোড','Post-Production Workflow':'পোস্ট-প্রোডাকশনের ধাপ','Hardware':'ক্যামেরা','Cinema Cameras':'সিনেমা ক্যামেরা','Mirrorless':'মিররলেস','Photography':'ফটোগ্রাফি','Based In':'অবস্থান','Dhaka, Bangladesh':'ঢাকা, বাংলাদেশ',
   /* showreel */
   'Showreel coming soon':'শোরিল আসছে','Browse all projects':'সব প্রজেক্ট দেখুন','Work with me':'আমার সাথে কাজ করুন','Featured in this reel':'এই রিলে যা আছে','Play showreel':'শোরিল চালান','Showreel 2026':'শোরিল ২০২৬','2026':'২০২৬',
@@ -2469,6 +2501,78 @@ function closeProject(){
   syncHash();
 }
 /* from: the card (or the "next film" button) that was clicked; its poster flies to the top of the page */
+/* ---- Behind the scenes: a film strip that keeps running; drag it, or tap a photo to see it large ---- */
+const smallPic = src=> src.replace(/(\.\w+)$/, '-small$1');
+function reelHTML(p){
+  const edge = esc((p.slug || p.id).replace(/-/g,' ').toUpperCase() + '  ▸  BEHIND THE SCENES');
+  const frames = copy=> p.stills.map(([src, alt])=>`<button class="reel-frame" type="button" data-src="${esc(src)}" data-edge="${edge}" aria-label="${esc(alt)}"${copy === 1 ? '' : ' tabindex="-1" aria-hidden="true"'}><img src="${esc(smallPic(src))}" alt="" draggable="false" decoding="async"></button>`).join('');
+  return `<section class="bts"><h2 class="bts-title">Behind the scenes</h2><div class="reel"><div class="reel-strip">${[0,1,2].map(frames).join('')}</div></div></section>`;   /* three copies: the strip can run round without a gap */
+}
+function bindReel(reel){
+  const strip = reel.firstElementChild, frames = [...strip.children], count = frames.length / 3, SPEED = 62;   /* px per second */
+  let x = 0, v = calmMotion.matches ? 0 : SPEED, last = 0, seen = false, held = null, dragged = false, focused = false;
+  const pitch = ()=> frames[1].offsetLeft - frames[0].offsetLeft;
+  const place = ()=>{ strip.style.transform = `translate3d(${-x}px,0,0)`; };
+  const centre = f=>{ x = frames.indexOf(f) * pitch() + pitch()/2 - reel.clientWidth/2; place(); };
+  const run = now=>{
+    if(!reel.isConnected || !seen){ last = 0; return; }
+    const dt = Math.min(50, last ? now - last : 16) / 1000; last = now;
+    if(!held && !stillView()){
+      const goal = focused || calmMotion.matches ? 0 : SPEED;
+      v += (goal - v) * Math.min(1, dt * 3.2); x += v * dt;
+      if(!focused){ const loop = pitch() * count; x = ((x % loop) + loop) % loop; }
+      place();
+    }
+    requestAnimationFrame(run);
+  };
+  new IntersectionObserver(es=>{ const was = seen; seen = es[es.length-1].isIntersecting; if(seen && !was) requestAnimationFrame(run); }).observe(reel);
+  reel.addEventListener('pointerdown', e=>{ if(e.button) return; dragged = false; held = { x:e.clientX, from:x, lx:e.clientX, t:e.timeStamp }; });
+  reel.addEventListener('pointermove', e=>{
+    if(!held) return;
+    const d = e.clientX - held.x;
+    if(!dragged && Math.abs(d) > 6){ dragged = true; reel.setPointerCapture(e.pointerId); reel.classList.add('held'); }
+    if(!dragged) return;
+    const loop = pitch() * count; x = (((held.from - d) % loop) + loop) % loop; place();
+    v = Math.max(-1600, Math.min(1600, (held.lx - e.clientX) / Math.max(8, e.timeStamp - held.t) * 1000)); held.lx = e.clientX; held.t = e.timeStamp;
+  });
+  const drop = ()=>{ held = null; reel.classList.remove('held'); };
+  reel.addEventListener('pointerup', drop); reel.addEventListener('pointercancel', drop); reel.addEventListener('pointerleave', ()=>{ if(!dragged) drop(); });
+  strip.addEventListener('focusin', e=>{ if(e.target.matches(':focus-visible')){ focused = true; v = 0; centre(e.target); } });
+  strip.addEventListener('focusout', ()=>{ focused = false; });
+  strip.addEventListener('click', e=>{ const f = e.target.closest('.reel-frame'); if(f && (!dragged || !e.detail)) openStill(f, ()=> centre(f)); });
+}
+function stillView(){ return document.querySelector('.modal-overlay .still-view:not(.closing)'); }
+/* fly the large photo from its frame on the strip, or back to it */
+function flyStill(view, back, done){
+  const img = view.querySelector('img'), frame = view.frame, now = back ? getComputedStyle(img).transform : 'none';
+  img.getAnimations().forEach(a=>{ a.onfinish = null; a.cancel(); });
+  const a = frame.getBoundingClientRect(), b = img.getBoundingClientRect();
+  if(calmMotion.matches || !img.animate || !a.width || !b.width){ done(); return; }
+  const small = `translate(${a.left-b.left}px, ${a.top-b.top}px) scale(${a.width/b.width}, ${a.height/b.height})`;
+  frame.classList.add('lifted');
+  img.animate(back ? [{ transform:now }, { transform:small }] : [{ transform:small }, { transform:'none' }], { duration: back ? 460 : 620, easing:FLY_EASE, fill: back ? 'both' : 'backwards' }).onfinish = done;
+}
+function openStill(frame, landed){
+  if(stillView()) return;
+  document.querySelectorAll('.still-view').forEach(v=> v.done());
+  const view = document.createElement('div'); view.className = 'still-view'; view.frame = frame;
+  view.setAttribute('role','dialog'); view.setAttribute('aria-modal','true'); view.setAttribute('aria-label', frame.getAttribute('aria-label'));
+  view.innerHTML = `<img src="${esc(frame.dataset.src)}" alt="${esc(frame.getAttribute('aria-label'))}" style="background-image:url('${esc(smallPic(frame.dataset.src))}')"><button class="lb-btn" type="button" aria-label="Close">${LB_ICON.close}</button>`;
+  view.done = ()=>{ frame.classList.remove('lifted'); view.remove(); };
+  view.addEventListener('click', closeStill);
+  filmPage().appendChild(view);
+  flyStill(view, false, ()=>{ frame.classList.remove('lifted'); landed(); });
+  view.querySelector('button').focus({ preventScroll:true });
+  syncHash();
+}
+function closeStill(){
+  const view = stillView(); if(!view) return;
+  view.classList.add('closing');
+  setTimeout(view.done, 900);   /* in case the animation never reports back (hidden tab) */
+  flyStill(view, true, view.done);
+  if(usingKeyboard) view.frame.focus({ preventScroll:true });
+  syncHash();
+}
 function openProjectModal(pid, from){
   const n = portfolioData.findIndex(x=> x.id===pid), p = portfolioData[n];
   if(!p || !state.windows.portfolio) return;
@@ -2506,9 +2610,6 @@ function openProjectModal(pid, from){
             </div>
             ${p.story ? caseStudyHTML(p.story) : ''}
             ${p.grade && p.grade.after ? gradeHTML(p.grade) : ''}
-            ${_stills.length ? `
-            <div class="pm-sec-title">Production Stills</div>
-            <div class="stills-row">${_stills.map(src=>`<div class="still" style="background:${bgLayers(src, posterGrad('#22345c'))}"></div>`).join('')}</div>` : ''}
           </div>
           <div>
             ${_crew.length ? `
@@ -2522,6 +2623,7 @@ function openProjectModal(pid, from){
             <div class="badge-row">${_tools.map(t=>`<div class="tool-badge">${esc(t)}</div>`).join('')}</div>` : ''}
           </div>
         </div>
+        ${_stills.length ? reelHTML(p) : ''}
         ${next ? `<button class="fp-next" type="button">
           <div class="proj-poster" style="background:${pGrad(next)}; --r:${projRatio(next)}"></div>
           <div><div class="fp-next-l">Next film</div><div class="fp-next-t">${esc(next.title)}</div><div class="fp-next-l">${esc(next.role || next.cat)}</div></div>
@@ -2545,6 +2647,7 @@ function openProjectModal(pid, from){
   hero.addEventListener('click', play); playBtn.addEventListener('click', play);
   overlay.querySelectorAll('.ba').forEach(bindBeforeAfter);
   document.body.appendChild(overlay);
+  if(_stills.length) bindReel(overlay.querySelector('.reel'));
   overlay.querySelector('.pm-share').addEventListener('click', ()=> copyLink(shareUrl('portfolio', p)));
   overlay.querySelector('[data-close]').addEventListener('click', closeProject);
   const nx = overlay.querySelector('.fp-next');
@@ -3215,11 +3318,12 @@ const nav = { stack:[0], going:0, hold:false };
 const navTop = ()=> nav.stack[nav.stack.length-1];
 function openSteps(){
   return Object.values(state.windows).filter(w=> !w.closed && !w.minimized).length
-    + (filmPage() ? 1 : 0) + (lightboxOpen() ? 1 : 0) + (lightboxOpen() && state.lightbox.zoomed ? 1 : 0) + (cmdkEl ? 1 : 0);
+    + (filmPage() ? 1 : 0) + (stillView() ? 1 : 0) + (lightboxOpen() ? 1 : 0) + (lightboxOpen() && state.lightbox.zoomed ? 1 : 0) + (cmdkEl ? 1 : 0);
 }
 function closeTopStep(){
   if(cmdkEl) closeSpotlight();
   else if(lightboxOpen()){ if(state.lightbox.zoomed) endZoom(); else closeLightbox(); }
+  else if(stillView()) closeStill();
   else if(filmPage()) closeProject();
   else { const top = topWindowId(); if(top) closeWindow(top); }
 }
@@ -3293,13 +3397,14 @@ document.addEventListener('keydown', (e)=>{
   if(e.key==='Escape'){
     if(cmdkEl){ closeSpotlight(); return; }
     if(lightboxOpen()){ if(state.lightbox.zoomed){ endZoom(); syncHash(); } else closeLightbox(); return; }
+    if(stillView()){ closeStill(); return; }
     if(filmPage()){ closeProject(); return; }
     closeAllMenus(); closeCtx();
     return;
   }
   /* Tab stays inside the search box, photo or film that is open */
   if(e.key==='Tab'){
-    const box = cmdkEl || (lightboxOpen() ? state.lightbox.el : filmPage());
+    const box = cmdkEl || (lightboxOpen() ? state.lightbox.el : stillView() || filmPage());
     if(box){
       const all = [...box.querySelectorAll('button, a[href], input, iframe, video, [tabindex="0"]')].filter(x=> x.offsetParent && getComputedStyle(x).visibility !== 'hidden'), i = all.indexOf(document.activeElement);
       if(all.length && (i < 0 || i === (e.shiftKey ? 0 : all.length-1))){ e.preventDefault(); all[e.shiftKey ? all.length-1 : 0].focus(); }
