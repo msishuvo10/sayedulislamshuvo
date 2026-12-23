@@ -96,16 +96,10 @@ var LOCK_SCREEN = 'every-visit';
 [data-wallpaper="cinema"]{ --accent:#f2a154; --accent-dim: rgba(242,161,84,.16); --wp-a:#0c0b0f; --wp-b:#07080b; --wp-c:#241528; }
 [data-wallpaper="portrait"]{ --accent:#4f8ff7; --accent-dim: rgba(79,143,247,.18); --accent-2:#2563eb; }
 [data-wallpaper="lens"]{ --accent:#5b9bf5; --accent-dim: rgba(91,155,245,.16); --accent-2:#1d4ed8; }
-[data-wallpaper="portrait"] #wallpaper, [data-wallpaper="lens"] #wallpaper{
-  background-image:
-    linear-gradient(180deg, rgba(4,6,10,.35) 0%, rgba(4,5,7,.55) 55%, rgba(3,3,4,.86) 100%),
-    var(--wp-photo);
-  background-size: cover;
-  background-position: center 22%;
-  background-repeat: no-repeat;
-}
-[data-wallpaper="portrait"] #wallpaper{ --wp-photo: url("assets/wallpapers/portrait-landscape.jpg"); }
-[data-wallpaper="lens"] #wallpaper{ --wp-photo: url("assets/wallpapers/lens-landscape.jpg"); }
+/* the wallpaper is made of layers: light (.wp-back) → its slow glow → the colour of an open film → person (.wp-person) → shade.
+   The two photo layers drift and follow the mouse by different amounts, which gives the depth. */
+[data-wallpaper="portrait"] #wallpaper{ --wp-back:url("assets/wallpapers/portrait-landscape-light.webp"); --wp-person:url("assets/wallpapers/portrait-landscape-person.webp"); }
+[data-wallpaper="lens"] #wallpaper{ --wp-person:url("assets/wallpapers/lens-landscape.jpg"); }
 [data-wallpaper="portrait"] #desktop::before, [data-wallpaper="lens"] #desktop::before{ opacity:.035; }
 [data-wallpaper="portrait"] #desktop::after, [data-wallpaper="lens"] #desktop::after{ display:none; }
 
@@ -275,7 +269,8 @@ button{font-family:inherit;}
 }
 .dock-item svg{ position:relative; z-index:1; width:28px; height:28px; display:block; stroke:currentColor; stroke-width:1.6; transition:stroke-width .2s ease; }
 .dock-ic-chip{ display:flex; align-items:center; justify-content:center; background:none; transition:transform .2s cubic-bezier(.2,.8,.3,1); }
-.dock-item:hover .dock-ic-chip{ transform:translateY(-2px) scale(1.06); }
+.dock-ic-chip{ transform-origin:50% 100%; }
+#dock.wave .dock-ic-chip{ transition-duration:.09s; transition-timing-function:linear; }
 .dock-item .dock-label{ display:none; }
 .dock-item:hover{ background:rgba(255,255,255,.09); color:#fff; }
 
@@ -287,6 +282,7 @@ button{font-family:inherit;}
 }
 .dock-item .dock-tip{ position:absolute; bottom:calc(100% + 14px); left:50%; transform:translateX(-50%); background:rgba(14,22,40,.92); border:1px solid var(--hairline-strong); padding:4px 10px; border-radius:7px; font-size:11px; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; color:#fff; }
 .dock-item:hover .dock-tip{ opacity:1; }
+.dock-item .dock-tip{ z-index:3; }
 .dock-dot{ position:absolute; bottom:5px; width:3.5px; height:3.5px; border-radius:50%; background:#fff; opacity:0; box-shadow:0 0 6px rgba(255,255,255,.8); transition:opacity .2s; }
 .dock-item.running .dock-dot{ opacity:.85; }
 .dock-item.dock-focused-ring{ color:#fff; }
@@ -327,8 +323,13 @@ button{font-family:inherit;}
   box-shadow:var(--shadow-window);
   display:flex; flex-direction:column; overflow:hidden; z-index:100;
   animation:winIn .75s cubic-bezier(.16,1,.3,1);
-  transition:left .32s cubic-bezier(.2,.8,.3,1), top .32s cubic-bezier(.2,.8,.3,1), width .32s cubic-bezier(.2,.8,.3,1), height .32s cubic-bezier(.2,.8,.3,1);
+  transition:left .32s cubic-bezier(.2,.8,.3,1), top .32s cubic-bezier(.2,.8,.3,1), width .32s cubic-bezier(.2,.8,.3,1), height .32s cubic-bezier(.2,.8,.3,1), box-shadow .9s ease;
 }
+/* windows come out of the icon that was clicked, and go back into it */
+.window.from-icon{ animation:winFromIcon .62s cubic-bezier(.2,.9,.2,1); }
+@keyframes winFromIcon{ 0%{ opacity:0; transform:scale(.06,.03); } 28%{ opacity:1; } 100%{ opacity:1; transform:none; } }
+.window.from-icon.closing{ animation:winToIcon .4s cubic-bezier(.5,0,.3,1) forwards; }
+@keyframes winToIcon{ 60%{ opacity:.9; } 100%{ opacity:0; transform:scale(.06,.03); } }
 @keyframes winIn{ from{ opacity:0; transform:scale(.94) translateY(24px); } to{ opacity:1; transform:none; } }
 .window.closing{ animation:winOut .42s cubic-bezier(.5,0,.2,1) forwards; pointer-events:none; }
 @keyframes winOut{ to{ opacity:0; transform:scale(.95) translateY(16px); } }
@@ -394,7 +395,7 @@ button{font-family:inherit;}
 .proj-row .rcat{ font-size:11px; color:var(--text-3); }
 
 /* ---- Project modal ---- */
-.modal-overlay{ position:absolute; inset:0; background:rgba(4,5,7,.62); display:flex; align-items:center; justify-content:center; padding:26px; z-index:800; animation:fadeIn .45s ease; }
+.modal-overlay, .modal-leaving{ position:absolute; inset:0; overflow:hidden; background:rgba(4,5,7,.72); display:flex; align-items:center; justify-content:center; padding:26px; z-index:800; animation:fadeIn .45s ease; }
 @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
 .proj-modal{ width:min(680px,100%); max-height:100%; overflow:auto; background:var(--surface-1); border:1px solid var(--hairline-strong); border-radius:14px; box-shadow:0 40px 90px -20px rgba(0,0,0,.7); animation:panelIn .65s cubic-bezier(.16,1,.3,1); }
 @keyframes panelIn{ from{ opacity:0; transform:scale(.95) translateY(16px); } to{ opacity:1; transform:none; } }
@@ -421,6 +422,24 @@ button{font-family:inherit;}
 .crew-role{ color:var(--text-3); }
 .stills-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .still{ height:70px; border-radius:7px; }
+
+/* opening from a card: the poster itself flies from the card to its place in the sheet (and back on close) */
+.pm-fly{ position:absolute; z-index:3; transform-origin:0 0; border-radius:10px; box-shadow:0 30px 70px -20px rgba(0,0,0,.8); pointer-events:none; will-change:transform; }
+.modal-overlay:is(.flying, .landed){ animation-name:pmIn; }
+@keyframes pmIn{ from{ background-color:transparent; } }
+.flying .pm-hero{ visibility:hidden; }
+.flying .proj-modal{ animation:pmSheet .3s ease backwards; }
+.flying .pm-body{ animation:pmBody .55s .26s cubic-bezier(.16,1,.3,1) backwards; }
+.landed .proj-modal{ animation:none; }
+@keyframes pmBody{ from{ opacity:0; transform:translateY(18px); } }
+@keyframes pmSheet{ from{ background-color:transparent; border-color:transparent; box-shadow:none; } }
+.modal-leaving{ animation:pmOut .38s ease forwards; pointer-events:none; }
+.modal-leaving .proj-modal{ animation:pmSheetOut .3s cubic-bezier(.5,0,.2,1) forwards; }
+.modal-leaving.flying .proj-modal{ animation:pmSheetOut .16s ease forwards; }
+@keyframes pmOut{ to{ background-color:transparent; } }
+@keyframes pmSheetOut{ to{ opacity:0; transform:translateY(10px); } }
+.window{ --film:transparent; }
+.window.film{ box-shadow:var(--shadow-window), 0 0 0 1px color-mix(in srgb, var(--film) 45%, transparent), 0 0 110px -12px color-mix(in srgb, var(--film) 62%, transparent); }
 
 /* ---- Gallery ---- */
 .gal-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; padding:16px; }
@@ -605,7 +624,7 @@ button{font-family:inherit;}
   .about-wrap{ padding:20px 18px; }
   .spec-grid{ grid-template-columns:1fr; }
   .social-grid{ padding:16px; }
-  .modal-overlay{ padding:10px; }
+  .modal-overlay, .modal-leaving{ padding:10px; }
   .cmdk-overlay{ padding-top:9vh; }
   #dock-wrap{ gap:8px; bottom:calc(12px + var(--safe-b)); padding-bottom:0; }
   #dock{ gap:2px; padding:6px; }
@@ -819,12 +838,31 @@ button{font-family:inherit;}
 @media (prefers-reduced-motion: reduce){ .svc-card{ animation:none; } }
 
 /* wallpapers: 16:9 picture for computers, tall picture for phones / upright tablets, same framing everywhere */
-[data-wallpaper="portrait"] #wallpaper, [data-wallpaper="lens"] #wallpaper{ background-position:center center; }
+#wallpaper{ --wp-pos:center center; --wp-glow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'%3E%3CradialGradient id='g'%3E%3Cstop stop-color='%2368d8ff' stop-opacity='.62'/%3E%3Cstop offset='.45' stop-color='%2322a4e6' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%230d6fb0' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cellipse cx='985' cy='430' rx='900' ry='640' fill='url(%23g)'/%3E%3C/svg%3E"); isolation:isolate; overflow:hidden; }
+#wallpaper > *{ position:absolute; inset:0; pointer-events:none; }
+.wp-back, .wp-person{ inset:-4.5% !important; will-change:transform; }
+.wp-back, .wp-glow, .wp-person{ background:var(--wp-pos) / cover no-repeat; }
+.wp-back{ background-image:var(--wp-back, none); }
+.wp-person{ background-image:var(--wp-person, none); }
+.wp-glow{ inset:0; width:100%; height:100%; background-image:var(--wp-glow); opacity:.12; animation:wpGlow 9s ease-in-out infinite alternate; }
+[data-wallpaper="lens"] :is(.wp-back, .wp-tint){ display:none; }
+.wp-tint{ background:var(--film, transparent); mix-blend-mode:color; opacity:0; transition:opacity 1.1s ease; }
+#wallpaper.film .wp-tint{ opacity:.85; }
+.wp-shade{ background:linear-gradient(180deg, rgba(4,6,10,.35) 0%, rgba(4,5,7,.55) 55%, rgba(3,3,4,.86) 100%); }
+@keyframes wpGlow{ from{ opacity:.06; } to{ opacity:.6; } }
+/* the slow drift uses "translate" and the mouse uses "transform", so the two add up */
+.wp-back{ animation:wpDriftBack 19s ease-in-out infinite alternate; }
+.wp-person{ animation:wpDrift 19s ease-in-out infinite alternate; }
+@keyframes wpDrift{ from{ translate:-.35% .25%; } to{ translate:.35% -.25%; } }
+@keyframes wpDriftBack{ from{ translate:.5% -.2%; } to{ translate:-.5% .2%; } }
 @media (orientation:portrait){
-  [data-wallpaper="portrait"] #wallpaper{ --wp-photo: url("assets/wallpapers/portrait-tall.jpg"); }
-  [data-wallpaper="lens"] #wallpaper{ --wp-photo: url("assets/wallpapers/lens-tall.jpg"); }
-  [data-wallpaper="portrait"] #wallpaper, [data-wallpaper="lens"] #wallpaper{ background-position:center 33%; }
+  #wallpaper{ --wp-pos:center 33%; --wp-glow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='2340'%3E%3CradialGradient id='g'%3E%3Cstop stop-color='%2368d8ff' stop-opacity='.62'/%3E%3Cstop offset='.45' stop-color='%2322a4e6' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%230d6fb0' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cellipse cx='540' cy='900' rx='760' ry='820' fill='url(%23g)'/%3E%3C/svg%3E"); }
+  [data-wallpaper="portrait"] #wallpaper{ --wp-back:url("assets/wallpapers/portrait-tall-light.webp"); --wp-person:url("assets/wallpapers/portrait-tall-person.webp"); }
+  [data-wallpaper="lens"] #wallpaper{ --wp-person:url("assets/wallpapers/lens-tall.jpg"); }
 }
+/* at rest behind the lock screen and, on phones, behind an open window (saves battery) */
+.lock-on #wallpaper > *, #wallpaper.still > *{ animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce){ #wallpaper > *{ animation:none; } }
 
 /* keyboard focus (only shows for keyboard users, not mouse clicks) */
 .folder:focus-visible, .dock-item:focus-visible, .mb-icon-btn:focus-visible, .mb-item[data-menu]:focus-visible,
@@ -987,7 +1025,7 @@ html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay) *{ letter-spacing:0 !imp
 </div>
 
 <div id="desktop" data-wallpaper="portrait">
-  <div id="wallpaper"></div>
+  <div id="wallpaper"><i class="wp-back"></i><i class="wp-glow"></i><i class="wp-tint"></i><i class="wp-person"></i><i class="wp-shade"></i></div>
   <div id="desk-surface"></div>
 
   <div id="menubar">
@@ -1721,6 +1759,60 @@ document.querySelectorAll('[data-wp]').forEach(el=>{
   el.addEventListener('click', ()=> setWallpaper(el.dataset.wp));
 });
 
+/* depth: the person leans towards the mouse (or the finger on a phone), the light behind moves the other way, the glow goes with you */
+const calmMotion = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
+(function wallpaperDepth(){
+  const wp = document.getElementById('wallpaper'), [back, glow, person] = ['.wp-back', '.wp-glow', '.wp-person'].map(s=> wp.querySelector(s));
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const step = ()=>{
+    x += (tx - x) * .08; y += (ty - y) * .08;
+    const k = Math.min(innerWidth, 1500), px = (n)=> (n * k).toFixed(2) + 'px';
+    person.style.transform = `perspective(1400px) translate3d(${px(x*.022)}, ${px(y*.007)}, 0) rotateY(${(x*2.4).toFixed(3)}deg) rotateX(${(-y*.8).toFixed(3)}deg)`;
+    back.style.transform = `translate3d(${px(-x*.014)}, ${px(-y*.004)}, 0)`;
+    glow.style.transform = `translate3d(${px(x*.1)}, ${px(y*.03)}, 0)`;
+    raf = Math.abs(tx-x) + Math.abs(ty-y) > .002 ? requestAnimationFrame(step) : 0;
+  };
+  const aim = (cx, cy)=>{
+    if(calmMotion.matches || wp.classList.contains('still') || document.documentElement.classList.contains('lock-on')) return;
+    tx = Math.max(-1, Math.min(1, cx / innerWidth * 2 - 1)); ty = Math.max(-1, Math.min(1, cy / innerHeight * 2 - 1));
+    if(!raf) raf = requestAnimationFrame(step);
+  };
+  const quiet = { passive:true }, centre = ()=> aim(innerWidth/2, innerHeight/2);
+  document.addEventListener('pointermove', e=>{ if(e.pointerType === 'mouse') aim(e.clientX, e.clientY); }, quiet);
+  document.documentElement.addEventListener('mouseleave', centre);
+  const finger = e=> aim(e.touches[0].clientX, e.touches[0].clientY);
+  document.addEventListener('touchstart', finger, quiet); document.addEventListener('touchmove', finger, quiet);
+  document.addEventListener('touchend', ()=> setTimeout(centre, 500), quiet);
+})();
+/* while a film is open, the light behind the person and the window's edge take the colour of its poster */
+const FILM_COLOR = {};
+function posterColor(src){
+  return FILM_COLOR[src] || (FILM_COLOR[src] = new Promise(done=>{
+    const im = new Image();
+    im.onload = ()=>{ try{
+      const c = document.createElement('canvas'); c.width = c.height = 24;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0, 24, 24);
+      const d = g.getImageData(0, 0, 24, 24).data; let r = 0, gr = 0, b = 0, n = 0;
+      for(let i=0;i<d.length;i+=4){ const hi = Math.max(d[i],d[i+1],d[i+2]), w = (hi - Math.min(d[i],d[i+1],d[i+2])) * hi / 255 + 1; r += d[i]*w; gr += d[i+1]*w; b += d[i+2]*w; n += w; }
+      const k = 205 / Math.max(r, gr, b, 1);   /* same brightness for every film */
+      done(`rgb(${Math.round(r*k)}, ${Math.round(gr*k)}, ${Math.round(b*k)})`);
+    }catch(e){ done(''); } };
+    im.onerror = ()=> done(''); im.src = src;
+  }));
+}
+function syncFilmLight(){
+  const m = document.querySelector('.modal-overlay'), wp = document.getElementById('wallpaper'), w = state.windows.portfolio;
+  const p = m && w && !w.minimized && portfolioData.find(x=> x.id === m.dataset.pid);
+  if(w) w.el.classList.toggle('film', false);
+  if(!p || !p.thumb){ wp.classList.remove('film'); return; }
+  posterColor(p.thumb).then(c=>{
+    const now = document.querySelector('.modal-overlay');
+    if(!c || now !== m || !state.windows.portfolio || state.windows.portfolio.minimized) return;
+    wp.style.setProperty('--film', c); wp.classList.add('film');
+    w.el.style.setProperty('--film', c); w.el.classList.add('film');
+  });
+}
+
 /* ============================= MENU BAR DROPDOWNS ============================= */
 document.querySelectorAll('.mb-item[data-menu]').forEach(item=>{
   item.addEventListener('click', (e)=>{
@@ -1782,6 +1874,14 @@ const WIN_TITLES = { showreel:'Showreel', portfolio:'Portfolio', gallery:'Photo 
 const DOCK_ICON = { showreel:'▶️', portfolio:'🎞️', gallery:'📷', contact:'✉️', social:'🔗', about:'ℹ️', shortcuts:'⌨️' };
 const DOCK_IDS = ['showreel','portfolio','gallery','about'];
 
+/* scale a window towards the middle of the icon it belongs to */
+function aimAtIcon(el, left, top){
+  if(!el._icon || !el._icon.isConnected) return;
+  const r = el._icon.getBoundingClientRect();
+  el.style.transformOrigin = `${r.left + r.width/2 - left}px ${r.top + r.height/2 - top}px`;
+}
+/* remember which dock button or desktop folder the click came from (runs before the click opens anything) */
+document.addEventListener('click', e=>{ openWindow.from = e.target.closest && e.target.closest('.dock-item[data-open], .folder[data-open]'); setTimeout(()=>{ openWindow.from = null; }, 0); }, true);
 function openWindow(id){
   bounceDockIcon(id);
   if(state.windows[id] && !state.windows[id].closed){
@@ -1806,7 +1906,8 @@ function openWindow(id){
   el.style.width = winW+'px'; el.style.height = winH+'px';
   el.style.left = left+'px'; el.style.top = top+'px';
   const _di = document.querySelector(`.dock-item[data-dock="${id}"]`);
-  if(_di && !isMobile){ const r = _di.getBoundingClientRect(); el.style.transformOrigin = `${r.left + r.width/2 - left}px ${r.top - top}px`; }
+  const _from = openWindow.from && openWindow.from.isConnected ? openWindow.from : _di;
+  if(_from && !isMobile){ el._icon = _from; el.classList.add('from-icon'); aimAtIcon(el, left, top); }
 
   el.innerHTML = `
     <div class="win-titlebar">
@@ -1842,6 +1943,7 @@ function closeWindow(id){
   updateDockRunning();
   updateWindowMenu();
   syncHash();
+  if(innerWidth > 760) aimAtIcon(w.el, w.el.offsetLeft, w.el.offsetTop); else w.el.classList.remove('from-icon');
   w.el.classList.add('closing');
   setTimeout(()=> w.el.remove(), 430);
 }
@@ -1971,6 +2073,8 @@ function bindWindowChrome(el, id){
 }
 
 function updateDockRunning(){
+  document.getElementById('wallpaper').classList.toggle('still', innerWidth <= 760 && Object.values(state.windows).some(w=> !w.closed && !w.minimized));
+  syncFilmLight();
   document.querySelectorAll('.dock-item[data-dock]').forEach(d=>{
     const id = d.dataset.dock;
     const w = state.windows[id];
@@ -2048,6 +2152,19 @@ function updateWindowMenu(activeId){
 
 /* Dock press feedback + launch bounce */
 const dock = document.getElementById('dock');
+/* icons grow like a wave under the mouse, the nearest one most */
+if(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const chips = [...dock.querySelectorAll('.dock-item')].map(el=> ({ el, chip:el.querySelector('.dock-ic-chip') }));
+  dock.addEventListener('pointermove', e=>{
+    if(e.pointerType !== 'mouse' || calmMotion.matches) return;
+    dock.classList.add('wave');
+    chips.forEach(({el, chip})=>{
+      const r = el.getBoundingClientRect(), d = Math.min(1, Math.abs(e.clientX - r.left - r.width/2) / 150), k = (Math.cos(d*Math.PI) + 1) / 2;
+      chip.style.transform = `translateY(${(-5*k).toFixed(1)}px) scale(${(1 + .55*k).toFixed(3)})`;
+    });
+  }, { passive:true });
+  dock.addEventListener('pointerleave', ()=>{ dock.classList.remove('wave'); chips.forEach(c=> c.chip.style.transform = ''); });
+}
 function bounceDockIcon(id){
   const item = document.querySelector(`.dock-item[data-dock="${id}"]`);
   if(!item) return;
@@ -2131,7 +2248,7 @@ function renderPortResults(){
         <div class="rcat">${p.cat}</div>
       </div>`).join('')}</div>`;
   }
-  container.querySelectorAll('[data-proj]').forEach(el=> el.addEventListener('click', ()=> openProjectModal(el.dataset.proj)));
+  container.querySelectorAll('[data-proj]').forEach(el=> el.addEventListener('click', ()=> openProjectModal(el.dataset.proj, el)));
   a11yIndex(container);
 }
 function bindPortfolioEvents(root){
@@ -2189,7 +2306,35 @@ document.addEventListener('click', e=>{
   if(go) openWindow(go.dataset.goWin);
 });
 
-function openProjectModal(pid){
+/* fly a copy of the poster between the card and the sheet; done() runs when it lands */
+function flyPoster(overlay, card, back, done){
+  const from = card && card.isConnected && card.querySelector('.proj-poster'), hero = overlay.querySelector('.pm-hero');
+  if(!from || !hero || calmMotion.matches || !overlay.animate) return false;
+  const o = overlay.getBoundingClientRect(), a = from.getBoundingClientRect(), b = hero.getBoundingClientRect();
+  if(!a.width || !b.width || a.bottom < o.top || a.top > o.bottom || b.bottom < o.top) return false;
+  const fly = document.createElement('div'); fly.className = 'pm-fly'; fly.style.background = hero.style.background;
+  Object.assign(fly.style, { left:(b.left-o.left)+'px', top:(b.top-o.top)+'px', width:b.width+'px', height:b.height+'px' });
+  overlay.classList.add('flying'); overlay.appendChild(fly);
+  const small = `translate(${a.left-b.left}px, ${a.top-b.top}px) scale(${a.width/b.width}, ${a.height/b.height})`;
+  const an = fly.animate(back ? [{ transform:'none' }, { transform:small }] : [{ transform:small }, { transform:'none' }],
+    { duration: back ? 380 : 620, easing: back ? 'cubic-bezier(.4,0,.1,1)' : 'cubic-bezier(.2,.9,.2,1)', fill:'both' });
+  an.onfinish = ()=>{ done && done(); if(!back){ overlay.classList.remove('flying'); overlay.classList.add('landed'); fly.remove(); } };
+  return true;
+}
+function closeProject(){
+  const m = document.querySelector('.modal-overlay'); if(!m) return;
+  const card = document.querySelector(`#portResults .proj-card[data-proj="${m.dataset.pid}"]`);
+  m.querySelectorAll('.pm-fly').forEach(f=> f.remove()); m.classList.remove('flying');
+  pauseVideos(m);
+  const playing = m.querySelector('.pm-hero.playing');
+  m.className = 'modal-leaving'; m.setAttribute('aria-hidden','true');
+  const gone = ()=> m.remove();
+  if(calmMotion.matches) gone();
+  else if(playing || !flyPoster(m, card, true, gone)) setTimeout(gone, 300);
+  if(card && usingKeyboard) card.focus({ preventScroll:true });
+  syncHash(); syncFilmLight();
+}
+function openProjectModal(pid, card){
   const p = portfolioData.find(x=>x.id===pid);
   if(!p || !state.windows.portfolio) return;
   document.querySelectorAll('.modal-overlay').forEach(m=> m.remove());
@@ -2243,9 +2388,10 @@ function openProjectModal(pid){
   overlay.querySelectorAll('.ba').forEach(bindBeforeAfter);
   activeWin.querySelector('.win-body').appendChild(overlay);
   overlay.querySelector('.pm-share').addEventListener('click', ()=> copyLink(shareUrl('portfolio', p)));
-  overlay.addEventListener('click', (e)=>{ if(e.target===overlay || e.target.closest('[data-close]')){ overlay.remove(); syncHash(); } });
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay || e.target.closest('[data-close]')) closeProject(); });
+  flyPoster(overlay, card && card.classList.contains('proj-card') ? card : null, false);
   try{ overlay.querySelector('.pm-close').focus({ preventScroll:true }); }catch(e){}
-  syncHash(); track('project: ' + p.title);
+  syncHash(); syncFilmLight(); track('project: ' + p.title);
 }
 
 /* ---- Gallery ---- */
@@ -2867,7 +3013,7 @@ document.addEventListener('keydown', (e)=>{
   if(e.key==='Escape'){
     if(cmdkEl){ closeSpotlight(); return; }
     if(document.querySelector('.lightbox')){ closeLightbox(); return; }
-    const modal = document.querySelector('.modal-overlay'); if(modal){ modal.remove(); syncHash(); return; }
+    const modal = document.querySelector('.modal-overlay'); if(modal){ closeProject(); return; }
     closeAllMenus(); closeCtx();
     return;
   }
