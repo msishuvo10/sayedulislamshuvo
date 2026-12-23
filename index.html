@@ -1034,6 +1034,17 @@ html.lock-on body{ overflow:hidden; }
 .lk-hiker *{ fill:#fff; stroke:#fff; }
 .lk-hiker .ln{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
 .lk-hiker .sh{ stroke:none; }
+/* the line of light they stand on (its bright part stays under the hiker), and the opening motion: a star leaves the
+   lamp, writes "explore" letter by letter and turns into the hiker. While .writing is on, the real word waits hidden. */
+.lk-write{ position:absolute; left:0; top:0; pointer-events:none; }
+.lk-line{ position:absolute; left:0; top:0; height:2px; transform-origin:0 50%; background:linear-gradient(90deg, transparent, rgba(50,90,255,.75) 10% 90%, transparent); }
+.lk-glow{ position:absolute; left:0; top:0; width:62%; height:100%; }
+.lk-glow::before{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent, #19a9ff 28%, #fff 50%, #ff3d4d 74%, transparent); }
+.lk-glow::after{ content:''; position:absolute; left:-10%; right:-10%; top:0; height:var(--glow-h, 40px); background:radial-gradient(50% 100% at 50% 0, rgba(52,96,255,.8), rgba(40,60,255,.25) 50%, transparent); }
+#lock.writing .lk-ex-mark, #lock.writing .lk-hiker, #lock.writing .lk-line{ opacity:0; }
+.lk-letter{ position:absolute; white-space:pre; font-family:'Inter Lock', var(--font-ui); font-weight:700; line-height:1; color:#fff; }
+.lk-star{ position:absolute; left:-13px; top:-13px; width:26px; height:26px; overflow:visible; filter:drop-shadow(0 0 7px rgba(120,200,255,.9)); }
+.lk-spark{ position:absolute; width:5px; height:5px; margin:-2.5px; border-radius:50%; background:#fff; box-shadow:0 0 9px 2px #7cc8ff; }
 .lk-hint.pulse{ animation:lkPulse .9s ease; }
 @keyframes lkPulse{ 0%,100%{ opacity:1; } 30%{ opacity:.35; } 60%{ opacity:1; transform:translateY(-2px); } }
 
@@ -1107,6 +1118,7 @@ html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay, .modal-overlay) *{ lette
       <svg class="lk-padlock" viewBox="0 0 24 24" aria-hidden="true"><path class="lk-shackle" d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.8" fill="currentColor"/></svg>
     </div>
     <div class="lk-date" aria-hidden="true"></div>
+    <div class="lk-write" aria-hidden="true"><div class="lk-line"><div class="lk-glow"></div></div></div>
     <button class="lk-explore" type="button" aria-label="Explore my portfolio: slide the hiker across the word, or press Enter">
       <span class="lk-ex-mark" aria-hidden="true">
         <span class="lk-ex-word">exp<span class="lk-ex-lore">lore</span><i class="lk-ex-base"></i></span>
@@ -3449,7 +3461,7 @@ document.addEventListener('keydown', (e)=>{
 <script>
 /* ============================= LOCK SCREEN =============================
    Its own script, so the lock screen still opens if anything else on the page fails.
-   The way in is the hiker under the clock: slide him across "explore" (drag or swipe; a key press for keyboards).
+   It opens with a star that writes "explore" (writeWord). The way in is the hiker under the clock: slide him across "explore" (drag or swipe; a key press for keyboards).
    LOCK_SHAPES is printed by tools/make-lockscreen.py: picture size and where the lamp is (share of width / height). */
 (function(){
 "use strict";
@@ -3474,6 +3486,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const clock = $('.lk-clock'), digits = [...clock.children], fill = $('.lk-fill'), dateEl = $('.lk-date');
 const pics = [...lock.querySelectorAll('.lk-pic img')];
 const ex = $('.lk-explore'), mark = $('.lk-ex-mark'), hiker = $('.lk-hiker'), lore = $('.lk-ex-lore'), hint = $('.lk-hint');
+const ui = $('.lk-ui'), writeBox = $('.lk-write'), line = $('.lk-line'), glow = $('.lk-glow');
 const legF = $('.lk-leg-f'), legB = $('.lk-leg-b'), arm = $('.lk-arm');
 const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* keyboard and screen readers stay on the lock screen until it opens */
@@ -3514,6 +3527,7 @@ function spaceColon(gap, F){
 }
 function shapeNow(){ for(const [k, q] of SHAPE_MQ) if(q === 'all' || matchMedia(q).matches) return k; return 'landscape'; }
 
+let lamp = [0, 0];
 function layout(){
   const vw = innerWidth, vh = innerHeight;
   if(!vw || !vh) return;
@@ -3557,6 +3571,7 @@ function layout(){
     if(k >= 0.998) break;
     F *= Math.max(.3, k); clock.style.fontSize = F + 'px'; spaceColon(gap, F); w = clock.offsetWidth;
   }
+  lamp = [ox + S.glass[0] * W, oy + S.glass[1] * H];      /* where the star starts */
   h = F * DIG.h;
   const boxLeft = clamp(colonX - colonOffset(F), leftLimit, Math.max(leftLimit, rightLimit - w)), cx = boxLeft + w / 2;
   const digTop = ay + DROP * h - h, boxTop = digTop - F * DIG.top;
@@ -3579,8 +3594,9 @@ function layout(){
 /* ---- the hiker: from just before "explore" to its end, wiping the letters away as he goes ---- */
 const HIKER_H = .95, HIKER_W = HIKER_H * .64;               /* his size, as a share of the word's font size */
 const FRONT = .9, SOFT = .14;                              /* his front (stick) as a share of his width; the wipe's soft edge, em */
-let track = { x0:0, x1:1, top:0, h:1, w:1, m:0 }, pos = 0, walkId = 0, exploring = false;
+let track = { x0:0, x1:1, top:0, h:1, w:1, m:0 }, ground = { x0:0, w:1, left:0, y:0, f:60 }, pos = 0, walkId = 0, exploring = false;
 function layoutHiker(){
+  if(moves.length) endWriting();                          /* the word moved while being written: show the finished one */
   const f = parseFloat(getComputedStyle(ex).fontSize) || 60;
   const baseY = $('.lk-ex-base').offsetTop, m = mark.offsetLeft;
   const h = f * HIKER_H, w = f * HIKER_W;
@@ -3588,14 +3604,20 @@ function layoutHiker(){
   track = { x0:m - f * SOFT - w * FRONT, x1:m + mark.offsetWidth - w * FRONT, top:baseY - h * .97, h, w, m };
   /* the forest in "lore" stands on the baseline */
   lore.style.backgroundPosition = `0 ${(baseY - lore.offsetTop - f * .5 + f * .02).toFixed(2)}px, 0 0`;
+  /* the line of light: a little wider than hiker and word together, just under the baseline */
+  const x0 = track.x0 - f * .35, x1 = m + mark.offsetWidth + f * .35;
+  ground = { x0, w:x1 - x0, left:ex.offsetLeft + x0, y:ex.offsetTop + baseY + f * .035, f };
+  line.style.cssText = `left:${ground.left.toFixed(1)}px; top:${ground.y.toFixed(1)}px; width:${ground.w.toFixed(1)}px; --glow-h:${(f * .62).toFixed(1)}px`;
   setPos(pos);
 }
+const glowX = x => `translateX(${(x - ground.w * .31).toFixed(1)}px)`;   /* the bright part, with its middle x px along the line */
 function setPos(p){
   pos = p;
   const x = track.x0 + (track.x1 - track.x0) * p, d = x - track.x0;
   const phase = d / (track.h * .45) * Math.PI, a = 26 * Math.sin(phase);   /* legs swing with the distance walked */
   const bob = -Math.abs(Math.sin(phase)) * track.h * .02;
   hiker.style.transform = `translate(${x.toFixed(2)}px, ${(track.top + bob).toFixed(2)}px)`;
+  glow.style.transform = glowX(x + track.w / 2 - ground.x0);
   legF.setAttribute('transform', `rotate(${(-a).toFixed(2)} 36 58)`);
   legB.setAttribute('transform', `rotate(${a.toFixed(2)} 35 58)`);
   arm.setAttribute('transform', `rotate(${(a * .35).toFixed(2)} 40 26)`);
@@ -3615,21 +3637,100 @@ function walkTo(target, done){
 }
 function explore(){                                        /* he walks to the end, then the site opens */
   if(state !== 'locked' || exploring) return;
+  endWriting();
   exploring = true;
   walkTo(1, () => unlock());
   setTimeout(() => unlock(), (reduce ? 260 : 1500) + 900); /* in case animation frames are paused */
 }
 /* until someone touches the screen, the hiker now and then takes a few steps, to show that he walks and wipes */
 let touched = false;
-lock.addEventListener('pointerdown', () => { touched = true; }, true);
+lock.addEventListener('pointerdown', () => { touched = true; endWriting(); }, true);
 function showWay(){
-  if(touched || reduce || state !== 'locked' || exploring || drag) return;
+  if(touched || reduce || writing || state !== 'locked' || exploring || drag) return;
   walkTo(.14, () => setTimeout(() => { if(!drag && !exploring) walkTo(0); }, 380));
 }
 function nudge(){                                          /* a tap somewhere else: he takes a step, the hint blinks */
   if(state !== 'locked' || exploring || drag) return;
   walkTo(.08, () => walkTo(0));
   hint.classList.remove('pulse'); void hint.offsetWidth; hint.classList.add('pulse');
+}
+
+/* ---- opening motion: a star leaves the lamp, writes "explore" in light, then turns into the hiker (about 2.3 s) ----
+   A touch, a key or a resize ends it at once, so nobody has to wait for it. */
+let writing = false, moves = [], extras = [], writeTimer = 0;
+if(!reduce && lock.animate){ writing = true; lock.classList.add('writing'); }
+function endWriting(){
+  if(!writing) return;
+  writing = false;
+  clearTimeout(writeTimer);
+  moves.forEach(a => a.cancel()); extras.forEach(el => el.remove());
+  moves = []; extras = [];
+  lock.classList.remove('writing');
+}
+function writeWord(){
+  if(!writing || state !== 'locked') return;
+  const START = 900, STEP = 95, END = START + 7 * STEP + 720;                /* ms: first letter, per letter, star lands */
+  const f = ground.f, up = ui.getBoundingClientRect().top, wordTop = ex.offsetTop + mark.offsetTop;
+  const hx = ex.offsetLeft + track.x0 + track.w / 2, hy = ex.offsetTop + track.top + track.h / 2;   /* the hiker's middle */
+  const move = (el, frames, o) => { const a = el.animate(frames, { fill:'both', ...o }); moves.push(a); return a; };
+  const add = (el, parent) => { parent.appendChild(el); extras.push(el); return el; };
+  const div = cls => { const el = document.createElement('div'); el.className = cls; return el; };
+
+  /* the letters, each exactly where the real one stands */
+  const letters = [], mid = [], walk = document.createTreeWalker($('.lk-ex-word'), NodeFilter.SHOW_TEXT);
+  while(walk.nextNode()) for(let i = 0; i < walk.currentNode.length; i++){
+    const range = document.createRange(); range.setStart(walk.currentNode, i); range.setEnd(walk.currentNode, i + 1);
+    const q = range.getBoundingClientRect(), el = add(div('lk-letter'), writeBox);
+    el.textContent = range.toString();
+    el.style.cssText = `left:${q.left}px; top:${q.top - up + (q.height - f) / 2}px; font-size:${f}px`;
+    const light = '0 0 10px #29d8ff, 0 0 30px #0b8dff', none = '0 0 0 rgba(41,216,255,0), 0 0 0 rgba(11,141,255,0)';
+    move(el, [{ opacity:0, transform:`translate(${f * .2}px, ${-f * .3}px) rotate(28deg) scale(.7)`, color:'#bff6ff', textShadow:light },
+              { opacity:1, offset:.35 }, { color:'#d9fbff', textShadow:light, offset:.65 },
+              { opacity:1, transform:'none', color:'#fff', textShadow:none }],
+         { duration:640, delay:START + letters.length * STEP, easing:'cubic-bezier(.2,.7,.3,1)' });
+    letters.push(el); mid.push(q.left + q.width / 2);
+  }
+  const LAST = START + letters.length * STEP;
+
+  /* the line draws itself, tilts while the word is written; its bright part runs along and comes back to the hiker */
+  move(line, [{ transform:'scaleX(0)', opacity:0 }, { transform:'none', opacity:1 }], { duration:460, delay:START - 420, easing:'ease-out' });
+  writeBox.style.transformOrigin = `${ground.left}px ${ground.y}px`;
+  move(writeBox, [{ transform:'none' }, { transform:'rotate(-2.6deg)', offset:.35 }, { transform:'rotate(-2.2deg)', offset:.7 }, { transform:'none' }],
+       { duration:LAST - START + 700, delay:START - 60, easing:'ease-in-out' });
+  move(glow, [{ transform:glowX(ground.w * .1), opacity:0 }, { transform:glowX(ground.w * .25), opacity:1, offset:.12 },
+              { transform:glowX(ground.w * .85), opacity:1, offset:.56 }, { transform:glowX(hx - ground.left), opacity:1 }],
+       { duration:END - START + 100, delay:START - 100, easing:'ease-in-out' });
+
+  /* the star: from the lamp to the first letter, along the word, back to the hiker's place */
+  const star = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  star.setAttribute('viewBox', '0 0 24 24'); star.setAttribute('class', 'lk-star');
+  star.innerHTML = '<path d="M12 .8C12.9 7.6 16.4 11.1 23.2 12 16.4 12.9 12.9 16.4 12 23.2 11.1 16.4 7.6 12.9.8 12 7.6 11.1 11.1 7.6 12 .8Z"/>';
+  add(star, ui);
+  const at = (x, y, size, turn, ms, o) => ({ transform:`translate(${x}px, ${y}px) rotate(${turn}deg) scale(${size})`, offset:ms / END, opacity:1, ...o });
+  const [lx, ly] = lamp, top = wordTop - f * .12, big = innerWidth < 500 ? 1.6 : 2.4, slow = { easing:'ease-in-out' };
+  move(star, [at(lx, ly, .2, 0, 0, { opacity:0 }), at(lx, ly, .9, 60, 160), at(lx + f * 1.6, ly + f * .35, big, 190, 430, slow),
+              at(mid[0] + f * .9, top - f * .5, 1.4, 300, 690), at(mid[0], top, .75, 380, START),
+              at(mid[mid.length - 1] + f * .2, top, .75, 700, LAST, slow), at((mid[3] + hx) / 2, top - f * .45, 1.1, 820, LAST + 380), at(hx, hy, .7, 930, END)],
+       { duration:END });
+  const clear = 'rgba(255,255,255,0)';
+  move(star.firstChild, [['#ffe9b0', '#ffe9b0', 0], ['#fff', '#fff', 200], [clear, '#fff', 300], [clear, '#fff', 430], ['#ff1670', '#ff1670', 500], ['#2030ff', '#2030ff', 640],
+                         ['#159bff', '#159bff', 760], ['#46ff2a', '#46ff2a', 850], ['#fff', '#fff', START + 60], ['#fff', '#fff', END]]
+                        .map(([fill, stroke, ms]) => ({ fill, stroke, strokeWidth:1.1, offset:ms / END })), { duration:END });
+
+  /* it lands: sparks, the hiker stands there, and the real word takes over from the written one */
+  writeTimer = setTimeout(() => {
+    lock.classList.remove('writing');
+    star.remove();
+    for(let i = 0; i < 9; i++){
+      const el = add(div('lk-spark'), ui), a = i * .7 + .2, d = f * .75 * (.7 + i % 3 * .35);
+      el.style.left = hx + 'px'; el.style.top = hy + 'px';
+      move(el, [{ transform:'none', opacity:1 }, { transform:`translate(${Math.cos(a) * d * .75}px, ${Math.sin(a) * d * .75}px)`, opacity:1, offset:.4 },
+                { transform:`translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) scale(0)`, opacity:0 }], { duration:700, easing:'cubic-bezier(.1,.7,.3,1)' });
+    }
+    move(hiker, [{ opacity:0, filter:'brightness(3) blur(5px)' }, { opacity:1, filter:'none' }], { duration:480 });
+    letters.forEach(el => move(el, [{ opacity:1 }, { opacity:0 }], { duration:420, easing:'ease' }));
+    writeTimer = setTimeout(() => { endWriting(); setTimeout(showWay, 1600); }, 760);
+  }, END);
 }
 
 /* ---- time ---- */
@@ -3721,7 +3822,7 @@ Promise.all([
 ]).then(() => {
   measureDigits(); layout();
   requestAnimationFrame(() => lock.classList.add('ready'));
-  setTimeout(showWay, 1600);
+  if(writing) setTimeout(() => { try{ writeWord(); }catch(e){ endWriting(); } }, 700); else setTimeout(showWay, 1600);
   try{ lock.focus({ preventScroll:true }); }catch(e){}
 });
 })();
