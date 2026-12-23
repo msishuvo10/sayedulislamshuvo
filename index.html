@@ -351,12 +351,12 @@ button{font-family:inherit;}
 }
 .win-titlebar:active{ cursor:grabbing; }
 .traffic{ display:flex; gap:8px; }
-.traffic button{ width:14px; height:14px; border-radius:50%; border:none; padding:0; cursor:pointer; position:relative; }
+.traffic button{ width:12px; height:12px; border-radius:50%; border:none; padding:0; cursor:pointer; position:relative; }
 .tl-close{ background:var(--red); } .tl-min{ background:var(--yellow); } .tl-zoom{ background:var(--green); }
 .traffic button::before{ content:''; position:absolute; inset:-6px -4px; }   /* a larger area to click than the dot you see */
-.traffic button svg{ position:absolute; inset:0; margin:auto; opacity:0; width:8px; height:8px; transition:opacity .15s ease; }
+.traffic button svg{ position:absolute; inset:0; margin:auto; opacity:0; width:7px; height:7px; transition:opacity .15s ease; }
 .win-titlebar:hover .traffic button svg{ opacity:.55; }
-.win-title{ font-size:12.5px; font-weight:600; color:#e5e4e0; flex:1; text-align:center; margin-right:70px; }
+.win-title{ font-size:12.5px; font-weight:600; color:#e5e4e0; flex:1; text-align:center; margin-right:64px; }
 .win-body{ flex:1; overflow:auto; position:relative; }
 .win-resize{ position:absolute; z-index:30; touch-action:none; }
 .win-resize-n{ top:0; left:14px; right:14px; height:6px; cursor:ns-resize; }
@@ -383,17 +383,6 @@ button{font-family:inherit;}
 .view-toggle{ display:flex; border:1px solid var(--hairline-strong); border-radius:8px; overflow:hidden; }
 .view-toggle button{ background:none; border:none; color:#9a9da8; padding:6px 9px; cursor:pointer; font-size:13px; transition:background .15s ease, color .15s ease; }
 .view-toggle button.active{ background:var(--accent-grad); color:#fff; }
-
-/* phones and tablets: window buttons big enough for a finger (the touch area is 36x46) */
-@media (max-width:760px), (pointer:coarse){
-  .traffic{ gap:12px; }
-  .traffic button{ width:24px; height:24px; }
-  .traffic button::before{ inset:-11px -6px; }
-  .traffic button svg{ width:13px; height:13px; opacity:.6; }
-  .win-title{ margin-right:110px; }
-}
-@media (max-width:350px){ .win-title{ margin-right:30px; }   /* the smallest phones: the title needs this room to stay on one line */
-}
 
 /* ---- Portfolio grid ---- */
 .proj-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 290px),1fr)); gap:18px; padding:18px; }
@@ -682,7 +671,11 @@ html[lang="bn"] .about-quote{ font-size:17px; }
     border-radius:18px 18px 0 0; border-left:none; border-right:none; transform:none !important;
   }
   .win-titlebar{ height:48px; padding:0 14px; gap:14px; cursor:default; }
-  .win-title{ font-size:13.5px; }
+  .traffic{ gap:10px; }
+  .traffic button{ width:16px; height:16px; }
+  .traffic button::before{ inset:-14px -5px; }
+  .traffic button svg{ width:9px; height:9px; opacity:.5; }
+  .win-title{ margin-right:82px; font-size:13.5px; }
   .window{ backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(11,15,25,.98); }
   #dock{ backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
   .toolbar{ padding:10px 12px; }
