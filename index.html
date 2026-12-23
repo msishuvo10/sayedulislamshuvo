@@ -223,6 +223,34 @@ button{font-family:inherit;}
 .folder.selected{ background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.1); }
 .folder-icon-wrap{ position:relative; width:52px; height:44px; transition:transform .15s cubic-bezier(.2,.8,.3,1); }
 .folder:hover .folder-icon-wrap{ transform:scale(1.06); }
+/* mouse near a folder (or keyboard focus on it): it turns a little, its front leaf opens and three cards fan out of it;
+   away again, they slip back in. Layers, back to front: the folder itself, the cards, a copy of its front half (fillFolders). */
+.folder-cards, .folder-front{ position:absolute; left:0; top:0; width:54px; height:44px; pointer-events:none; opacity:0; transition:opacity .01s linear .34s; }
+.folder-cards{ transform:translateZ(3px); transform-style:preserve-3d; }
+.folder-card{ position:absolute; left:15px; top:16px; width:24px; height:24px; border-radius:3.5px; overflow:hidden; display:grid; place-items:center;
+  background:var(--card, #1b4f9c) center/cover; box-shadow:0 0 0 .7px rgba(255,255,255,.75), 0 3px 8px -2px rgba(0,8,30,.7);
+  transform:translate(calc(var(--k) * 5px), 0) rotate(calc(var(--k) * 6deg)) scale(.84); transition:transform .32s cubic-bezier(.5,0,.6,1); }
+.folder-card:nth-child(2){ z-index:1; }
+.folder-card svg{ width:14px; height:14px; margin-bottom:5px; }
+.folder-card:not(.brand) svg{ fill:none; stroke:#fff; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.folder-front{ transform-origin:50% 91%; transform:translateZ(6px);
+  transition:transform .32s cubic-bezier(.5,0,.6,1), opacity .01s linear .34s; }
+.folder-front svg{ display:block; clip-path:inset(35% 3% 7.8% 6.2% round 4px); }
+.folder-front::after{ content:''; position:absolute; left:8%; right:5%; top:35%; height:1px; border-radius:1px; background:linear-gradient(90deg, rgba(200,242,255,.5), #e2f8ff 40%, rgba(200,242,255,.6)); }
+.folder-icon-wrap > svg{ transition:filter .3s ease; }
+@media (hover:hover) and (pointer:fine){
+  .folder{ position:relative; }
+  .folder.filled::before{ content:''; position:absolute; inset:-3px -12px; }          /* "near" starts a little outside the folder */
+  .folder.filled:hover{ z-index:2; }
+}
+.folder.filled .folder-icon-wrap{ transform-style:preserve-3d; transform:perspective(240px); transition:transform .4s cubic-bezier(.3,.7,.3,1); }
+.folder.filled.near .folder-icon-wrap{ transform:perspective(240px) translateY(3px) rotateX(5deg) rotateY(-17deg) scale(1.14); }
+.folder.filled.near .folder-icon-wrap > svg{ filter:brightness(.66) saturate(1.1); }
+.folder.near :is(.folder-cards, .folder-front){ opacity:1; transition-delay:0s; }
+.folder.near .folder-card{ transform:translate(calc(var(--k) * 17px), calc(-21px + var(--k) * var(--k) * 3px)) rotate(calc(var(--k) * 17deg));
+  transition:transform .55s cubic-bezier(.3,1.45,.45,1) calc(.07s + var(--i) * .05s); }
+.folder.near .folder-front{ transform:translateZ(6px) rotateX(-30deg); transition:transform .45s cubic-bezier(.3,1.2,.45,1), opacity .01s; }
+@media (prefers-reduced-motion: reduce){ .folder.filled .folder-icon-wrap, .folder .folder-card, .folder .folder-front{ transition-duration:.01s !important; transition-delay:0s !important; } }
 .folder-badge{ position:absolute; top:-6px; right:-8px; background:var(--accent-grad); color:#fff; font-size:9.5px; font-weight:700; min-width:16px; height:16px; border-radius:8px; display:flex; align-items:center; justify-content:center; padding:0 4px; box-shadow:0 2px 8px -2px rgba(37,99,235,.6); }
 .folder-label{ font-size:11.5px; color:#eceae4; text-align:center; text-shadow:0 1px 3px rgba(0,0,0,.6); line-height:1.25; }
 .folder.selected .folder-label{ background:var(--accent-grad); color:#fff; padding:1px 6px; border-radius:4px; text-shadow:none; }
@@ -3334,6 +3362,40 @@ function renderCmdkResults(q){
 function closeSpotlight(){ if(cmdkEl){ cmdkEl.remove(); cmdkEl=null; syncHash(); } }
 document.getElementById('spotlightBtn').addEventListener('click', openSpotlight);
 document.getElementById('dockSpotlight').addEventListener('click', openSpotlight);
+
+/* ============================= WHAT COMES OUT OF THE FOLDERS =============================
+   Three cards per desktop folder: pictures from assets/folders/peek.webp (made by tools/make-folder-pictures.py) or icons. */
+(function fillFolders(){
+  const pic = (row, col)=> ({ style:`background-image:url(assets/folders/peek.webp); background-size:300% 300%; background-position:${col*50}% ${row*50}%` });
+  const icon = (svg, color, cls)=> ({ style:`--card:linear-gradient(150deg, ${color}, color-mix(in srgb, ${color} 65%, #000))`, html:svg, cls });
+  const CARDS = {
+    showreel:[pic(0,0), pic(0,1), pic(0,2)],
+    portfolio:[pic(1,0), pic(1,1), pic(1,2)],
+    gallery:[pic(2,0), pic(2,1), pic(2,2)],
+    services:[icon(SVC_ICONS.color, '#8b5cf6'), icon(SVC_ICONS.edit, '#2f7bff'), icon(SVC_ICONS.camera, '#f0672f')],
+    contact:[icon('<svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>', '#22b573'),
+             icon('<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg>', '#2f7bff'),
+             icon('<svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3.5 3.5 7z"/><path d="M21 3 10 14"/></svg>', '#f0a020')],
+    social:socialData.filter(x=> SITE.links[x.name.toLowerCase()]).slice(0,3).map(x=> icon(x.svg, x.color, 'brand'))
+  };
+  document.querySelectorAll('.folder').forEach(f=>{
+    const cards = CARDS[f.dataset.folder], wrap = f.querySelector('.folder-icon-wrap'), back = wrap && wrap.querySelector('svg');
+    if(!cards || !cards.length || !back) return;
+    const box = document.createElement('div'), front = document.createElement('div'), leaf = back.cloneNode(true);
+    leaf.querySelectorAll('defs').forEach(d=> d.remove());                       // the copy uses the colours of the original
+    box.className = 'folder-cards'; front.className = 'folder-front'; front.appendChild(leaf);
+    [box, front].forEach(el=> el.setAttribute('aria-hidden', 'true'));
+    const fill = ()=>{ if(box.childElementCount) return;                          // pictures load the first time they are needed
+      box.innerHTML = cards.map((c,i)=> `<div class="folder-card ${c.cls||''}" style="--i:${i}; --k:${i - (cards.length-1)/2}; ${c.style}">${c.html||''}</div>`).join(''); };
+    const near = on=>{ if(on){ fill(); box.offsetWidth; } f.classList.toggle('near', on); };
+    wrap.append(box, front); f.classList.add('filled');
+    f.addEventListener('pointerenter', e=>{ if(e.pointerType==='mouse') near(true); });
+    f.addEventListener('pointerleave', ()=> near(false));
+    f.addEventListener('focus', ()=>{ if(f.matches(':focus-visible')) near(true); });
+    f.addEventListener('blur', ()=> near(false));
+  });
+  if(matchMedia('(hover:hover)').matches) (window.requestIdleCallback || setTimeout)(()=>{ new Image().src = 'assets/folders/peek.webp'; });
+})();
 
 /* ============================= KEYBOARD ACCESS ============================= */
 (function initKeyboardAccess(){
