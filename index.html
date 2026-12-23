@@ -609,7 +609,9 @@ html[lang="bn"] .bts-title{ font-family:var(--font-ui); }
 .confirm-screen{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; gap:12px; padding:30px; }
 .confirm-icon{ width:56px; height:56px; border-radius:50%; background:var(--accent-dim); display:flex; align-items:center; justify-content:center; color:var(--accent); font-size:26px; }
 /* iPhones zoom the whole page into a field whose text is smaller than 16px */
-@media (max-width:760px), (hover:none) and (pointer:coarse){ .f-group input, .f-group textarea, .search-box input, .cmdk-overlay input{ font-size:16px !important; } }
+@media (max-width:760px), (hover:none) and (pointer:coarse){ .f-group input, .f-group textarea, .search-box input, .cmdk-overlay input, .cmdk-hint{ font-size:16px !important; } }
+@media (max-width:360px){ .cmdk-hint{ font-size:14px !important; } }
+@media (prefers-reduced-motion: reduce){ .cmdk-ring i{ animation:none !important; } }
 @media (max-width:620px){ .contact-wrap{ grid-template-columns:1fr; } .contact-id{ border-right:none; border-bottom:1px solid var(--hairline); } }
 
 /* ---- Social ---- */
@@ -663,9 +665,33 @@ html[lang="bn"] .about-quote{ font-size:17px; }
 .disc-row{ display:flex; gap:8px; flex-wrap:wrap; }
 
 /* ---- Command Palette ---- */
-.cmdk-overlay{ position:fixed; inset:0; background:rgba(4,5,7,.55); z-index:7000; display:flex; align-items:flex-start; justify-content:center; padding-top:14vh; animation:fadeIn .35s ease;}
-.cmdk{ width:min(560px,92vw); background:rgba(24,26,33,.92); backdrop-filter:blur(28px) saturate(180%); -webkit-backdrop-filter:blur(28px) saturate(180%); border:1px solid var(--hairline-strong); border-radius:13px; box-shadow:0 40px 90px -16px rgba(0,0,0,.7); overflow:hidden; animation:panelIn .55s cubic-bezier(.16,1,.3,1); }
-.cmdk-input-row{ display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--hairline); }
+.cmdk-overlay{ position:fixed; inset:0; overflow:hidden; background:rgba(2,3,7,.8); z-index:7000; display:flex; align-items:flex-start; justify-content:center; padding-top:14vh; animation:fadeIn .35s ease;}
+.cmdk-wrap{ position:relative; width:min(560px,92vw); }
+/* light running round the search box: a thin bright line and a soft glow, cut out of one slowly turning colour wheel.
+   .draw (on opening) lets it run once round the box, from the bottom left corner. */
+@property --run{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+@property --seam{ syntax:'<number>'; inherits:false; initial-value:1; }
+@keyframes cmdkTurn{ to{ transform:translate(-50%,-50%) rotate(360deg); } }
+@keyframes cmdkRun{ from{ --run:0deg; --seam:0; } 75%{ --seam:0; } to{ --run:396deg; --seam:1; } }
+.cmdk-light{ position:absolute; inset:-90px; pointer-events:none; }
+.cmdk-light.draw{ --cut:conic-gradient(from 235deg, rgba(0,0,0,var(--seam)) 0deg, #000 max(0deg, min(30deg, var(--run) - 34deg)), #000 max(0deg, var(--run) - 34deg), transparent var(--run));
+  -webkit-mask:var(--cut); mask:var(--cut); animation:cmdkRun 1.5s cubic-bezier(.45,.05,.3,1) both; }
+.cmdk-ring{ position:absolute; overflow:hidden; -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.cmdk-ring i{ position:absolute; left:50%; top:50%; width:230%; aspect-ratio:1; transform:translate(-50%,-50%); animation:cmdkTurn 11s linear infinite;
+  background:conic-gradient(#1f6bff, #19a9ff, #fff 13%, #f1ea7a 17%, #1a8cff 26%, #1b2cff 40%, #8b3bff 54%, #ff62d2 66%, #ffd0f2 71%, #ff4a36 80%, #7a2bff 90%, #1f6bff); }
+.cmdk-light > .cmdk-ring{ inset:88.5px; padding:1.6px; border-radius:14.5px; }
+.cmdk-soft{ position:absolute; inset:0; filter:blur(20px); opacity:.85; }
+.cmdk-soft .cmdk-ring{ inset:80px; padding:13px; border-radius:23px; }
+/* its hint is written in light, letter by letter (the real placeholder stays for screen readers) */
+.cmdk-hint{ position:absolute; left:42px; top:50%; transform:translateY(-50%); pointer-events:none; white-space:pre; font-size:15px; color:#a4a8b6; }
+.cmdk-hint span{ display:inline-block; white-space:pre; animation:cmdkLetter .62s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes cmdkLetter{ 0%{ opacity:0; transform:translate(9px,-9px) rotate(26deg) scale(.72); color:#bff6ff; text-shadow:0 0 6px #29d8ff, 0 0 16px #0b8dff; } 35%{ opacity:1; }
+  65%{ color:#d9fbff; text-shadow:0 0 6px #29d8ff, 0 0 16px #0b8dff; } 100%{ opacity:1; transform:none; text-shadow:none; } }
+.cmdk-overlay.lit input::placeholder{ color:transparent; }
+.cmdk-overlay.lit :is(.cmdk-results, .cmdk-foot){ animation:fadeIn .7s .45s ease backwards; }
+.cmdk{ position:relative; background:#07080d; border:1px solid transparent; border-radius:13px; overflow:hidden; animation:panelIn .55s cubic-bezier(.16,1,.3,1); }
+.cmdk-input-row{ position:relative; display:flex; align-items:center; gap:10px; padding:18px 16px; border-bottom:1px solid var(--hairline); }
 .cmdk-input-row input{ flex:1; background:none; border:none; outline:none; color:#f2f1ed; font-size:15px; font-family:var(--font-ui); }
 .cmdk-input-row input::placeholder{ color:#6c6f7b; }
 .cmdk-results{ max-height:340px; overflow:auto; padding:8px; }
@@ -3253,6 +3279,8 @@ function openSpotlight(){
   const overlay = document.createElement('div');
   overlay.className = 'cmdk-overlay';
   overlay.innerHTML = `
+    <div class="cmdk-wrap">
+    <div class="cmdk-light${calmMotion.matches ? '' : ' draw'}" aria-hidden="true"><div class="cmdk-soft"><div class="cmdk-ring"><i></i></div></div><div class="cmdk-ring"><i></i></div></div>
     <div class="cmdk">
       <div class="cmdk-input-row">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9a9da8" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
@@ -3260,6 +3288,7 @@ function openSpotlight(){
       </div>
       <div class="cmdk-results" id="cmdkResults"></div>
       <div class="cmdk-foot"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
+    </div>
     </div>`;
   document.body.appendChild(overlay);
   cmdkEl = overlay;
@@ -3270,6 +3299,23 @@ function openSpotlight(){
   const input = document.getElementById('cmdkInput');
   input.focus(); syncHash();
   input.addEventListener('input', ()=>{ cmdkSel=0; renderCmdkResults(input.value); });
+  const light = overlay.querySelector('.cmdk-light');
+  light.addEventListener('animationend', (e)=>{ if(e.target===light) light.classList.remove('draw'); });
+  if(!calmMotion.matches) requestAnimationFrame(()=> writeCmdkHint(overlay, input));   // a frame later the placeholder is in Bangla if the site is
+}
+/* the placeholder written in light; whole characters, so Bangla conjuncts stay together */
+function writeCmdkHint(overlay, input){
+  if(!overlay.isConnected || !(window.Intl && Intl.Segmenter)) return;                 // older browsers keep the plain placeholder
+  const lang = document.documentElement.lang === 'bn' ? 'bn' : 'en', hint = document.createElement('div');
+  hint.className = 'cmdk-hint'; hint.setAttribute('aria-hidden', 'true');
+  [...new Intl.Segmenter(lang, { granularity:'grapheme' }).segment(input.placeholder)].forEach((part, i)=>{
+    const el = document.createElement('span');
+    el.textContent = part.segment; el.style.animationDelay = 380 + i * (lang==='bn' ? 34 : 26) + 'ms';
+    hint.appendChild(el);
+  });
+  const sync = ()=>{ hint.hidden = !!input.value; };
+  input.parentElement.appendChild(hint); overlay.classList.add('lit'); sync();
+  input.addEventListener('input', sync);
 }
 function renderCmdkResults(q){
   const results = document.getElementById('cmdkResults');
