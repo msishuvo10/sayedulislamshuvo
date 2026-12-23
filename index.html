@@ -258,7 +258,7 @@ button{font-family:inherit;}
 }
 #dock{
   pointer-events:all; position:relative;
-  display:flex; align-items:center; gap:4px; padding:8px;
+  display:flex; align-items:center; gap:4px; padding:9px;
   background:linear-gradient(180deg, rgba(150,195,255,.16), rgba(70,115,190,.07) 55%, rgba(40,80,150,.1));
   backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%);
   border:1px solid rgba(170,208,255,.3);
@@ -268,12 +268,12 @@ button{font-family:inherit;}
 .dock-apps{ display:flex; align-items:center; gap:4px; }
 .dock-item{
   position:relative; display:flex; align-items:center; justify-content:center;
-  width:68px; height:52px; border-radius:999px; cursor:default;
+  width:76px; height:60px; border-radius:999px; cursor:default;
   color:rgba(232,240,255,.7);
   transition:background .25s ease, color .2s ease, transform .12s ease;
   z-index:2;
 }
-.dock-item svg{ position:relative; z-index:1; width:24px; height:24px; display:block; stroke:currentColor; stroke-width:1.6; transition:stroke-width .2s ease; }
+.dock-item svg{ position:relative; z-index:1; width:28px; height:28px; display:block; stroke:currentColor; stroke-width:1.6; transition:stroke-width .2s ease; }
 .dock-ic-chip{ display:flex; align-items:center; justify-content:center; background:none; transition:transform .2s cubic-bezier(.2,.8,.3,1); }
 .dock-item:hover .dock-ic-chip{ transform:translateY(-2px) scale(1.06); }
 .dock-item .dock-label{ display:none; }
@@ -291,12 +291,12 @@ button{font-family:inherit;}
 .dock-item.running .dock-dot{ opacity:.85; }
 .dock-item.dock-focused-ring{ color:#fff; }
 .dock-item.dock-focused-ring svg{ stroke-width:2.1; }
-.dock-indicator{ position:absolute; left:0; top:0; width:68px; height:52px; border-radius:999px; pointer-events:none; z-index:1; opacity:0;
+.dock-indicator{ position:absolute; left:0; top:0; width:76px; height:60px; border-radius:999px; pointer-events:none; z-index:1; opacity:0;
   background:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.1));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.1), 0 6px 18px -8px rgba(0,10,40,.6);
   transition:transform .6s cubic-bezier(.16,1,.3,1), width .6s cubic-bezier(.16,1,.3,1), height .3s ease, opacity .35s ease; will-change:transform; }
 .dock-indicator.no-anim{ transition:none !important; }
-.dock-sep{ display:block; width:1px; height:30px; background:rgba(200,225,255,.24); margin:0 8px; flex:0 0 auto; }
+.dock-sep{ display:block; width:1px; height:34px; background:rgba(200,225,255,.24); margin:0 8px; flex:0 0 auto; }
 .dock-circle{
   pointer-events:all; position:relative; width:58px; height:58px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; color:rgba(232,240,255,.8);
@@ -311,6 +311,13 @@ button{font-family:inherit;}
 .dock-circle .dock-ic-chip{ background:none; }
 .dock-circle .dock-tip{ position:absolute; bottom:calc(100% + 14px); left:50%; transform:translateX(-50%); background:rgba(14,22,40,.92); border:1px solid var(--hairline-strong); padding:4px 10px; border-radius:7px; font-size:11px; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; color:#fff; }
 .dock-circle:hover .dock-tip{ opacity:1; }
+
+/* short, wide screens (phones held sideways): a lower dock leaves room for the windows */
+@media (min-width:761px) and (max-height:480px){
+  #dock{ padding:6px; }
+  .dock-item{ height:48px; }
+  .dock-item svg{ width:25px; height:25px; }
+}
 
 /* ============================= WINDOWS ============================= */
 .window{
@@ -560,7 +567,7 @@ button{font-family:inherit;}
 .cmdk-foot{ display:flex; justify-content:space-between; padding:8px 14px; border-top:1px solid var(--hairline); font-size:10.5px; color:var(--text-3); }
 
 /* ---- Toast ---- */
-#toast{ position:fixed; bottom:88px; left:50%; transform:translateX(-50%) translateY(20px); background:rgba(24,26,33,.95); border:1px solid var(--hairline-strong); padding:10px 18px; border-radius:10px; font-size:12.5px; z-index:8000; opacity:0; transition:all .25s ease; pointer-events:none; }
+#toast{ position:fixed; bottom:calc(108px + var(--safe-b)); left:50%; transform:translateX(-50%) translateY(20px); background:rgba(24,26,33,.95); border:1px solid var(--hairline-strong); padding:10px 18px; border-radius:10px; font-size:12.5px; z-index:8000; opacity:0; transition:all .25s ease; pointer-events:none; }
 #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
 /* ---- Mobile responsive sheets ---- */
@@ -573,7 +580,7 @@ button{font-family:inherit;}
   .mb-icon-btn{ width:32px; height:30px; }
   .window{
     position:fixed !important; left:0 !important; right:0 !important; width:auto !important; height:auto !important;
-    top:calc(38px + var(--safe-t)) !important; bottom:calc(84px + var(--safe-b)) !important;
+    top:calc(38px + var(--safe-t)) !important; bottom:calc(94px + var(--safe-b)) !important;
     border-radius:18px 18px 0 0; border-left:none; border-right:none; transform:none !important;
   }
   .win-titlebar{ height:48px; padding:0 14px; gap:14px; cursor:default; }
@@ -588,7 +595,7 @@ button{font-family:inherit;}
   .chip-row{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
   .chip-row::-webkit-scrollbar{ display:none; }
   .search-box{ flex:1; min-width:0; }
-  #folders{ top:50px; left:12px; gap:14px; max-height:calc(100vh - 150px - var(--safe-t) - var(--safe-b)); max-height:calc(100dvh - 150px - var(--safe-t) - var(--safe-b)); }
+  #folders{ top:50px; left:12px; gap:14px; max-height:calc(100vh - 160px - var(--safe-t) - var(--safe-b)); max-height:calc(100dvh - 160px - var(--safe-t) - var(--safe-b)); }
   .folder{ width:80px; }
   .proj-grid{ grid-template-columns:1fr 1fr; gap:12px; padding:12px; }
   .gal-grid{ gap:10px; padding:12px; }
@@ -603,12 +610,12 @@ button{font-family:inherit;}
   #dock-wrap{ gap:8px; bottom:calc(12px + var(--safe-b)); padding-bottom:0; }
   #dock{ gap:2px; padding:6px; }
   .dock-apps{ gap:2px; }
-  /* 5 dock buttons: share the screen width, 40px at most, 30px on the smallest phones */
-  .dock-item{ width:clamp(30px, calc((100vw - 60px) / 5), 40px); height:46px; }
+  /* 6 dock buttons share the screen width: about 55px each on most phones, 43px on the smallest, 60px at most */
+  .dock-item{ width:clamp(38px, calc((100vw - 58px) / 6), 60px); height:56px; }
   .dock-item::before{ left:-6px; right:-6px; }
-  .dock-sep{ margin:0 4px; height:24px; }
-  .dock-item svg{ width:22px; height:22px; }
-  .dock-item .dock-dot{ bottom:3px; }
+  .dock-sep{ margin:0 4px; height:28px; }
+  .dock-item svg{ width:27px; height:27px; }
+  .dock-item .dock-dot{ bottom:4px; }
   .dock-circle{ width:46px; height:46px; }
   .dock-circle svg{ width:20px; height:20px; }
 }
@@ -624,7 +631,7 @@ button{font-family:inherit;}
   .proj-grid{ grid-template-columns:1fr; }
   .gal-grid{ grid-template-columns:1fr 1fr; }
 }
-/* small phones (≤380px): tighter dock so all 5 buttons fit on screen */
+/* small phones (≤380px): tighter dock so all 6 buttons fit on screen */
 @media (max-width:380px){
   #dock{ padding:5px; }
   .dock-sep{ margin:0 2px; }
@@ -1201,7 +1208,7 @@ html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay) *{ letter-spacing:0 !imp
         </div>
         <div class="dock-item" data-open="portfolio" data-dock="portfolio">
           <span class="dock-tip">Portfolio</span>
-          <span class="dock-ic-chip dic-portfolio"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.2c.6-3.9 3.6-6.2 7.5-6.2s6.9 2.3 7.5 6.2"/></svg></span>
+          <span class="dock-ic-chip dic-portfolio"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.8h17v7.7a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7z"/><path d="M3.5 10.8 2.9 8.3 19 4l.7 2.5z"/><path d="m7.4 7.1 2.5 2M12.6 5.7l2.5 2"/></svg></span>
           <span class="dock-label">Portfolio</span>
           <span class="dock-dot"></span>
         </div>
@@ -1209,6 +1216,12 @@ html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay) *{ letter-spacing:0 !imp
           <span class="dock-tip">Gallery</span>
           <span class="dock-ic-chip dic-gallery"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 17 9.5 12 13 15.5 16 12 19.5 16"/></svg></span>
           <span class="dock-label">Gallery</span>
+          <span class="dock-dot"></span>
+        </div>
+        <div class="dock-item" data-open="about" data-dock="about">
+          <span class="dock-tip">About</span>
+          <span class="dock-ic-chip dic-about"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.2c.6-3.9 3.6-6.2 7.5-6.2s6.9 2.3 7.5 6.2"/></svg></span>
+          <span class="dock-label">About</span>
           <span class="dock-dot"></span>
         </div>
       </div>
@@ -1535,7 +1548,7 @@ const BN = {
   'File':'ফাইল','View':'ভিউ','Window':'উইন্ডো','Help':'সাহায্য','Home':'হোম',
   'Open Showreel':'শোরিল খুলুন','Open Portfolio':'পোর্টফোলিও খুলুন','Open Gallery':'গ্যালারি খুলুন','Open Photo Gallery':'ছবির গ্যালারি খুলুন','Open Services':'সার্ভিস খুলুন','Open Contact':'যোগাযোগ খুলুন',
   'Close All Windows':'সব উইন্ডো বন্ধ করুন','Portrait — Profile':'পোর্ট্রেট: প্রোফাইল','Portrait — Behind the Lens':'পোর্ট্রেট: লেন্সের পেছনে','No open windows':'কোনো উইন্ডো খোলা নেই',
-  'About Sayedul':'আমার সম্পর্কে','Keyboard Shortcuts':'কীবোর্ড শর্টকাট','Play Showreel':'শোরিল চালান','Change Wallpaper':'ওয়ালপেপার বদলান','Spotlight Search':'খুঁজুন','Spotlight (⌘K)':'খুঁজুন (⌘K)','Spotlight search':'খুঁজুন',
+  'About Sayedul':'আমার সম্পর্কে','About':'আমার সম্পর্কে','Keyboard Shortcuts':'কীবোর্ড শর্টকাট','Play Showreel':'শোরিল চালান','Change Wallpaper':'ওয়ালপেপার বদলান','Spotlight Search':'খুঁজুন','Spotlight (⌘K)':'খুঁজুন (⌘K)','Spotlight search':'খুঁজুন',
   'SHOWREEL':'শোরিল','PORTFOLIO':'পোর্টফোলিও','PHOTO GALLERY':'ছবির গ্যালারি','SERVICES':'সার্ভিস','CONTACT':'যোগাযোগ','SOCIAL MEDIA':'সোশ্যাল মিডিয়া',
   'Showreel':'শোরিল','Portfolio':'পোর্টফোলিও','Gallery':'গ্যালারি','Photo Gallery':'ছবির গ্যালারি','Services':'সার্ভিস','Contact':'যোগাযোগ','Social Media':'সোশ্যাল মিডিয়া',
   'Close':'বন্ধ করুন','Minimize':'ছোট করুন','Zoom':'বড় করুন','Previous':'আগেরটি','Next':'পরেরটি',
@@ -1767,7 +1780,7 @@ document.addEventListener('scroll', closeCtx, true);
 const layer = document.getElementById('windows-layer');
 const WIN_TITLES = { showreel:'Showreel', portfolio:'Portfolio', gallery:'Photo Gallery', services:'Services', contact:'Contact', social:'Social Media', about:'About Sayedul', shortcuts:'Keyboard Shortcuts' };
 const DOCK_ICON = { showreel:'▶️', portfolio:'🎞️', gallery:'📷', contact:'✉️', social:'🔗', about:'ℹ️', shortcuts:'⌨️' };
-const DOCK_IDS = ['showreel','portfolio','gallery'];
+const DOCK_IDS = ['showreel','portfolio','gallery','about'];
 
 function openWindow(id){
   bounceDockIcon(id);
@@ -1785,7 +1798,7 @@ function openWindow(id){
   const baseH = {showreel:560, portfolio:480, gallery:460, services:540, contact:440, social:340, about:480, shortcuts:420}[id] || 420;
   const offset = (state.openOrder.length % 6) * 26;
   /* keep the title bar below the menu bar and the window above the dock, also on short screens (phones in landscape) */
-  const TOP_MIN = 36, DOCK_RESERVE = 90;
+  const TOP_MIN = 36, DOCK_RESERVE = dockReserve();
   const winW = isMobile ? baseW : Math.min(baseW, window.innerWidth-16);
   const winH = isMobile ? baseH : Math.min(baseH, Math.max(240, window.innerHeight-TOP_MIN-DOCK_RESERVE));
   const left = isMobile? 0 : Math.max(0, Math.min(window.innerWidth-winW-40, 120+offset));
@@ -1876,7 +1889,7 @@ function toggleZoom(id){
     w.prevRect = { left:el.style.left, top:el.style.top, width:el.style.width, height:el.style.height };
     el.style.left='20px'; el.style.top='42px';
     el.style.width = (window.innerWidth-40)+'px';
-    el.style.height = Math.max(240, window.innerHeight-140)+'px';
+    el.style.height = Math.max(240, window.innerHeight-42-dockReserve())+'px';
     w.maximized = true;
   } else {
     Object.assign(el.style, w.prevRect);
@@ -1982,7 +1995,7 @@ function refreshDockFocusRing(){
   const target = id ? document.querySelector(`.dock-item[data-dock="${id}"]`) : null;
   if(!target){ ind.style.opacity = '0'; return; }
   const d = dock.getBoundingClientRect(), r = target.getBoundingClientRect();
-  const pad = r.width > 50 ? 6 : 4;
+  const pad = window.innerWidth > 760 ? 6 : 4;
   const x = r.left - d.left - dock.clientLeft - pad, y = r.top - d.top - dock.clientTop;
   const first = ind.style.opacity !== '1';
   if(first){ ind.classList.add('no-anim'); }
@@ -1992,20 +2005,22 @@ function refreshDockFocusRing(){
   ind.style.opacity = '1';
 }
 window.addEventListener('resize', refreshDockFocusRing);
+/* room kept free for the dock at the bottom (it is lower on short screens, see the DOCK styles) */
+function dockReserve(){ return window.innerHeight <= 480 ? 88 : 104; }
 function fitWindowsToViewport(){
   if(window.innerWidth <= 760) return;           /* phone layout is handled by CSS */
   const vw = window.innerWidth, vh = window.innerHeight;
   Object.values(state.windows).forEach(w=>{
     const el = w.el;
     if(w.maximized){
-      el.style.left='20px'; el.style.top='42px'; el.style.width=(vw-40)+'px'; el.style.height=Math.max(240, vh-140)+'px';
+      el.style.left='20px'; el.style.top='42px'; el.style.width=(vw-40)+'px'; el.style.height=Math.max(240, vh-42-dockReserve())+'px';
       return;
     }
     const wd = Math.min(parseInt(el.style.width)||el.offsetWidth, vw-16);
-    const ht = Math.min(parseInt(el.style.height)||el.offsetHeight, Math.max(240, vh-36-90));
+    const ht = Math.min(parseInt(el.style.height)||el.offsetHeight, Math.max(240, vh-36-dockReserve()));
     el.style.width = wd+'px'; el.style.height = ht+'px';
     el.style.left = Math.max(0, Math.min(parseInt(el.style.left)||0, vw-wd))+'px';
-    el.style.top = Math.max(36, Math.min(parseInt(el.style.top)||0, vh-ht-90))+'px';
+    el.style.top = Math.max(36, Math.min(parseInt(el.style.top)||0, vh-ht-dockReserve()))+'px';
   });
 }
 window.addEventListener('resize', fitWindowsToViewport);
