@@ -96,7 +96,7 @@ var LOCK_SCREEN = 'every-visit';
 [data-wallpaper="cinema"]{ --accent:#f2a154; --accent-dim: rgba(242,161,84,.16); --wp-a:#0c0b0f; --wp-b:#07080b; --wp-c:#241528; }
 [data-wallpaper="portrait"]{ --accent:#4f8ff7; --accent-dim: rgba(79,143,247,.18); --accent-2:#2563eb; }
 [data-wallpaper="lens"]{ --accent:#5b9bf5; --accent-dim: rgba(91,155,245,.16); --accent-2:#1d4ed8; }
-/* the wallpaper is made of layers: light (.wp-back) → its slow glow → the colour of an open film → person (.wp-person) → shade.
+/* the wallpaper is made of layers: light (.wp-back) → its slow glow → the colour of the film card under the mouse → person (.wp-person) → shade.
    The two photo layers drift and follow the mouse by different amounts, which gives the depth. */
 [data-wallpaper="portrait"] #wallpaper{ --wp-back:url("assets/wallpapers/portrait-landscape-light.webp"); --wp-person:url("assets/wallpapers/portrait-landscape-person.webp"); }
 [data-wallpaper="lens"] #wallpaper{ --wp-person:url("assets/wallpapers/lens-landscape.jpg"); }
@@ -377,7 +377,7 @@ button{font-family:inherit;}
 .view-toggle button.active{ background:var(--accent-grad); color:#fff; }
 
 /* ---- Portfolio grid ---- */
-.proj-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:16px; padding:16px; }
+.proj-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 290px),1fr)); gap:18px; padding:18px; }
 .proj-list{ display:flex; flex-direction:column; gap:1px; padding:8px; }
 .proj-card{ border:1px solid var(--hairline); border-radius:11px; overflow:hidden; cursor:pointer; background:var(--surface-2); transition:border-color .15s, transform .15s; animation:cardIn .75s cubic-bezier(.16,1,.3,1) backwards; animation-delay:calc(var(--i, 0) * 60ms + 280ms); }
 @keyframes cardIn{ from{ opacity:0; transform:translateY(24px) scale(.97); } to{ opacity:1; transform:none; } }
@@ -387,52 +387,79 @@ button{font-family:inherit;}
 .proj-poster-title{ position:relative; z-index:1; font-family:var(--font-display); font-size:14px; font-weight:600; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.6); }
 .proj-info{ padding:11px 13px 13px; }
 .proj-cat{ font-size:10.5px; color:var(--accent); margin-bottom:4px; }
-.proj-role{ font-size:11.5px; color:var(--text-3); margin-top:3px; }
+.proj-name{ font-size:14.5px; font-weight:600; }
+.proj-role{ font-size:12px; color:var(--text-3); margin-top:3px; }
 .proj-row{ display:flex; align-items:center; gap:14px; padding:10px 12px; border-radius:8px; cursor:pointer; animation:cardIn .65s cubic-bezier(.16,1,.3,1) backwards; animation-delay:calc(var(--i, 0) * 50ms + 260ms); }
 .proj-row:hover{ background:rgba(255,255,255,.045); }
 .proj-row .swatch{ width:44px; height:30px; border-radius:5px; flex:0 0 auto; }
 .proj-row .rtitle{ font-size:13px; font-weight:600; flex:1; }
 .proj-row .rcat{ font-size:11px; color:var(--text-3); }
 
-/* ---- Project modal ---- */
-.modal-overlay, .modal-leaving{ position:absolute; inset:42px 0 0; overflow:hidden; background:rgba(4,5,7,.72); display:flex; align-items:center; justify-content:center; padding:26px; z-index:20; animation:fadeIn .45s ease; }
+/* ---- Film page: covers the whole screen; the light behind the poster has the film's own colour ---- */
+.modal-overlay, .modal-leaving{ --film:#2b5fae; position:fixed; inset:0; z-index:4500; overflow:hidden; background:#05070c; outline:none; animation:fadeIn .45s ease; }
 @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
-.proj-modal{ width:min(680px,100%); max-height:100%; overflow:auto; background:var(--surface-1); border:1px solid var(--hairline-strong); border-radius:14px; box-shadow:0 40px 90px -20px rgba(0,0,0,.7); animation:panelIn .65s cubic-bezier(.16,1,.3,1); }
-@keyframes panelIn{ from{ opacity:0; transform:scale(.95) translateY(16px); } to{ opacity:1; transform:none; } }
-.pm-hero{ aspect-ratio:var(--r,16/9); position:relative; display:flex; align-items:flex-end; padding:20px; }
-.pm-hero::after{ content:''; position:absolute; inset:0; background:linear-gradient(0deg, rgba(10,11,14,.9), transparent 65%); }
-.pm-hero-play{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px); }
-.pm-title{ position:relative; z-index:1; font-family:var(--font-display); font-size:26px; font-weight:600; text-shadow:0 3px 10px rgba(0,0,0,.6); }
-.pm-close{ position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.2); color:#fff; cursor:pointer; font-size:14px; z-index:2; }
-.pm-body{ padding:22px 24px 26px; }
-.pm-meta{ font-size:12px; color:var(--accent); margin-bottom:14px; }
-.pm-link{ display:inline-block; margin:-8px 0 18px; font-size:13px; font-weight:600; color:var(--accent); text-decoration:none; }
+.fp-bg{ position:absolute; inset:-8%; background:center/cover no-repeat; filter:blur(70px) saturate(1.25); opacity:.3; pointer-events:none; }
+.fp-bg::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, transparent 20%, #05070c 88%); }
+.fp-count, .pm-close{ position:absolute; top:calc(16px + var(--safe-t)); z-index:6; }
+.fp-count{ left:22px; height:42px; }
+.fp-count b{ min-width:0; }
+.pm-close{ right:22px; background:rgba(8,11,18,.62); }
+.proj-modal{ position:relative; height:100%; overflow:auto; overscroll-behavior:contain; padding:calc(74px + var(--safe-t)) 24px calc(56px + var(--safe-b)); animation:panelIn .65s cubic-bezier(.16,1,.3,1); }
+@keyframes panelIn{ from{ opacity:0; transform:translateY(24px); } to{ opacity:1; transform:none; } }
+.pm-hero{ position:relative; width:min(100%, 1120px, calc(64vh * var(--r, 1.7778))); aspect-ratio:var(--r,16/9); margin:0 auto; border-radius:16px; overflow:hidden; cursor:pointer;
+  box-shadow:0 0 0 1px rgba(255,255,255,.1), 0 40px 90px -30px #000, 0 0 150px -20px color-mix(in srgb, var(--film) 65%, transparent); }
+.fp-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px 30px; }
+.fp-head .pm-meta{ margin-bottom:4px; }
+.pm-hero-play{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:50px; padding:0 26px 0 22px; border:0; border-radius:40px; color:#0a0f1c; background:#fff; font:inherit; font-size:15px; font-weight:700; cursor:pointer; box-shadow:0 10px 34px -10px color-mix(in srgb, var(--film) 80%, transparent); transition:transform .25s cubic-bezier(.16,1,.3,1), opacity .25s ease; }
+.pm-hero-play small{ font-size:12.5px; font-weight:500; color:#4a5468; }
+.pm-hero-play:hover, .pm-hero:hover + .pm-body .pm-hero-play{ transform:scale(1.05); }
+.pm-hero-play.nolink{ opacity:.55; }
+.pm-title{ position:absolute; left:24px; bottom:22px; z-index:1; font-family:var(--font-display); font-size:34px; font-weight:600; text-shadow:0 3px 10px rgba(0,0,0,.6); }
+.pm-body{ width:min(100%, 1120px, max(760px, calc(64vh * 1.7778))); margin:34px auto 0; }
+.pm-name{ margin:0; font-family:var(--font-display); font-size:clamp(28px, 4vw, 46px); font-weight:600; line-height:1.15; letter-spacing:-.01em; text-wrap:balance; }
+html[lang="bn"] .pm-name{ font-family:var(--font-ui); }
+.fp-cols{ display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(260px, 1fr); gap:20px 64px; margin-top:22px; }
+.fp-cols .pm-sec-title:first-child{ margin-top:0; }
+.fp-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px; }
+.fp-next{ display:flex; align-items:center; gap:22px; width:100%; margin-top:48px; padding:14px; border-radius:16px; border:1px solid var(--hairline-strong); background:rgba(255,255,255,.035); color:inherit; font:inherit; text-align:left; cursor:pointer; transition:border-color .2s ease, background .2s ease; }
+.fp-next:hover{ border-color:rgba(255,255,255,.4); background:rgba(255,255,255,.07); }
+.fp-next .proj-poster{ flex:0 0 auto; width:min(38%, 230px); border-radius:9px; }
+.fp-next .proj-poster::after{ display:none; }
+.fp-next-l{ font-size:12px; color:var(--text-2); }
+.fp-next-t{ margin:3px 0 2px; font-size:21px; font-weight:700; }
+.fp-next svg{ flex:0 0 auto; width:24px; height:24px; margin:0 14px 0 auto; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s ease; }
+.fp-next:hover svg{ transform:translateX(5px); }
+.fp-next:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+.pm-meta{ font-size:13px; color:color-mix(in srgb, var(--film) 45%, #dfe8fb); margin-bottom:10px; }
+.pm-link{ font-size:13.5px; font-weight:600; color:var(--accent); text-decoration:none; }
 .pm-link:hover,.pm-link:focus-visible{ text-decoration:underline; }
-.pm-name{ font-size:18px; font-weight:700; line-height:1.35; margin:6px 0 8px; }
-.pm-overview{ font-size:13.5px; line-height:1.7; color:#d3d2ce; margin-bottom:20px; }
+.pm-overview{ font-size:16px; line-height:1.75; color:#dcdfe6; margin-bottom:22px; max-width:62ch; }
 .pm-sec-title{ font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-3); margin:20px 0 9px; }
-.pm-notes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
+.pm-notes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; }
 .pm-note{ background:var(--surface-2); border:1px solid var(--hairline); border-radius:9px; padding:10px 12px; }
 .pm-note-label{ font-size:10px; color:var(--text-3); text-transform:uppercase; letter-spacing:.06em; }
 .pm-note-val{ font-size:13px; margin-top:3px; }
 .badge-row{ display:flex; gap:7px; flex-wrap:wrap; }
 .tool-badge{ padding:5px 10px; border-radius:6px; background:var(--accent-dim); color:var(--accent); font-size:11.5px; border:1px solid var(--hairline); }
 .crew-list{ display:flex; flex-direction:column; gap:6px; }
-.crew-row{ display:flex; justify-content:space-between; font-size:13px; padding:7px 0; border-bottom:1px solid var(--hairline); }
-.crew-role{ color:var(--text-3); }
+.crew-row{ display:flex; justify-content:space-between; gap:18px; font-size:13px; line-height:1.5; padding:9px 0; border-bottom:1px solid var(--hairline); }
+.crew-role{ color:var(--text-2); text-align:right; }
 .stills-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .still{ height:70px; border-radius:7px; }
 
 /* opening from a card: the poster itself flies from the card to its place in the sheet (and back on close) */
-.pm-fly{ position:absolute; z-index:3; transform-origin:0 0; border-radius:10px; box-shadow:0 30px 70px -20px rgba(0,0,0,.8); pointer-events:none; will-change:transform; }
+.pm-fly{ position:absolute; z-index:3; transform-origin:0 0; border-radius:16px; box-shadow:0 30px 70px -20px rgba(0,0,0,.8); pointer-events:none; will-change:transform; }
 .modal-overlay:is(.flying, .landed){ animation-name:pmIn; }
 @keyframes pmIn{ from{ background-color:transparent; } }
+.flying :is(.fp-bg, .fp-count, .pm-close){ animation:fadeIn .5s ease; }
+.modal-overlay.next{ animation:none; }
+.modal-leaving :is(.fp-bg, .fp-count, .pm-close){ opacity:0; transition:opacity .25s ease; }
 .flying .pm-hero{ visibility:hidden; }
+@keyframes pmSheet{ from{ opacity:1; } }
 .flying .proj-modal{ animation:pmSheet .3s ease backwards; }
 .flying .pm-body{ animation:pmBody .55s .26s cubic-bezier(.16,1,.3,1) backwards; }
 .landed .proj-modal{ animation:none; }
 @keyframes pmBody{ from{ opacity:0; transform:translateY(18px); } }
-@keyframes pmSheet{ from{ background-color:transparent; border-color:transparent; box-shadow:none; } }
 .modal-leaving{ animation:pmOut .38s ease forwards; pointer-events:none; }
 .modal-leaving .proj-modal{ animation:pmSheetOut .3s cubic-bezier(.5,0,.2,1) forwards; }
 .modal-leaving.flying .proj-modal{ animation:pmSheetOut .16s ease forwards; }
@@ -442,7 +469,7 @@ button{font-family:inherit;}
 .window.film{ box-shadow:var(--shadow-window), 0 0 0 1px color-mix(in srgb, var(--film) 45%, transparent), 0 0 110px -12px color-mix(in srgb, var(--film) 62%, transparent); }
 
 /* ---- Gallery ---- */
-.gal-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; padding:16px; }
+.gal-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%, 280px),1fr)); gap:14px; padding:18px; }
 .gal-tile{ position:relative; aspect-ratio:var(--r,4/5); border-radius:9px; overflow:hidden; cursor:pointer; border:1px solid var(--hairline); transition:transform .15s ease; animation:cardIn .75s cubic-bezier(.16,1,.3,1) backwards; animation-delay:calc(var(--i, 0) * 55ms + 280ms); }
 .gal-tile:hover{ transform:translateY(-3px); }
 .gal-exif{ position:absolute; inset:0; background:linear-gradient(0deg, rgba(0,0,0,.86) 0%, rgba(0,0,0,.15) 55%, transparent 70%); opacity:0; transition:opacity .18s; display:flex; flex-direction:column; justify-content:flex-end; padding:10px; gap:2px; }
@@ -562,16 +589,42 @@ button{font-family:inherit;}
 .social-app, .social-app:hover{ text-decoration:none; color:inherit; }
 
 /* ---- About ---- */
-.about-wrap{ padding:26px 30px; max-width:640px; }
-.about-head{ display:flex; gap:16px; align-items:center; margin-bottom:22px; }
-.about-title{ font-family:var(--font-display); font-size:22px; font-weight:600; }
-.about-sub{ font-size:12px; color:var(--text-3); margin-top:2px; }
-.report-block{ margin-bottom:22px; }
+.about-wrap{ padding:34px 38px 20px; }
+.about-head{ display:flex; gap:34px; align-items:center; }
+.about-photo{ flex:0 0 auto; width:212px; height:auto; aspect-ratio:4/5; object-fit:cover; border-radius:14px; filter:brightness(.9); box-shadow:0 0 0 1px var(--hairline-strong), 0 30px 60px -28px #000, 0 0 90px -20px rgba(56,150,220,.5); }
+.about-intro{ flex:1; min-width:0; }
+.about-role{ font-size:12px; margin-bottom:8px; }
+.about-title{ margin:0; font-family:var(--font-display); font-size:38px; font-weight:600; line-height:1.12; letter-spacing:-.01em; text-wrap:balance; }
+.about-now{ margin:8px 0 12px; font-size:14.5px; font-weight:600; color:#a9c8ff; }
+.about-intro .report-text{ margin:0; max-width:58ch; }
+.about-acts{ display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.about-quote{ margin:32px 0; padding:26px 0; border:solid var(--hairline); border-width:1px 0; font-family:var(--font-display); font-size:20px; font-weight:450; line-height:1.55; color:#e9eefb; text-wrap:pretty; }
+html[lang="bn"] :is(.about-quote, .about-title){ font-family:var(--font-ui); }
+html[lang="bn"] .about-quote{ font-size:17px; }
+.about-cols{ display:flex; flex-wrap:wrap; gap:0 44px; }
+.about-main{ flex:1.6 1 380px; min-width:0; } .about-side{ flex:1 1 260px; min-width:0; }
+.exp{ list-style:none; margin:14px 0 0; padding:0; }
+.exp li{ position:relative; padding:0 0 24px 24px; }
+.exp li::before{ content:''; position:absolute; left:0; top:4px; width:9px; height:9px; border-radius:50%; background:#33405e; }
+.exp li:first-child::before{ background:var(--accent); box-shadow:0 0 0 4px var(--accent-dim); }
+.exp li:not(:last-child)::after{ content:''; position:absolute; left:4px; top:19px; bottom:2px; width:1px; background:var(--hairline-strong); }
+.exp-when{ font-size:12px; color:var(--text-2); }
+.exp-job{ margin-top:3px; font-size:15.5px; font-weight:700; }
+.exp-place{ font-size:13px; color:#a9c8ff; margin-top:1px; }
+.exp-what{ margin-top:6px; font-size:13px; line-height:1.65; color:#c6cad4; max-width:60ch; }
+.award{ display:flex; align-items:center; gap:14px; width:100%; margin-top:10px; padding:10px; border-radius:12px; border:1px solid rgba(255,217,138,.22); background:rgba(255,217,138,.05); color:inherit; font:inherit; text-align:left; cursor:pointer; transition:border-color .2s ease, background .2s ease; }
+.award:hover{ border-color:rgba(255,217,138,.55); background:rgba(255,217,138,.1); }
+.award:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.award-img{ flex:0 0 auto; width:84px; height:62px; border-radius:7px; background:center/cover no-repeat; }
+.award b{ display:block; font-size:13.5px; color:#ffd98a; }
+.award small{ display:block; margin-top:3px; font-size:11.5px; line-height:1.45; color:#c6cad4; }
+.report-block{ margin-bottom:26px; }
 .report-label{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
 .report-label::after{ content:''; flex:1; height:1px; background:var(--hairline); }
 .report-text{ font-size:13.5px; line-height:1.75; color:#d2d1cd; }
-.spec-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.spec-item{ background:var(--surface-2); border:1px solid var(--hairline); border-radius:9px; padding:10px 12px; font-size:12.5px; display:flex; justify-content:space-between; }
+
+.spec-item{ display:flex; justify-content:space-between; gap:14px; padding:9px 0; font-size:12.5px; border-bottom:1px solid var(--hairline); }
+.spec-item span:first-child{ color:var(--text-2); }
 .spec-item span:last-child{ color:var(--text-2); }
 .disc-row{ display:flex; gap:8px; flex-wrap:wrap; }
 
@@ -627,10 +680,22 @@ button{font-family:inherit;}
   .contact-id{ padding:18px; }
   .contact-form{ padding:20px 18px; }
   .f-row2{ grid-template-columns:1fr; }
-  .about-wrap{ padding:20px 18px; }
-  .spec-grid{ grid-template-columns:1fr; }
+  .about-wrap{ padding:22px 18px 10px; }
+  .about-head{ flex-direction:column; align-items:flex-start; gap:20px; }
+  .about-photo{ width:148px; }
+  .about-title{ font-size:31px; }
+  .about-quote{ font-size:17.5px; margin:26px 0; padding:22px 0; }
   .social-grid{ padding:16px; }
-  .modal-overlay, .modal-leaving{ top:48px; padding:10px; }
+  .proj-modal{ padding:calc(66px + var(--safe-t)) 14px calc(36px + var(--safe-b)); }
+  .fp-count{ left:16px; } .fp-count, .pm-close{ top:calc(12px + var(--safe-t)); } .pm-close{ right:14px; }
+  .pm-hero{ border-radius:12px; }
+  .pm-hero-play{ width:100%; }
+  .pm-body{ margin-top:24px; }
+  .fp-cols{ grid-template-columns:minmax(0,1fr); gap:28px; margin-top:16px; }
+  .pm-overview{ font-size:15px; }
+  .fp-next{ gap:14px; padding:10px; margin-top:34px; }
+  .fp-next-t{ font-size:16px; }
+  .fp-next svg{ margin-right:6px; }
   .cmdk-overlay{ padding-top:9vh; }
   #dock-wrap{ gap:8px; bottom:calc(12px + var(--safe-b)); padding-bottom:0; }
   #dock{ gap:2px; padding:6px; }
@@ -671,14 +736,9 @@ button{font-family:inherit;}
 .masonry > *{ align-self:start; }
 /* reels / vertical videos: narrower, portrait poster */
 .proj-card.vert .proj-poster{ width:min(calc(100% - 20px), calc(300px * var(--r))); margin:10px auto 0; border-radius:9px; }
-.pm-hero.vert{ width:min(calc(100% - 36px), calc(min(62vh,440px) * var(--r))); margin:18px auto 0; border-radius:14px; overflow:hidden; }
 .pm-video{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; z-index:4; }
-.pm-hero.playing{ padding:0; }
-.pm-hero.playing::after, .pm-hero.playing .pm-title, .pm-hero.playing .pm-hero-play{ display:none; }
-.pm-close{ z-index:6 !important; }
-.pm-hero-play{ z-index:3; cursor:pointer; transition:transform .25s cubic-bezier(.16,1,.3,1), background .2s ease; }
-.pm-hero-play:hover{ transform:translate(-50%,-50%) scale(1.1); background:rgba(255,255,255,.26); }
-.pm-hero-play.nolink{ opacity:.55; }
+.pm-hero.playing::after, .pm-hero.playing .pm-title{ display:none; }
+.pm-hero.playing + .pm-body .pm-hero-play{ opacity:0; visibility:hidden; }
 .gal-tile.has-img::before, .lb-img.has-img::before{ display:none; }
 .avatar-photo{ background-size:cover; background-position:center 18%; background-repeat:no-repeat; color:transparent; }
 .avail-badge.busy{ background:rgba(242,161,84,.12); color:#f2b878; border-color:rgba(242,161,84,.28); }
@@ -800,13 +860,12 @@ button{font-family:inherit;}
 .cv-btn:hover{ border-color:var(--accent); background:rgba(255,255,255,.08); }
 .cv-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .cv-btn svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.about-head .about-cv{ margin-left:auto; flex:0 0 auto; }
+
 /* ---- Services window ---- */
 .svc-wrap{ padding:24px 26px 28px; }
 .svc-kicker{ font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); }
 .svc-title{ font-size:22px; font-weight:700; margin:4px 0 18px; letter-spacing:-.01em; }
-.svc-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; }
-.svc-grid > :last-child:nth-child(odd){ grid-column:1 / -1; }   /* an odd last card fills its row */
+.svc-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px; }
 .svc-card{ padding:16px; border-radius:12px; background:var(--surface-2); border:1px solid var(--hairline); transition:border-color .2s ease, transform .2s ease; animation:svcIn .6s cubic-bezier(.16,1,.3,1) calc(var(--i) * 70ms) backwards; }
 .svc-card:hover{ border-color:rgba(79,143,247,.45); transform:translateY(-2px); }
 @keyframes svcIn{ from{ opacity:0; transform:translateY(10px); } }
@@ -839,7 +898,6 @@ button{font-family:inherit;}
   .svc-grid, .tst-grid{ grid-template-columns:1fr; }
   .svc-steps{ grid-template-columns:1fr 1fr; }
   .svc-title{ font-size:19px; }
-  .about-head{ flex-wrap:wrap; }
 }
 @media (prefers-reduced-motion: reduce){ .svc-card{ animation:none; } }
 
@@ -978,7 +1036,7 @@ html.lock-on body{ overflow:hidden; }
 /* Bangla: Hind Siliguri behind the Latin fonts, and no letter spacing (it pulls joined letters apart) */
 html[lang="bn"]{ --font-ui:'Inter','Hind Siliguri','Nirmala UI',sans-serif; --font-display:'Fraunces','Hind Siliguri','Nirmala UI',serif; }
 html[lang="bn"] .lb-meta-title{ font-family:var(--font-ui); }
-html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay) *{ letter-spacing:0 !important; }
+html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay, .modal-overlay) *{ letter-spacing:0 !important; }
 @media (max-width:760px){ .mb-lang{ height:30px; } }
 @media (max-width:360px){ .mb-lang{ padding:0 4px; min-width:0; } #menubar .mb-item{ padding:0 5px; } #menubar .mb-icon-btn{ width:26px; } }
 </style>
@@ -1367,7 +1425,24 @@ const SITE = {
   about:{
     philosophy:'I treat editing as the last act of writing — a way of finding rhythm, withholding just enough, and letting a cut breathe. Every project starts with the question of what the audience should feel one second before they understand why.',
     workflow:"Assembly and fine cut in Premiere Pro or DaVinci Resolve, color finished in Resolve's color page, and audio finished in tandem with sound designers before final master.",
-    disciplines:['Editorial','Color Grading','Sound Design','Cinematography'],
+    photo:'assets/about-portrait.webp',   // the portrait from the CV, cropped
+    now:'Media Executive at As-Sunnah Foundation',
+    profile:'Filmmaker and video editor with two years of experience. I can take a short film from pre-production to the final export: planning, camera, edit and colour. I also work freelance as a cinematographer.',
+    // same facts as in the CV (tools/cv/cv.html): change both together. [period, job, place, what]
+    experience:[
+      ['Oct 2026 – now','Media Executive','As-Sunnah Foundation','Film, edit and colour grade video for the foundation\'s digital platforms: short films, social media, events and programmes. Made permanent after six months as Junior Video Editor.'],
+      ['Apr – Sep 2026','Junior Video Editor','As-Sunnah Foundation','Edited and produced video for digital platforms and social media. Worked on short films, event photography and programme coverage.'],
+      ['Nov 2025 – Mar 2026','Intern','As-Sunnah Skill Development Institute','Assisted in directing video shoots and managed production tasks on set. Trained in camera operation, shot composition and story-led editing.'],
+      ['Freelance','Cinematographer','','Camera work for freelance clients.'],
+    ],
+    // photo: an id from galleryData below; the card opens that photo
+    awards:[
+      { photo:'g13', title:'Muted Reality', text:'One of 15 selected in the Nordic embassies\' press freedom photo competition, May 2026' },
+      { photo:'g14', title:'Silent Thunder Signal', text:'Top 25, JMC Media Buzz National Photography Contest 2026' },
+    ],
+    skills:['Video Editing','Cinematography','Color Grading','Film Direction','Photography'],
+    software:['DaVinci Resolve','Premiere Pro','After Effects'],
+    languages:[['Bangla','Native'],['English','Good']],
     gear:[['Cinema Cameras','Sony FX3 / FX30'],['Mirrorless','Sony a7 IV / a7C'],['Photography','Canon R5'],['Based In','Dhaka, Bangladesh']]
   }
 };
@@ -1602,7 +1677,7 @@ const BN = {
   'Contest Selected':'প্রতিযোগিতায় নির্বাচিত','Conceptual':'কনসেপচুয়াল','Fine Art':'ফাইন আর্ট','Street':'স্ট্রিট','Documentary':'ডকুমেন্টারি','★ Selected':'★ নির্বাচিত',
   /* projects */
   'Grid view':'গ্রিড আকারে','List view':'তালিকা আকারে','This project was not found':'এই কাজটি পাওয়া যায়নি','This photo was not found':'এই ছবিটি পাওয়া যায়নি',
-  'Search projects…':'প্রজেক্ট খুঁজুন…','Search frames…':'ছবি খুঁজুন…','Search projects':'প্রজেক্ট খুঁজুন','Search frames':'ছবি খুঁজুন','Technical Notes':'টেকনিক্যাল তথ্য','Post-Production Suite':'সফটওয়্যার','Crew':'যারা কাজ করেছেন','Production Stills':'শুটিংয়ের ছবি','Case Study':'কাজের গল্প','The brief':'চাহিদা','The approach':'যেভাবে করেছি','The result':'ফলাফল',
+  'Search projects…':'প্রজেক্ট খুঁজুন…','Search frames…':'ছবি খুঁজুন…','Search projects':'প্রজেক্ট খুঁজুন','Search frames':'ছবি খুঁজুন','Post-Production Suite':'সফটওয়্যার','Crew':'যারা কাজ করেছেন','Production Stills':'শুটিংয়ের ছবি','Case Study':'কাজের গল্প','The brief':'চাহিদা','The approach':'যেভাবে করেছি','The result':'ফলাফল',
   'Before':'আগে','After':'পরে','Colour Grade · Before / After':'কালার গ্রেড: আগে / পরে','Play project video':'ভিডিও চালান',
   'Copy link to this project':'এই কাজের লিংক কপি করুন','Copy link to this photo':'এই ছবির লিংক কপি করুন','Link copied':'লিংক কপি হয়েছে','See the post on Facebook ↗':'ফেসবুক পোস্টটি দেখুন ↗','Video link not added yet':'ভিডিওর লিংক এখনো যোগ করা হয়নি',
   'Filmmaker, from pre-production to final edit':'নির্মাতা, প্রি-প্রোডাকশন থেকে শেষ এডিট পর্যন্ত','Producer & Editor':'প্রযোজক ও এডিটর','Solo project: story, camera, acting & edit':'একক প্রজেক্ট: গল্প, ক্যামেরা, অভিনয় ও এডিট','Story, camera, acting & edit':'গল্প, ক্যামেরা, অভিনয় ও এডিট',
@@ -1614,7 +1689,7 @@ const BN = {
   'copy':'কপি','copied ✓':'কপি হয়েছে ✓','press Ctrl+C':'Ctrl+C চাপুন','Name':'নাম','Email':'ইমেইল','Subject / Scope':'বিষয়','Message':'মেসেজ','Your name':'আপনার নাম','e.g. Short documentary, 6 min':'যেমন: ৬ মিনিটের ডকুমেন্টারি','Tell me about the project, timeline, and budget range…':'কাজটা কী, কবে লাগবে আর বাজেট কেমন, লিখুন…',
   'Send Message':'মেসেজ পাঠান','Sending…':'পাঠানো হচ্ছে…','Message sent':'মেসেজ পাঠানো হয়েছে','Please fill in your name, email and message':'নাম, ইমেইল আর মেসেজ লিখুন','Please enter a valid email address':'সঠিক ইমেইল ঠিকানা লিখুন',
   /* services */
-  'What I can do for your project':'আপনার প্রজেক্টে যা করতে পারি','Color Grading':'কালার গ্রেডিং','Sound Design':'সাউন্ড ডিজাইন','Editorial':'এডিটিং',
+  'What I can do for your project':'আপনার প্রজেক্টে যা করতে পারি','Color Grading':'কালার গ্রেডিং','Sound Design':'সাউন্ড ডিজাইন',
   'Story-first cuts for short films, documentaries, brand films and social content, from first assembly to final delivery.':'শর্ট ফিল্ম, ডকুমেন্টারি, ব্র্যান্ড ফিল্ম আর সোশ্যাল কনটেন্টের এডিট, যেখানে গল্পটাই আগে। প্রথম অ্যাসেম্বলি থেকে শেষ ডেলিভারি পর্যন্ত।',
   'A consistent, cinematic look across every shot, graded in DaVinci Resolve for web, broadcast or cinema.':'প্রতিটি শটে একই রকম সিনেমাটিক লুক। ওয়েব, টিভি বা সিনেমার জন্য DaVinci Resolve-এ গ্রেড করা।',
   "Shooting with an editor's eye: coverage planned for the cut, light shaped for the grade.":'এডিটরের চোখ দিয়ে শুট করি: এডিটের কথা ভেবে শট, গ্রেডের কথা ভেবে আলো।',
@@ -1623,7 +1698,18 @@ const BN = {
   'We talk about the story, the audience, the length and the deadline.':'গল্প, দর্শক, দৈর্ঘ্য আর সময়সীমা নিয়ে কথা বলি।','You get a rough cut to react to, usually within the first week.':'সাধারণত প্রথম সপ্তাহের মধ্যেই একটা রাফ কাট পান, দেখে মতামত দেন।','Two rounds of changes are included, with clear notes on a timeline.':'দুই দফা সংশোধন সাথেই থাকে, টাইমলাইনে পরিষ্কার নোটসহ।','Final files in every format you need, colour graded and mixed.':'যে যে ফরম্যাট দরকার, কালার আর সাউন্ড শেষ করা ফাইল।',
   'What clients say':'ক্লায়েন্টরা যা বলেন','Have a project in mind?':'মাথায় কোনো প্রজেক্ট আছে?','Start a project':'কাজ শুরু করুন',
   /* about */
-  'System Report · Creative Profile':'সৃজনশীল প্রোফাইল','System Report':'প্রোফাইল','Download CV':'সিভি ডাউনলোড','Philosophy':'ভাবনা','Core Disciplines':'মূল কাজ','Post-Production Workflow':'পোস্ট-প্রোডাকশনের ধাপ','Hardware':'ক্যামেরা','Cinema Cameras':'সিনেমা ক্যামেরা','Mirrorless':'মিররলেস','Photography':'ফটোগ্রাফি','Based In':'অবস্থান','Dhaka, Bangladesh':'ঢাকা, বাংলাদেশ',
+  'Profile':'প্রোফাইল','Media Executive at As-Sunnah Foundation':'মিডিয়া এক্সিকিউটিভ, আস-সুন্নাহ ফাউন্ডেশন',
+  'Filmmaker and video editor with two years of experience. I can take a short film from pre-production to the final export: planning, camera, edit and colour. I also work freelance as a cinematographer.':'দুই বছরের অভিজ্ঞ চলচ্চিত্র নির্মাতা ও ভিডিও এডিটর। একটা শর্ট ফিল্ম প্রি-প্রোডাকশন থেকে শেষ এক্সপোর্ট পর্যন্ত নিয়ে যেতে পারি: পরিকল্পনা, ক্যামেরা, এডিট ও কালার। ফ্রিল্যান্স সিনেমাটোগ্রাফার হিসেবেও কাজ করি।',
+  'Experience':'অভিজ্ঞতা','Oct 2026 – now':'অক্টোবর ২০২৬ – বর্তমান','Apr – Sep 2026':'এপ্রিল – সেপ্টেম্বর ২০২৬','Nov 2025 – Mar 2026':'নভেম্বর ২০২৫ – মার্চ ২০২৬','Freelance':'ফ্রিল্যান্স',
+  'Media Executive':'মিডিয়া এক্সিকিউটিভ','Junior Video Editor':'জুনিয়র ভিডিও এডিটর','Intern':'ইন্টার্ন','Cinematographer':'সিনেমাটোগ্রাফার','As-Sunnah Foundation':'আস-সুন্নাহ ফাউন্ডেশন','As-Sunnah Skill Development Institute':'আস-সুন্নাহ স্কিল ডেভেলপমেন্ট ইনস্টিটিউট',
+  "Film, edit and colour grade video for the foundation's digital platforms: short films, social media, events and programmes. Made permanent after six months as Junior Video Editor.":'ফাউন্ডেশনের ডিজিটাল প্ল্যাটফর্মের জন্য ভিডিও শুট, এডিট ও কালার গ্রেড করি: শর্ট ফিল্ম, সোশ্যাল মিডিয়া, ইভেন্ট ও প্রোগ্রাম। ছয় মাস জুনিয়র ভিডিও এডিটর থাকার পর চাকরি স্থায়ী হয়।',
+  'Edited and produced video for digital platforms and social media. Worked on short films, event photography and programme coverage.':'ডিজিটাল প্ল্যাটফর্ম ও সোশ্যাল মিডিয়ার জন্য ভিডিও তৈরি ও এডিট করেছি। শর্ট ফিল্ম, ইভেন্টের ছবি আর প্রোগ্রাম কভারেজে কাজ করেছি।',
+  'Assisted in directing video shoots and managed production tasks on set. Trained in camera operation, shot composition and story-led editing.':'ভিডিও শুটের পরিচালনায় সহকারী ছিলাম, সেটে প্রোডাকশনের কাজ সামলেছি। ক্যামেরা চালানো, শট কম্পোজিশন আর গল্পনির্ভর এডিটিং শিখেছি।',
+  'Camera work for freelance clients.':'ফ্রিল্যান্স ক্লায়েন্টদের জন্য ক্যামেরার কাজ।',
+  'Awards':'পুরস্কার',"One of 15 selected in the Nordic embassies' press freedom photo competition, May 2026":'নর্ডিক দূতাবাসগুলোর সংবাদমাধ্যমের স্বাধীনতা বিষয়ক ফটো প্রতিযোগিতায় নির্বাচিত ১৫টি ছবির একটি, মে ২০২৬','Top 25, JMC Media Buzz National Photography Contest 2026':'সেরা ২৫, জেএমসি মিডিয়া বাজ জাতীয় ফটোগ্রাফি প্রতিযোগিতা ২০২৬',
+  'Skills':'দক্ষতা','Software':'সফটওয়্যার','Film Direction':'চলচ্চিত্র পরিচালনা','Languages':'ভাষা','English':'ইংরেজি','Native':'মাতৃভাষা','Good':'ভালো',
+  'Next film':'পরের ফিল্ম','Play film':'ফিল্ম দেখুন','Details':'তথ্য',
+ 'Download CV':'সিভি ডাউনলোড','Post-Production Workflow':'পোস্ট-প্রোডাকশনের ধাপ','Hardware':'ক্যামেরা','Cinema Cameras':'সিনেমা ক্যামেরা','Mirrorless':'মিররলেস','Photography':'ফটোগ্রাফি','Based In':'অবস্থান','Dhaka, Bangladesh':'ঢাকা, বাংলাদেশ',
   /* showreel */
   'Showreel coming soon':'শোরিল আসছে','Browse all projects':'সব প্রজেক্ট দেখুন','Work with me':'আমার সাথে কাজ করুন','Featured in this reel':'এই রিলে যা আছে','Play showreel':'শোরিল চালান','Showreel 2026':'শোরিল ২০২৬','2026':'২০২৬',
   /* search, shortcuts */
@@ -1792,7 +1878,7 @@ const calmMotion = window.matchMedia ? matchMedia('(prefers-reduced-motion: redu
   document.addEventListener('touchstart', finger, quiet); document.addEventListener('touchmove', finger, quiet);
   document.addEventListener('touchend', ()=> setTimeout(centre, 500), quiet);
 })();
-/* while a film is open, the light behind the person and the window's edge take the colour of its poster */
+/* the main colour of a film's poster: the light on its page, and on the desktop while the mouse is on its card */
 const FILM_COLOR = {};
 function posterColor(src){
   return FILM_COLOR[src] || (FILM_COLOR[src] = new Promise(done=>{
@@ -1808,17 +1894,11 @@ function posterColor(src){
     im.onerror = ()=> done(''); im.src = src;
   }));
 }
-function syncFilmLight(){
-  const m = document.querySelector('.modal-overlay'), wp = document.getElementById('wallpaper'), w = state.windows.portfolio;
-  const p = m && w && !w.minimized && portfolioData.find(x=> x.id === m.dataset.pid);
-  if(w) w.el.classList.toggle('film', false);
-  if(!p || !p.thumb){ wp.classList.remove('film'); return; }
-  posterColor(p.thumb).then(c=>{
-    const now = document.querySelector('.modal-overlay');
-    if(!c || now !== m || !state.windows.portfolio || state.windows.portfolio.minimized) return;
-    wp.style.setProperty('--film', c); wp.classList.add('film');
-    w.el.style.setProperty('--film', c); w.el.classList.add('film');
-  });
+function filmLight(p){
+  const wp = document.getElementById('wallpaper'), w = state.windows.portfolio, els = [wp, w && w.el].filter(Boolean);
+  filmLight.on = p;
+  if(!p || !p.thumb){ els.forEach(e=> e.classList.remove('film')); return; }
+  posterColor(p.thumb).then(c=>{ if(c && filmLight.on === p) els.forEach(e=>{ e.style.setProperty('--film', c); e.classList.add('film'); }); });
 }
 
 /* ============================= MENU BAR DROPDOWNS ============================= */
@@ -1891,7 +1971,8 @@ function aimAtIcon(el, left, top){
 /* remember which dock button or desktop folder the click came from (runs before the click opens anything) */
 document.addEventListener('click', e=>{ openWindow.from = e.target.closest && e.target.closest('.dock-item[data-open], .folder[data-open]'); setTimeout(()=>{ openWindow.from = null; }, 0); }, true);
 function openWindow(id){
-  if(lightboxOpen()) closeLightbox();   /* opened from the search box or a shortcut: the photo must not cover it */
+  if(lightboxOpen()) closeLightbox();   /* opened from the search box or a shortcut: a photo or film must not cover it */
+  closeProject();
   bounceDockIcon(id);
   if(state.windows[id] && !state.windows[id].closed){
     if(state.windows[id].minimized) restoreWindow(id);
@@ -1903,15 +1984,14 @@ function openWindow(id){
   el.dataset.win = id;
   el.tabIndex = -1; el.setAttribute('role','dialog'); el.setAttribute('aria-label', WIN_TITLES[id] || id);
   const isMobile = window.innerWidth <= 760;
-  const baseW = {showreel:760, portfolio:640, gallery:620, services:700, contact:600, social:520, about:560, shortcuts:460}[id] || 560;
-  const baseH = {showreel:560, portfolio:480, gallery:460, services:540, contact:520, social:340, about:480, shortcuts:420}[id] || 420;
-  const offset = (state.openOrder.length % 6) * 26;
+  const [baseW, baseH] = { showreel:[940,720], portfolio:[1120,600], gallery:[1120,720], services:[980,720], contact:[820,560], social:[620,360], about:[1000,740], shortcuts:[520,440] }[id] || [640,480];
+  const offset = (state.openOrder.length % 5) * 24;   /* each next window a little lower and to the right, so the ones behind stay reachable */
   /* keep the title bar below the menu bar and the window above the dock, also on short screens (phones in landscape) */
   const TOP_MIN = 36, DOCK_RESERVE = dockReserve();
-  const winW = isMobile ? baseW : Math.min(baseW, window.innerWidth-16);
-  const winH = isMobile ? baseH : Math.min(baseH, Math.max(240, window.innerHeight-TOP_MIN-DOCK_RESERVE));
-  const left = isMobile? 0 : Math.max(0, Math.min(window.innerWidth-winW-40, 120+offset));
-  const top = isMobile? 0 : Math.max(TOP_MIN, Math.min(window.innerHeight-winH-DOCK_RESERVE, 70+offset));
+  const winW = isMobile ? baseW : Math.min(baseW, window.innerWidth - (window.innerWidth > 1000 ? 236 : 16));   /* keeps the desktop folders free */
+  const winH = isMobile ? baseH : Math.min(baseH, Math.max(240, window.innerHeight-TOP_MIN-DOCK_RESERVE-8));
+  const left = isMobile? 0 : Math.max(0, Math.min(window.innerWidth-winW-8, Math.round((window.innerWidth-winW)/2)+offset));
+  const top = isMobile? 0 : Math.max(TOP_MIN, Math.min(window.innerHeight-winH-DOCK_RESERVE, Math.round((TOP_MIN+window.innerHeight-DOCK_RESERVE-winH)/2)+offset));
   el.style.width = winW+'px'; el.style.height = winH+'px';
   el.style.left = left+'px'; el.style.top = top+'px';
   const _di = document.querySelector(`.dock-item[data-dock="${id}"]`);
@@ -1944,6 +2024,7 @@ function openWindow(id){
 function closeWindow(id){
   const w = state.windows[id];
   if(!w) return;
+  if(id === 'portfolio') closeProject();
   pauseVideos(w.el);   /* silence it now, not after the close animation */
   w.closed = true;
   delete state.windows[id];
@@ -1970,6 +2051,7 @@ function goHome(){
 
 function minimizeWindow(id){
   const w = state.windows[id]; if(!w) return;
+  if(id === 'portfolio') closeProject();
   pauseVideos(w.el);
   const _d = document.querySelector(`.dock-item[data-dock="${id}"]`);
   if(_d){ const r = _d.getBoundingClientRect(), wr = w.el.getBoundingClientRect(); w.el.style.transformOrigin = `${r.left + r.width/2 - wr.left}px ${r.top + r.height/2 - wr.top}px`; }
@@ -2085,7 +2167,7 @@ function bindWindowChrome(el, id){
 
 function updateDockRunning(){
   document.getElementById('wallpaper').classList.toggle('still', innerWidth <= 760 && Object.values(state.windows).some(w=> !w.closed && !w.minimized));
-  syncFilmLight();
+  if(!state.windows.portfolio || state.windows.portfolio.minimized) filmLight(null);
   document.querySelectorAll('.dock-item[data-dock]').forEach(d=>{
     const id = d.dataset.dock;
     const w = state.windows[id];
@@ -2234,7 +2316,7 @@ function filteredProjects(){
   });
 }
 function renderPortResults(){
-  const results = filteredProjects();
+  const results = filteredProjects(); filmLight(null);
   const container = document.getElementById('portResults');
   if(!container) return;
   if(results.length===0){ container.innerHTML = `<div class="cmdk-empty">No projects match “${esc(state.portfolio.q)}”.</div>`; return; }
@@ -2242,7 +2324,7 @@ function renderPortResults(){
     container.innerHTML = `<div class="proj-grid masonry">${results.map((p,i)=>{ const r = projRatio(p); return `
       <div class="proj-card${r<1?' vert':''}" data-proj="${p.id}" style="--i:${i}; --r:${r}">
         <div class="proj-poster" style="background:${pGrad(p)}">${p.titleOnCover ? '' : `<div class="proj-poster-title">${p.title}</div>`}</div>
-        <div class="proj-info"><div class="proj-cat">${p.cat.toUpperCase()}</div><div style="font-size:12.5px;font-weight:600;">${p.title}</div><div class="proj-role">${p.role}</div></div>
+        <div class="proj-info"><div class="proj-cat">${p.cat.toUpperCase()}</div><div class="proj-name">${p.title}</div><div class="proj-role">${p.role}</div></div>
       </div>`; }).join('')}</div>`;
     const pgrid = container.querySelector('.proj-grid');
     layoutMasonry(pgrid);
@@ -2259,7 +2341,11 @@ function renderPortResults(){
         <div class="rcat">${p.cat}</div>
       </div>`).join('')}</div>`;
   }
-  container.querySelectorAll('[data-proj]').forEach(el=> el.addEventListener('click', ()=> openProjectModal(el.dataset.proj, el)));
+  container.querySelectorAll('[data-proj]').forEach(el=>{
+    el.addEventListener('click', ()=> openProjectModal(el.dataset.proj, el));
+    el.addEventListener('pointerenter', e=>{ if(e.pointerType === 'mouse') filmLight(portfolioData.find(p=> p.id === el.dataset.proj)); });
+    el.addEventListener('pointerleave', ()=> filmLight(null));
+  });
   a11yIndex(container);
 }
 function bindPortfolioEvents(root){
@@ -2317,92 +2403,125 @@ document.addEventListener('click', e=>{
   if(go) openWindow(go.dataset.goWin);
 });
 
-/* fly a copy of the poster between the card and the sheet; done() runs when it lands */
-function flyPoster(overlay, card, back, done){
-  const from = card && card.isConnected && card.querySelector('.proj-poster'), hero = overlay.querySelector('.pm-hero');
-  if(!from || !hero || calmMotion.matches || !overlay.animate) return false;
-  const o = overlay.getBoundingClientRect(), a = from.getBoundingClientRect(), b = hero.getBoundingClientRect();
-  if(!a.width || !b.width || a.bottom < o.top || a.top > o.bottom || b.bottom < o.top) return false;
+/* where a card's poster is on the screen (null when it is scrolled out of its window) */
+function posterRect(card){
+  const po = card && card.isConnected && card.querySelector('.proj-poster'); if(!po) return null;
+  const a = po.getBoundingClientRect(), box = card.closest('.win-body, .proj-modal').getBoundingClientRect();
+  return a.width && a.bottom > box.top && a.top < box.bottom ? a : null;
+}
+/* fly a copy of the poster between that place (a) and the film page; done() runs when it lands */
+function flyPoster(overlay, a, back, done){
+  const hero = overlay.querySelector('.pm-hero');
+  if(!a || !hero || calmMotion.matches || !overlay.animate) return false;
+  const b = hero.getBoundingClientRect();
+  if(!b.width || b.bottom < 60) return false;
   const fly = document.createElement('div'); fly.className = 'pm-fly'; fly.style.background = hero.style.background;
-  Object.assign(fly.style, { left:(b.left-o.left)+'px', top:(b.top-o.top)+'px', width:b.width+'px', height:b.height+'px' });
+  Object.assign(fly.style, { left:b.left+'px', top:b.top+'px', width:b.width+'px', height:b.height+'px' });
   overlay.classList.add('flying'); overlay.appendChild(fly);
   const small = `translate(${a.left-b.left}px, ${a.top-b.top}px) scale(${a.width/b.width}, ${a.height/b.height})`;
   const an = fly.animate(back ? [{ transform:'none' }, { transform:small }] : [{ transform:small }, { transform:'none' }],
-    { duration: back ? 380 : 620, easing: back ? 'cubic-bezier(.4,0,.1,1)' : 'cubic-bezier(.2,.9,.2,1)', fill:'both' });
+    { duration: back ? 400 : 680, easing: back ? 'cubic-bezier(.4,0,.1,1)' : 'cubic-bezier(.2,.9,.2,1)', fill:'both' });
   an.onfinish = ()=>{ done && done(); if(!back){ overlay.classList.remove('flying'); overlay.classList.add('landed'); fly.remove(); } };
   return true;
 }
 function closeProject(){
-  const m = document.querySelector('.modal-overlay'); if(!m) return;
-  const card = document.querySelector(`#portResults .proj-card[data-proj="${m.dataset.pid}"]`);
+  const m = filmPage(); if(!m) return;
+  const card = document.querySelector(`#portResults [data-proj="${m.dataset.pid}"]`);
   m.querySelectorAll('.pm-fly').forEach(f=> f.remove()); m.classList.remove('flying');
   pauseVideos(m);
   const playing = m.querySelector('.pm-hero.playing');
   m.className = 'modal-leaving'; m.setAttribute('aria-hidden','true');
   const gone = ()=> m.remove();
   if(calmMotion.matches) gone();
-  else if(playing || !flyPoster(m, card, true, gone)) setTimeout(gone, 300);
+  else if(playing || !flyPoster(m, posterRect(card), true, gone)) setTimeout(gone, 340);
   if(card && usingKeyboard) card.focus({ preventScroll:true });
-  syncHash(); syncFilmLight();
+  syncHash();
 }
-function openProjectModal(pid, card){
-  const p = portfolioData.find(x=>x.id===pid);
+/* from: the card (or the "next film" button) that was clicked; its poster flies to the top of the page */
+function openProjectModal(pid, from){
+  const n = portfolioData.findIndex(x=> x.id===pid), p = portfolioData[n];
   if(!p || !state.windows.portfolio) return;
-  document.querySelectorAll('.modal-overlay').forEach(m=> m.remove());
-  const activeWin = state.windows.portfolio.el;
+  const start = posterRect(from), before = filmPage();
+  if(before){ pauseVideos(before); before.remove(); }
+  const next = portfolioData.length > 1 ? portfolioData[(n+1) % portfolioData.length] : null, two = x=> String(x).padStart(2,'0');
   const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay'; overlay.dataset.pid = p.id;
+  overlay.className = 'modal-overlay' + (before ? ' next' : ''); overlay.dataset.pid = p.id; overlay.tabIndex = -1;
+  overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true'); overlay.setAttribute('aria-label', p.title);
   const _notes  = Object.entries(p.notes || {});
   const _tools  = Array.isArray(p.tools)  ? p.tools  : [];
   const _crew   = Array.isArray(p.crew)   ? p.crew   : [];
   const _stills = Array.isArray(p.stills) ? p.stills : [];
+  const time = (p.notes || {}).Runtime;
   overlay.innerHTML = `
-    <div class="proj-modal" role="dialog" aria-modal="true" aria-label="${esc(p.title)}">
+    <div class="fp-bg" style="background-image:${p.thumb ? `url('${String(p.thumb).replace(/'/g,'%27')}')` : pGrad(p)}"></div>
+    <div class="proj-modal">
+      <div class="fp-count lb-count"><b>${two(n+1)}</b><i></i><span>${two(portfolioData.length)}</span></div>
       <div class="pm-hero${projRatio(p)<1?' vert':''}" style="background:${pGrad(p)}; --r:${projRatio(p)}">
-        <button class="pm-close" data-close aria-label="Close">✕</button>
-        <div class="pm-hero-play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div>
         ${p.titleOnCover ? '' : `<div class="pm-title">${esc(p.title)}</div>`}
       </div>
       <div class="pm-body">
-        <div class="pm-meta">${esc(String(p.cat||'').toUpperCase())}${p.role ? ' · ' + esc(p.role) : ''}</div>
-        ${p.titleOnCover ? `<div class="pm-name">${esc(p.title)}</div>` : ''}
-        <div class="pm-overview">${esc(p.overview || '')}</div>
-        <button class="pm-share" type="button">${LINK_ICON}<span>Copy link to this project</span></button>
-        ${p.link ? `<br><a class="pm-link" href="${esc(p.link.url)}" target="_blank" rel="noopener">${esc(p.link.text)} ↗</a>` : ''}
-        ${p.story ? caseStudyHTML(p.story) : ''}
-        ${p.grade && p.grade.after ? gradeHTML(p.grade) : ''}
-        ${_notes.length ? `
-        <div class="pm-sec-title">Technical Notes</div>
-        <div class="pm-notes">${_notes.map(([k,v])=>`<div class="pm-note"><div class="pm-note-label">${esc(k)}</div><div class="pm-note-val">${esc(v)}</div></div>`).join('')}</div>` : ''}
-        ${_tools.length ? `
-        <div class="pm-sec-title">Post-Production Suite</div>
-        <div class="badge-row">${_tools.map(t=>`<div class="tool-badge">${esc(t)}</div>`).join('')}</div>` : ''}
-        ${_crew.length ? `
-        <div class="pm-sec-title">Crew</div>
-        <div class="crew-list">${_crew.map(([role,name])=>`<div class="crew-row"><span>${esc(name)}</span><span class="crew-role">${esc(role)}</span></div>`).join('')}</div>` : ''}
-        ${_stills.length ? `
-        <div class="pm-sec-title">Production Stills</div>
-        <div class="stills-row">${_stills.map(src=>`<div class="still" style="background:${bgLayers(src, posterGrad('#22345c'))}"></div>`).join('')}</div>` : ''}
+        <div class="fp-head">
+          <div>
+            <div class="pm-meta"><span>${esc(p.cat||'')}</span>${p.role ? ' · <span>' + esc(p.role) + '</span>' : ''}</div>
+            <h1 class="pm-name">${esc(p.title)}</h1>
+          </div>
+          <button class="pm-hero-play" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg><span>Play film</span>${time ? `<small>${esc(time)}</small>` : ''}</button>
+        </div>
+        <div class="fp-cols">
+          <div>
+            <div class="pm-overview">${esc(p.overview || '')}</div>
+            <div class="fp-acts">
+              <button class="pm-share" type="button">${LINK_ICON}<span>Copy link to this project</span></button>
+              ${p.link ? `<a class="pm-link" href="${esc(p.link.url)}" target="_blank" rel="noopener">${esc(p.link.text)} ↗</a>` : ''}
+            </div>
+            ${p.story ? caseStudyHTML(p.story) : ''}
+            ${p.grade && p.grade.after ? gradeHTML(p.grade) : ''}
+            ${_stills.length ? `
+            <div class="pm-sec-title">Production Stills</div>
+            <div class="stills-row">${_stills.map(src=>`<div class="still" style="background:${bgLayers(src, posterGrad('#22345c'))}"></div>`).join('')}</div>` : ''}
+          </div>
+          <div>
+            ${_crew.length ? `
+            <div class="pm-sec-title">Crew</div>
+            <div class="crew-list">${_crew.map(([role,name])=>`<div class="crew-row"><span>${esc(name)}</span><span class="crew-role">${esc(role)}</span></div>`).join('')}</div>` : ''}
+            ${_notes.length ? `
+            <div class="pm-sec-title">Details</div>
+            <div class="pm-notes">${_notes.map(([k,v])=>`<div class="pm-note"><div class="pm-note-label">${esc(k)}</div><div class="pm-note-val">${esc(v)}</div></div>`).join('')}</div>` : ''}
+            ${_tools.length ? `
+            <div class="pm-sec-title">Post-Production Suite</div>
+            <div class="badge-row">${_tools.map(t=>`<div class="tool-badge">${esc(t)}</div>`).join('')}</div>` : ''}
+          </div>
+        </div>
+        ${next ? `<button class="fp-next" type="button">
+          <div class="proj-poster" style="background:${pGrad(next)}; --r:${projRatio(next)}"></div>
+          <div><div class="fp-next-l">Next film</div><div class="fp-next-t">${esc(next.title)}</div><div class="fp-next-l">${esc(next.role || next.cat)}</div></div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>` : ''}
       </div>
-    </div>`;
+    </div>
+    <button class="pm-close lb-btn" data-close aria-label="Close">${LB_ICON.close}</button>`;
   const hero = overlay.querySelector('.pm-hero'), playBtn = overlay.querySelector('.pm-hero-play');
   if(p.thumb && !projShapeFixed(p) && !IMG_RATIO[p.thumb]) loadRatio(p.thumb).then(r=>{ if(r){ hero.style.setProperty('--r', r); hero.classList.toggle('vert', r < 1); } });
+  if(p.thumb) posterColor(p.thumb).then(c=>{ if(c) overlay.style.setProperty('--film', c); });
   if(!p.video) playBtn.classList.add('nolink');
-  playBtn.tabIndex = 0; playBtn.setAttribute('role','button'); playBtn.setAttribute('aria-label','Play project video');
-  playBtn.addEventListener('click', (e)=>{
-    e.stopPropagation();
+  const play = ()=>{              /* the button and the poster both play the film, in the poster's place */
+    if(hero.classList.contains('playing')) return;
     const v = videoEmbed(p.video);
     if(!v){ toast('Video link not added yet'); return; }
     track('play: ' + p.title);
     hero.classList.add('playing'); hero.insertAdjacentHTML('beforeend', v);
-  });
+    overlay.querySelector('.proj-modal').scrollTo({ top:0, behavior: calmMotion.matches ? 'auto' : 'smooth' });
+  };
+  hero.addEventListener('click', play); playBtn.addEventListener('click', play);
   overlay.querySelectorAll('.ba').forEach(bindBeforeAfter);
-  activeWin.appendChild(overlay);   /* on the window itself: inside .win-body it would scroll away with the list */
+  document.body.appendChild(overlay);
   overlay.querySelector('.pm-share').addEventListener('click', ()=> copyLink(shareUrl('portfolio', p)));
-  overlay.addEventListener('click', (e)=>{ if(e.target===overlay || e.target.closest('[data-close]')) closeProject(); });
-  flyPoster(overlay, card && card.classList.contains('proj-card') ? card : null, false);
+  overlay.querySelector('[data-close]').addEventListener('click', closeProject);
+  const nx = overlay.querySelector('.fp-next');
+  if(nx) nx.addEventListener('click', ()=> openProjectModal(next.id, nx));
+  flyPoster(overlay, start, false);
   try{ overlay.querySelector('.pm-close').focus({ preventScroll:true }); }catch(e){}
-  syncHash(); syncFilmLight(); track('project: ' + p.title);
+  syncHash(); track('project: ' + p.title);
 }
 
 /* ---- Gallery ---- */
@@ -2800,30 +2919,47 @@ function renderServices(){
 
 /* ---- About ---- */
 function renderAbout(){
-  const A = SITE.about;
+  const A = SITE.about, badges = list=> `<div class="disc-row">${list.map(d=>`<div class="tool-badge">${esc(d)}</div>`).join('')}</div>`;
+  const specs = list=> list.map(([k,v])=>`<div class="spec-item"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
+  const awards = A.awards.map(a=>({ ...a, g:galleryData.find(g=> g.id === a.photo) }));
   return `<div class="about-wrap">
     <div class="about-head">
-      ${avatarHTML(54)}
-      <div><div class="about-title">${esc(SITE.name)}</div><div class="about-sub">System Report · Creative Profile</div></div>
-      ${cvButtonHTML('about-cv')}
+      ${A.photo ? `<img class="about-photo" src="${esc(A.photo)}" alt="${esc(SITE.name)}" width="480" height="600">` : ''}
+      <div class="about-intro">
+        <div class="about-role role-anim">${roleHTML(SITE.roles)}</div>
+        <h1 class="about-title">${esc(SITE.name)}</h1>
+        <div class="about-now">${esc(A.now)}</div>
+        <p class="report-text">${esc(A.profile)}</p>
+        <div class="about-acts">${cvButtonHTML('about-cv')}<button class="reel-ghost" type="button" data-go-win="contact">Work with me</button></div>
+      </div>
     </div>
-    <div class="report-block">
-      <div class="report-label">Philosophy</div>
-      <div class="report-text">${esc(A.philosophy)}</div>
-    </div>
-    <div class="report-block">
-      <div class="report-label">Core Disciplines</div>
-      <div class="disc-row">${A.disciplines.map(d=>`<div class="tool-badge">${esc(d)}</div>`).join('')}</div>
-    </div>
-    <div class="report-block">
-      <div class="report-label">Post-Production Workflow</div>
-      <div class="report-text">${esc(A.workflow)}</div>
-    </div>
-    <div class="report-block">
-      <div class="report-label">Hardware</div>
-      <div class="spec-grid">${A.gear.map(([k,v])=>`<div class="spec-item"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>
+    <blockquote class="about-quote">${esc(A.philosophy)}</blockquote>
+    <div class="about-cols">
+      <div class="about-main">
+        <div class="report-block">
+          <div class="report-label">Experience</div>
+          <ol class="exp">${A.experience.map(([when,job,place,what])=>`<li><div class="exp-when">${esc(when)}</div><div class="exp-job">${esc(job)}</div>${place ? `<div class="exp-place">${esc(place)}</div>` : ''}<div class="exp-what">${esc(what)}</div></li>`).join('')}</ol>
+        </div>
+        <div class="report-block">
+          <div class="report-label">Post-Production Workflow</div>
+          <div class="report-text">${esc(A.workflow)}</div>
+        </div>
+      </div>
+      <div class="about-side">
+        <div class="report-block">
+          <div class="report-label">Awards</div>
+          ${awards.map(a=>`<button class="award" type="button" data-award="${esc(a.photo)}">${a.g ? `<span class="award-img" style="background-image:url('${esc(a.g.src)}')"></span>` : ''}<span><b>${esc(a.title)}</b><small>${esc(a.text)}</small></span></button>`).join('')}
+        </div>
+        <div class="report-block"><div class="report-label">Skills</div>${badges(A.skills)}</div>
+        <div class="report-block"><div class="report-label">Software</div>${badges(A.software)}</div>
+        <div class="report-block"><div class="report-label">Hardware</div>${specs(A.gear)}</div>
+        <div class="report-block"><div class="report-label">Languages</div>${specs(A.languages)}</div>
+      </div>
     </div>
   </div>`;
+}
+function bindAboutEvents(root){
+  root.querySelectorAll('[data-award]').forEach(b=> b.addEventListener('click', ()=>{ openWindow('gallery'); setTimeout(()=> openLightbox(b.dataset.award), 120); }));
 }
 
 /* ---- Showreel ---- */
@@ -2905,6 +3041,7 @@ function postRenderInit(id, el){
   if(id==='portfolio') bindPortfolioEvents(el);
   if(id==='gallery') bindGalleryEvents(el);
   if(id==='contact') bindContactEvents(el);
+  if(id==='about') bindAboutEvents(el);
   a11yIndex(el);
 }
 /* makes clickable divs reachable with Tab and usable with Enter / Space */
@@ -2924,7 +3061,7 @@ function buildIndex(){
   idx.push({icon:'🧰', title:'Services', meta:'Folder', action:()=>openWindow('services')});
   idx.push({icon:'✉️', title:'Contact', meta:'Folder', action:()=>openWindow('contact')});
   idx.push({icon:'🔗', title:'Social Media', meta:'Folder', action:()=>openWindow('social')});
-  idx.push({icon:'ℹ️', title:'About Sayedul', meta:'System Report', action:()=>openWindow('about')});
+  idx.push({icon:'ℹ️', title:'About Sayedul', meta:'Profile', action:()=>openWindow('about')});
   portfolioData.forEach(p=> idx.push({icon:'🎬', title:p.title, meta:p.cat, action:()=>{ openWindow('portfolio'); setTimeout(()=>openProjectModal(p.id), 120); }}));
   galleryData.forEach(g=> idx.push({icon:'🖼️', title:g.title, meta:g.cat, action:()=>{ openWindow('gallery'); setTimeout(()=>openLightbox(g.id), 120); }}));
   return idx;
@@ -3022,8 +3159,8 @@ document.getElementById('dockSpotlight').addEventListener('click', openSpotlight
 
 /* ============================= DEEP LINKS (#portfolio, #gallery …) ============================= */
 const HASH_WINS = ['showreel','portfolio','gallery','services','contact','social','about'];
-/* the film sheet that can be seen now (not one in a minimised or closing window) */
-function filmSheet(){ const w = state.windows.portfolio; return w && !w.minimized ? w.el.querySelector('.modal-overlay') : null; }
+/* the film page, when one is open */
+function filmPage(){ return document.querySelector('.modal-overlay'); }
 /* The Back button closes the last thing that was opened, instead of leaving the site.
    Every window, film, photo, zoom or search box counts as one step; the browser history gets one entry for each step up.
    nav.stack holds the number of steps at every history entry so far, and is saved in the entries themselves. */
@@ -3031,19 +3168,19 @@ const nav = { stack:[0], going:0, hold:false };
 const navTop = ()=> nav.stack[nav.stack.length-1];
 function openSteps(){
   return Object.values(state.windows).filter(w=> !w.closed && !w.minimized).length
-    + (filmSheet() ? 1 : 0) + (lightboxOpen() ? 1 : 0) + (lightboxOpen() && state.lightbox.zoomed ? 1 : 0) + (cmdkEl ? 1 : 0);
+    + (filmPage() ? 1 : 0) + (lightboxOpen() ? 1 : 0) + (lightboxOpen() && state.lightbox.zoomed ? 1 : 0) + (cmdkEl ? 1 : 0);
 }
 function closeTopStep(){
   if(cmdkEl) closeSpotlight();
   else if(lightboxOpen()){ if(state.lightbox.zoomed) endZoom(); else closeLightbox(); }
-  else if(filmSheet() && topWindowId() === 'portfolio') closeProject();
+  else if(filmPage()) closeProject();
   else { const top = topWindowId(); if(top) closeWindow(top); }
 }
 function navUrl(){
-  const top = topWindowId(), film = filmSheet(), L = state.lightbox;
+  const top = topWindowId(), film = filmPage(), L = state.lightbox;
   let h = (top && HASH_WINS.includes(top)) ? '#' + top : '';
   if(lightboxOpen()) h = '#gallery/' + L.list[L.idx].id;
-  else if(top === 'portfolio' && film) h = '#portfolio/' + film.dataset.pid;
+  else if(film) h = '#portfolio/' + film.dataset.pid;
   return location.pathname + location.search + h;
 }
 function navSettle(){   /* this history entry now stands for what is on the screen */
@@ -3109,13 +3246,13 @@ document.addEventListener('keydown', (e)=>{
   if(e.key==='Escape'){
     if(cmdkEl){ closeSpotlight(); return; }
     if(lightboxOpen()){ if(state.lightbox.zoomed){ endZoom(); syncHash(); } else closeLightbox(); return; }
-    if(filmSheet()){ closeProject(); return; }
+    if(filmPage()){ closeProject(); return; }
     closeAllMenus(); closeCtx();
     return;
   }
   /* Tab stays inside the search box, photo or film that is open */
   if(e.key==='Tab'){
-    const box = cmdkEl || (lightboxOpen() ? state.lightbox.el : topWindowId() === 'portfolio' && filmSheet());
+    const box = cmdkEl || (lightboxOpen() ? state.lightbox.el : filmPage());
     if(box){
       const all = [...box.querySelectorAll('button, a[href], input, iframe, video, [tabindex="0"]')].filter(x=> x.offsetParent && getComputedStyle(x).visibility !== 'hidden'), i = all.indexOf(document.activeElement);
       if(all.length && (i < 0 || i === (e.shiftKey ? 0 : all.length-1))){ e.preventDefault(); all[e.shiftKey ? all.length-1 : 0].focus(); }
