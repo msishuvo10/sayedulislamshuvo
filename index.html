@@ -1149,6 +1149,24 @@ html[lang="bn"] .lb-meta-title{ font-family:var(--font-ui); }
 html[lang="bn"] :is(#desktop, .lightbox, .cmdk-overlay, .modal-overlay) *{ letter-spacing:0 !important; }
 @media (max-width:760px){ .mb-lang{ height:30px; } }
 @media (max-width:360px){ .mb-lang{ padding:0 4px; min-width:0; } #menubar .mb-item{ padding:0 5px; } #menubar .mb-icon-btn{ width:26px; } }
+/* ============================= SMOOTH ON PHONES =============================
+   Everything shows at once when something is tapped: no blurred glass (it is worked out again on every frame), solid windows
+   (nothing behind them has to be drawn) and short entrances without long waits. */
+@media (hover:none) and (pointer:coarse){
+  #dock, .dock-circle, #menubar, .gal-award, .lb-cat, .lb-btn, .reel-play, .reel-badge, .ba-tag{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+  .window{ background:#0b0f19 !important; animation:fadeIn .2s ease-out; }
+  .window.closing{ animation:winOut .2s ease-in forwards; }
+  .window :is(.proj-card, .proj-row, .gal-tile, .svc-card, .social-app, .social-squircle, .contact-id > :nth-child(2), .id-meta div, .copy-email, .f-group, .send-btn, .reel-stage, .reel-info, .ra-name, .ra-sep){
+    animation-duration:.34s !important; animation-delay:calc(min(var(--i, 0), 8) * 24ms + 40ms) !important; }
+  .ra-w{ animation:raIn .34s cubic-bezier(.16,1,.3,1) 40ms both; }                       /* without the endless shine */
+  .social-squircle::after{ animation-delay:calc(var(--i, 0) * 60ms + 420ms); } .copy-email::after{ animation:none; }
+}
+/* light under a finger: a ring and sparks that the graphics chip moves by itself, even while a window is being built */
+.tl{ position:fixed; left:0; top:0; width:0; height:0; z-index:99998; pointer-events:none; }
+.tl i{ position:absolute; will-change:transform, opacity; }
+.tl-ring{ width:88px; height:88px; margin:-44px; box-sizing:border-box; border-radius:50%; border:1.5px solid rgba(170,220,255,.75); background:radial-gradient(closest-side, rgba(150,215,255,.4), rgba(60,110,255,0)); }
+.tl-s{ width:5px; height:5px; margin:-2.5px; border-radius:50%; } .tl-s.st{ width:12px; height:12px; margin:-6px; border-radius:0; clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%); }
+
 /* ============================= MOUSE CURSORS ============================= */
 /* three to choose from: Mac pointers (drawn in initCursors), a star of light with a magnet, a ring. Phones get light under the finger. */
 html.cur-mac :where(a[href],button,[role=button]:not(.folder,.dock-item,.mb-icon-btn,.mb-item),label[for],select){cursor:var(--c-pointer)} html.cur-mac :where(input,textarea){cursor:var(--c-text)}
@@ -2023,7 +2041,9 @@ document.querySelectorAll('[data-wp]').forEach(el=>{
   el.addEventListener('click', ()=> setWallpaper(el.dataset.wp));
 });
 
-/* depth: the person leans towards the mouse (or the finger on a phone), the light behind moves the other way, the glow goes with you */
+/* depth: the person leans towards the mouse, the light behind moves the other way, the glow goes with you.
+   Not with a finger: the tilt makes the phone draw the big pictures again at every touch, and the screen stood still for half a second */
+const touchOnly = !!window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches;   /* phones and tablets: lighter effects */
 const calmMotion = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
 (function wallpaperDepth(){
   const wp = document.getElementById('wallpaper'), [back, glow, person] = ['.wp-back', '.wp-glow', '.wp-person'].map(s=> wp.querySelector(s));
@@ -2044,9 +2064,6 @@ const calmMotion = window.matchMedia ? matchMedia('(prefers-reduced-motion: redu
   const quiet = { passive:true }, centre = ()=> aim(innerWidth/2, innerHeight/2);
   document.addEventListener('pointermove', e=>{ if(e.pointerType === 'mouse') aim(e.clientX, e.clientY); }, quiet);
   document.documentElement.addEventListener('mouseleave', centre);
-  const finger = e=> aim(e.touches[0].clientX, e.touches[0].clientY);
-  document.addEventListener('touchstart', finger, quiet); document.addEventListener('touchmove', finger, quiet);
-  document.addEventListener('touchend', ()=> setTimeout(centre, 500), quiet);
 })();
 /* the main colour of a film's poster: the light on its page, and on the desktop while the mouse is on its card */
 const FILM_COLOR = {};
@@ -2437,7 +2454,7 @@ function dockLap(){
     e.animate([{ offsetDistance:'19%' }, { offsetDistance:'119%' }], { duration:3600, easing:'cubic-bezier(.4,0,.45,1)' }).onfinish = ()=>{ dockLap.on = false; };   /* 19% = the middle of the top edge */
   });
 }
-dock.addEventListener('click', dockLap, true);   /* true: the buttons stop the click from coming up to the dock */
+dock.addEventListener('click', ()=> touchOnly ? setTimeout(dockLap, 500) : dockLap(), true);   /* true: the buttons stop the click from coming up to the dock */
 setTimeout(dockLap, 1200);
 document.addEventListener('lockscreen:open', ()=> setTimeout(dockLap, 1800));
 function bounceDockIcon(id){
@@ -2982,21 +2999,21 @@ function showPhoto(idx, dir, first){
   syncHash();
 
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ease = 'cubic-bezier(.22,1,.36,1)';
+  const ease = 'cubic-bezier(.22,1,.36,1)', blur = n=> touchOnly ? 'none' : `blur(${n}px)`;
   if(reduce){ if(old) old.remove(); }
   else {
     if(old){
       const cs = getComputedStyle(old);
-      const from = { transform: cs.transform === 'none' ? 'translateX(0) scale(1)' : cs.transform, opacity: cs.opacity, filter:'blur(0px)' };
+      const from = { transform: cs.transform === 'none' ? 'translateX(0) scale(1)' : cs.transform, opacity: cs.opacity, filter:blur(0) };
       old.style.pointerEvents = 'none';
-      const out = old.animate([from, { transform:`translateX(${-dir*18}%) scale(.9) rotate(${-dir*1.4}deg)`, opacity:0, filter:'blur(8px)' }],
+      const out = old.animate([from, { transform:`translateX(${-dir*18}%) scale(.9) rotate(${-dir*1.4}deg)`, opacity:0, filter:blur(8) }],
         { duration:600, easing:ease, fill:'forwards' });
       out.onfinish = ()=> old.remove();
     }
     const start = first
-      ? { transform:'translateY(28px) scale(.9)', opacity:0, filter:'blur(12px)' }
-      : { transform:`translateX(${dir*22}%) scale(.92) rotate(${dir*1.6}deg)`, opacity:0, filter:'blur(10px)' };
-    if(!(first && flyPhoto(nw, g, false))) nw.animate([start, { transform:'translateX(0) scale(1) rotate(0deg)', opacity:1, filter:'blur(0px)' }],
+      ? { transform:'translateY(28px) scale(.9)', opacity:0, filter:blur(12) }
+      : { transform:`translateX(${dir*22}%) scale(.92) rotate(${dir*1.6}deg)`, opacity:0, filter:blur(10) };
+    if(!(first && flyPhoto(nw, g, false))) nw.animate([start, { transform:'translateX(0) scale(1) rotate(0deg)', opacity:1, filter:blur(0) }],
       { duration: first ? 850 : 780, easing:ease, fill:'backwards' });
   }
 
@@ -3531,20 +3548,26 @@ if(fine){ addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return
  addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') return; S.down=true; if(!cur) return; R.classList.add('cx-down'); if(S.on) cur.press?.(); ask(); },true); for(const n of ['pointerup','pointercancel']) addEventListener(n,()=>{ S.down=false; R.classList.remove('cx-down'); setTimeout(()=>{ if(cur&&S.on){ look(D.elementFromPoint(S.x,S.y)); ask(); } },60); ask(); },true); addEventListener('scroll',()=>{ if(cur&&S.on){ look(D.elementFromPoint(S.x,S.y)); ask(); } },true); }
 function setCursor(n,save){ if(!['mac','star','ring'].includes(n)) n='star'; if(!fine||n===now) return; now=n; cur?.off(); cur=STYLES[n]?STYLES[n]():null; S.el=null; R.classList.toggle('cur-mac',n==='mac'); R.classList.toggle('cx',!!cur); R.classList.remove('cx-hot','cx-down'); if(cur){ S.on=false; if(S.x||S.y){ cur.jump(); show(true); look(D.elementFromPoint(S.x,S.y)); } ask(); } else show(false); D.querySelectorAll('[data-cur]').forEach(b=>{ const on=b.dataset.cur===n; b.setAttribute('aria-checked',on); b.tabIndex=on?0:-1; }); if(save) store.set('sis_cursor',n); }
 
-/* ---- phones and tablets: light under the finger. A tap throws sparks, a pull leaves a ribbon. Nothing runs between touches. ---- */
-(()=>{ if(calm) return; let c=null, g=null, T=new Map(), P=[], K=[], B=[], raf=0, last=0;
- const size=()=>{ if(!c) return; const d=Math.min(2,devicePixelRatio||1); c.width=innerWidth*d; c.height=innerHeight*d; g.setTransform(d,0,0,d,0,0); g.globalCompositeOperation='lighter'; g.lineCap='round'; };
- const wake=()=>{ if(!c){ c=D.createElement('canvas'); c.id='cxt'; c.setAttribute('aria-hidden','true'); c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:99998;pointer-events:none'; D.body.appendChild(c); g=c.getContext('2d'); size(); addEventListener('resize',size); } if(!raf){ last=0; raf=requestAnimationFrame(frame); } };
+/* ---- phones and tablets: light under the finger. A tap throws sparks (plain elements, moved by the graphics chip), a pull leaves
+   a ribbon (a canvas, made ready beforehand so the first pull does not wait for it). Nothing runs between touches. ---- */
+(()=>{ if(calm) return; let c=null, g=null, T=new Map(), P=[], K=[], raf=0, last=0;
+ const size=()=>{ if(!c) return; c.width=innerWidth; c.height=innerHeight; g.globalCompositeOperation='lighter'; g.lineCap='round'; };      /* one dot per css pixel: soft light needs no more */
+ const make=()=>{ if(c) return; c=D.createElement('canvas'); c.id='cxt'; c.setAttribute('aria-hidden','true'); c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:99998;pointer-events:none'; D.body.appendChild(c); g=c.getContext('2d'); size(); addEventListener('resize',size); /* a rehearsal nobody can see (1% light): the phone prepares its drawing programs now, not under the first pull */
+  for(let k=0;k<6;k++) setTimeout(()=>{ if(raf) return; g.clearRect(0,0,innerWidth,innerHeight); for(const w of [16,8,2.6]) for(let i=0;i<12;i++){ g.strokeStyle=`hsla(${200+i},100%,70%,.01)`; g.lineWidth=w*(1-i/14)+.3; g.beginPath(); g.moveTo(60+i*14,300+i*i); g.lineTo(74+i*14,300+(i+1)*(i+1)); g.stroke(); } g.fillStyle='rgba(255,255,255,.01)'; star(90,200,11,k); star(130,200,4,k); g.beginPath(); g.arc(160,200,2,0,6.3); g.fill(); if(k===5) requestAnimationFrame(()=>{ if(!raf) c.style.display='none'; }); },k*40); };
+ const wake=()=>{ make(); if(!raf){ c.style.display=''; last=0; raf=requestAnimationFrame(frame); } };
  const spark=(x,y,n,v0,h)=>{ for(let i=0;i<n&&K.length<120;i++){ const a=Math.random()*6.283, v=v0*(.35+Math.random()); K.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,r:1.2+Math.random()*2,h:h+Math.random()*60-20,star:i%4===0}); } };
+ const put=(x,y,html,ms)=>{ const e=D.createElement('div'); e.className='tl'; e.setAttribute('aria-hidden','true'); e.style.transform=`translate(${x}px,${y}px)`; e.innerHTML=html; D.body.appendChild(e); setTimeout(()=>e.remove(),ms); return [...e.children]; };
+ const ring=(x,y)=>{ const [i]=put(x,y,'<i class="tl-ring"></i>',560); i.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(1)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}); };
+ const burst=(x,y,h)=>put(x,y,Array.from({length:12},(_,i)=>`<i class="tl-s${i%4?'':' st'}" style="background:hsl(${(h+Math.random()*60-20)|0},100%,84%)"></i>`).join(''),740).forEach(i=>{ const a=Math.random()*6.283, v=22+Math.random()*40, X=Math.cos(a)*v, Y=Math.sin(a)*v; i.animate([{transform:'none',opacity:1,easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translate(${X*.8}px,${Y*.8}px) scale(.8)`,opacity:1,offset:.45},{transform:`translate(${X}px,${Y+16}px) rotate(90deg) scale(0)`,opacity:0}],{duration:560+Math.random()*140,fill:'both'}); });
  const star=(x,y,r,rot)=>{ g.beginPath(); for(let i=0;i<8;i++){ const a=rot+i*Math.PI/4, q=i%2?r*.24:r; g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q); } g.closePath(); g.fill(); };
  function frame(t){ raf=0; const dt=last?Math.min(50,t-last):16.7, f=dt/16.7, now=performance.now(), L=460; last=t; g.clearRect(0,0,innerWidth,innerHeight);
-  B=B.filter(b=>now-b.t<520); for(const b of B){ const k=(now-b.t)/520, e=1-Math.pow(1-k,3), R1=14+e*40; const q=g.createRadialGradient(b.x,b.y,0,b.x,b.y,R1); q.addColorStop(0,`rgba(150,215,255,${.38*(1-k)})`); q.addColorStop(1,'rgba(60,110,255,0)'); g.fillStyle=q; g.beginPath(); g.arc(b.x,b.y,R1,0,6.3); g.fill(); g.strokeStyle=`rgba(170,220,255,${.6*(1-k)})`; g.lineWidth=1.8*(1-k)+.2; g.beginPath(); g.arc(b.x,b.y,8+e*30,0,6.3); g.stroke(); }
   for(const p of P){ while(p.d.length&&now-p.d[0][2]>L) p.d.shift(); for(const [w,a] of [[16,.09],[8,.2],[2.6,.9]]) for(let i=1;i<p.d.length;i++){ const u=p.d[i-1], v=p.d[i], k=1-(now-v[2])/L; g.strokeStyle=`hsla(${p.h-(1-k)*70},100%,${w<3?80:60}%,${a*k})`; g.lineWidth=w*k+.3; g.beginPath(); g.moveTo(u[0],u[1]); g.lineTo(v[0],v[1]); g.stroke(); } if(p.on&&p.far&&p.d.length){ const e=p.d[p.d.length-1]; g.fillStyle='#fff'; star(p.x,p.y,11,now/500); } } P=P.filter(p=>p.on||p.d.length);
   for(const s of K){ s.x+=s.vx*f; s.y+=s.vy*f; s.vy+=.035*f; s.vx*=Math.pow(.96,f); s.vy*=Math.pow(.98,f); s.l-=dt/680; if(s.l>0){ g.fillStyle=`hsla(${s.h},100%,84%,${s.l})`; if(s.star) star(s.x,s.y,s.r*2.6*s.l+.5,s.l*3); else{ g.beginPath(); g.arc(s.x,s.y,s.r*s.l,0,6.3); g.fill(); } } } K=K.filter(s=>s.l>0);
-  if(B.length||K.length||P.some(p=>p.d.length)) raf=requestAnimationFrame(frame); }
- const down=(id,x,y,t)=>{ if(t.closest&&t.closest('input,textarea,select,iframe')) return; const h=195+Math.random()*60; const p={on:true,far:false,hit:t.closest&&t.closest('.folder,.dock-item,#lock'),x,y,x0:x,y0:y,h,d:[]}; T.set(id,p); P.push(p); B.push({x,y,t:performance.now()}); wake(); };
- const move=(id,x,y)=>{ const p=T.get(id); if(!p) return; if(!p.far&&Math.hypot(x-p.x0,y-p.y0)<8) return; if(p.far&&Math.random()<.22&&Math.hypot(x-p.x,y-p.y)>5) spark(x,y,1,1,p.h); p.far=true; p.x=x; p.y=y; p.d.push([x,y,performance.now()]); if(p.d.length>50) p.d.shift(); wake(); };
- const up=(id,tap)=>{ const p=T.get(id); if(!p) return; T.delete(id); p.on=false; if(tap&&!p.far){ spark(p.x0,p.y0,14,3,p.h); if(p.hit&&navigator.vibrate) try{ navigator.vibrate(16); }catch{} } else if(tap) spark(p.x,p.y,6,1.6,p.h); wake(); }, o={passive:true,capture:true};
+  if(K.length||P.some(p=>p.d.length)) raf=requestAnimationFrame(frame); else c.style.display='none'; }
+ const down=(id,x,y,t)=>{ if(t.closest&&t.closest('input,textarea,select,iframe')) return; const h=195+Math.random()*60; const p={on:true,far:false,calm:t.closest&&t.closest('.window,.modal-overlay,.lightbox'),hit:t.closest&&t.closest('.folder,.dock-item,#lock'),x,y,x0:x,y0:y,h,d:[]}; T.set(id,p); P.push(p); ring(x,y); };
+ const move=(id,x,y)=>{ const p=T.get(id); if(!p) return; if(!p.far&&Math.hypot(x-p.x0,y-p.y0)<8) return; if(p.calm){ p.far=true; return; } if(p.far&&Math.random()<.22&&Math.hypot(x-p.x,y-p.y)>5) spark(x,y,1,1,p.h); p.far=true; p.x=x; p.y=y; p.d.push([x,y,performance.now()]); if(p.d.length>50) p.d.shift(); wake(); };
+ const up=(id,tap)=>{ const p=T.get(id); if(!p) return; T.delete(id); p.on=false; if(tap&&!p.far){ burst(p.x0,p.y0,p.h); if(p.hit&&navigator.vibrate) try{ navigator.vibrate(16); }catch{} } else if(tap&&!p.calm){ spark(p.x,p.y,6,1.6,p.h); wake(); } if(!p.d.length) P=P.filter(q=>q!==p); }, o={passive:true,capture:true};
+ if(touchOnly) (window.requestIdleCallback||setTimeout)(make,{timeout:1500});
  addEventListener('touchstart',e=>{ if(e.touches.length>1){ for(const id of [...T.keys()]) up(id,false); return; } for(const t of e.changedTouches) down(t.identifier,t.clientX,t.clientY,e.target); },o); addEventListener('touchmove',e=>{ for(const t of e.changedTouches) move(t.identifier,t.clientX,t.clientY); },o); addEventListener('touchend',e=>{ for(const t of e.changedTouches) up(t.identifier,true); },o); addEventListener('touchcancel',e=>{ for(const t of e.changedTouches) up(t.identifier,false); },o);
 })();
 
@@ -3765,6 +3788,7 @@ const ex = $('.lk-explore'), mark = $('.lk-ex-mark'), hiker = $('.lk-hiker'), lo
 const ui = $('.lk-ui'), writeBox = $('.lk-write'), line = $('.lk-line'), glow = $('.lk-glow');
 const legF = $('.lk-leg-f'), legB = $('.lk-leg-b'), arm = $('.lk-arm');
 const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches;   /* the desktop does not zoom in behind the lock screen there: too heavy */
 /* keyboard and screen readers stay on the lock screen until it opens */
 const others = [...document.body.children].filter(el => el !== lock && !/^(SCRIPT|NOSCRIPT)$/.test(el.tagName));
 others.forEach(el => { el.inert = true; });
@@ -4035,7 +4059,7 @@ function unlock(openId){
   others.forEach(el => { el.inert = false; });
   document.dispatchEvent(new CustomEvent('lockscreen:open', { detail:{ open:openId || null } }));
   const desk = document.getElementById('desktop');
-  if(desk && desk.animate && !reduce) desk.animate([{ transform:'scale(1.05)', filter:'brightness(.55)' }, { transform:'none', filter:'none' }], { duration:760, easing:'cubic-bezier(.2,.8,.2,1)' });
+  if(desk && desk.animate && !reduce && !touch) desk.animate([{ transform:'scale(1.05)', filter:'brightness(.55)' }, { transform:'none', filter:'none' }], { duration:760, easing:'cubic-bezier(.2,.8,.2,1)' });
   const done = () => {
     if(state === 'open') return;
     state = 'open';
