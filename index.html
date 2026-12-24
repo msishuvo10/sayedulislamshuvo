@@ -3529,7 +3529,7 @@ const step=t=>{ raf=0; if(!cur) return; const dt=Math.min(50,Math.max(4,t-last||
 if(fine){ addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; const d=Math.hypot(e.clientX-S.x,e.clientY-S.y); S.x=e.clientX; S.y=e.clientY; S.t=e.target; if(!cur) return; const off=e.target.closest?.('iframe,input,textarea'); if(!S.on&&!off) cur.jump(); show(!off); look(e.target); if(!off) cur.moved?.(d); ask(); },true);
  addEventListener('pointerover',e=>{ if(e.target.tagName==='IFRAME') show(false); },true); R.addEventListener('pointerleave',()=>show(false)); addEventListener('blur',()=>{ if(D.activeElement?.tagName==='IFRAME') show(false); });
  addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') return; S.down=true; if(!cur) return; R.classList.add('cx-down'); if(S.on) cur.press?.(); ask(); },true); for(const n of ['pointerup','pointercancel']) addEventListener(n,()=>{ S.down=false; R.classList.remove('cx-down'); setTimeout(()=>{ if(cur&&S.on){ look(D.elementFromPoint(S.x,S.y)); ask(); } },60); ask(); },true); addEventListener('scroll',()=>{ if(cur&&S.on){ look(D.elementFromPoint(S.x,S.y)); ask(); } },true); }
-function setCursor(n,save){ if(!['mac','star','ring'].includes(n)) n='mac'; if(!fine||n===now) return; now=n; cur?.off(); cur=STYLES[n]?STYLES[n]():null; S.el=null; R.classList.toggle('cur-mac',n==='mac'); R.classList.toggle('cx',!!cur); R.classList.remove('cx-hot','cx-down'); if(cur){ S.on=false; if(S.x||S.y){ cur.jump(); show(true); look(D.elementFromPoint(S.x,S.y)); } ask(); } else show(false); D.querySelectorAll('[data-cur]').forEach(b=>{ const on=b.dataset.cur===n; b.setAttribute('aria-checked',on); b.tabIndex=on?0:-1; }); if(save) store.set('sis_cursor',n); }
+function setCursor(n,save){ if(!['mac','star','ring'].includes(n)) n='star'; if(!fine||n===now) return; now=n; cur?.off(); cur=STYLES[n]?STYLES[n]():null; S.el=null; R.classList.toggle('cur-mac',n==='mac'); R.classList.toggle('cx',!!cur); R.classList.remove('cx-hot','cx-down'); if(cur){ S.on=false; if(S.x||S.y){ cur.jump(); show(true); look(D.elementFromPoint(S.x,S.y)); } ask(); } else show(false); D.querySelectorAll('[data-cur]').forEach(b=>{ const on=b.dataset.cur===n; b.setAttribute('aria-checked',on); b.tabIndex=on?0:-1; }); if(save) store.set('sis_cursor',n); }
 
 /* ---- phones and tablets: light under the finger. A tap throws sparks, a pull leaves a ribbon. Nothing runs between touches. ---- */
 (()=>{ if(calm) return; let c=null, g=null, T=new Map(), P=[], K=[], B=[], raf=0, last=0;
@@ -3542,7 +3542,7 @@ function setCursor(n,save){ if(!['mac','star','ring'].includes(n)) n='mac'; if(!
   for(const p of P){ while(p.d.length&&now-p.d[0][2]>L) p.d.shift(); for(const [w,a] of [[16,.09],[8,.2],[2.6,.9]]) for(let i=1;i<p.d.length;i++){ const u=p.d[i-1], v=p.d[i], k=1-(now-v[2])/L; g.strokeStyle=`hsla(${p.h-(1-k)*70},100%,${w<3?80:60}%,${a*k})`; g.lineWidth=w*k+.3; g.beginPath(); g.moveTo(u[0],u[1]); g.lineTo(v[0],v[1]); g.stroke(); } if(p.on&&p.far&&p.d.length){ const e=p.d[p.d.length-1]; g.fillStyle='#fff'; star(p.x,p.y,11,now/500); } } P=P.filter(p=>p.on||p.d.length);
   for(const s of K){ s.x+=s.vx*f; s.y+=s.vy*f; s.vy+=.035*f; s.vx*=Math.pow(.96,f); s.vy*=Math.pow(.98,f); s.l-=dt/680; if(s.l>0){ g.fillStyle=`hsla(${s.h},100%,84%,${s.l})`; if(s.star) star(s.x,s.y,s.r*2.6*s.l+.5,s.l*3); else{ g.beginPath(); g.arc(s.x,s.y,s.r*s.l,0,6.3); g.fill(); } } } K=K.filter(s=>s.l>0);
   if(B.length||K.length||P.some(p=>p.d.length)) raf=requestAnimationFrame(frame); }
- const down=(id,x,y,t)=>{ if(t.closest&&t.closest('input,textarea,select,iframe')) return; const h=195+Math.random()*60; const p={on:true,far:false,hit:t.closest&&t.closest('.folder,.dock-item'),x,y,x0:x,y0:y,h,d:[]}; T.set(id,p); P.push(p); B.push({x,y,t:performance.now()}); wake(); };
+ const down=(id,x,y,t)=>{ if(t.closest&&t.closest('input,textarea,select,iframe')) return; const h=195+Math.random()*60; const p={on:true,far:false,hit:t.closest&&t.closest('.folder,.dock-item,#lock'),x,y,x0:x,y0:y,h,d:[]}; T.set(id,p); P.push(p); B.push({x,y,t:performance.now()}); wake(); };
  const move=(id,x,y)=>{ const p=T.get(id); if(!p) return; if(!p.far&&Math.hypot(x-p.x0,y-p.y0)<8) return; if(p.far&&Math.random()<.22&&Math.hypot(x-p.x,y-p.y)>5) spark(x,y,1,1,p.h); p.far=true; p.x=x; p.y=y; p.d.push([x,y,performance.now()]); if(p.d.length>50) p.d.shift(); wake(); };
  const up=(id,tap)=>{ const p=T.get(id); if(!p) return; T.delete(id); p.on=false; if(tap&&!p.far){ spark(p.x0,p.y0,14,3,p.h); if(p.hit&&navigator.vibrate) try{ navigator.vibrate(16); }catch{} } else if(tap) spark(p.x,p.y,6,1.6,p.h); wake(); }, o={passive:true,capture:true};
  addEventListener('touchstart',e=>{ if(e.touches.length>1){ for(const id of [...T.keys()]) up(id,false); return; } for(const t of e.changedTouches) down(t.identifier,t.clientX,t.clientY,e.target); },o); addEventListener('touchmove',e=>{ for(const t of e.changedTouches) move(t.identifier,t.clientX,t.clientY); },o); addEventListener('touchend',e=>{ for(const t of e.changedTouches) up(t.identifier,true); },o); addEventListener('touchcancel',e=>{ for(const t of e.changedTouches) up(t.identifier,false); },o);
@@ -3551,17 +3551,17 @@ function setCursor(n,save){ if(!['mac','star','ring'].includes(n)) n='mac'; if(!
 if(!fine) return;                                          /* no mouse: nothing to choose */
 /* ---- the button in the menu bar, its box, the right-click menu and the one-time hint ---- */
 const btn=D.createElement('button'); btn.type='button'; btn.id='curBtn'; btn.className='mb-icon-btn cur-btn'; btn.title='Change cursor'; btn.setAttribute('aria-label','Change cursor'); btn.setAttribute('aria-haspopup','dialog'); btn.setAttribute('aria-expanded','false'); btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3l14 8.2-6.2 1.6L9.6 19z"/><path d="M14 14.5l4.5 5.5"/></svg>'; D.getElementById('spotlightBtn').before(btn);
-const demo={mac:'<i class="cd-b"></i><i class="cd cd-a"></i><i class="cd cd-h"></i>',star:`<svg class="cd-s" viewBox="0 0 110 74" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="cdg"><stop stop-color="#4fd8ff"/><stop offset="1" stop-color="#a07bff"/></linearGradient></defs><path pathLength="1" d="M12 54C34 8 56 70 84 32"/><g><g transform="scale(.8)" style="filter:drop-shadow(0 0 4px #7fe9ff);animation:none;offset-path:none">${STAR}</g></g></svg>`,ring:'<i class="cd-b"></i><i class="cd cd-r"></i><i class="cd cd-d"></i>'}, NAME={mac:'Mac classic',star:'Star of light',ring:'Magnetic ring'};
+const demo={mac:'<i class="cd-b"></i><i class="cd cd-a"></i><i class="cd cd-h"></i>',star:`<svg class="cd-s" viewBox="0 0 110 74" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="cdg"><stop stop-color="#4fd8ff"/><stop offset="1" stop-color="#a07bff"/></linearGradient></defs><path pathLength="1" d="M12 54C34 8 56 70 84 32"/><g><g transform="scale(.8)" style="filter:drop-shadow(0 0 4px #7fe9ff);animation:none;offset-path:none">${STAR}</g></g></svg>`,ring:'<i class="cd-b"></i><i class="cd cd-r"></i><i class="cd cd-d"></i>'}, NAME={star:'Star of light',mac:'Mac classic',ring:'Magnetic ring'};
 const pop=D.createElement('div'); pop.className='cur-pop'; pop.setAttribute('role','dialog'); pop.setAttribute('aria-label','Mouse cursor'); pop.innerHTML=`<h3>Mouse cursor</h3><div class="cur-row" role="radiogroup" aria-label="Mouse cursor">${Object.keys(NAME).map(k=>`<button type="button" class="cur-card" role="radio" data-cur="${k}"><span class="cur-demo" aria-hidden="true">${demo[k]}</span><span>${NAME[k]}</span></button>`).join('')}</div><p class="cur-note">Pick one and move the mouse. Your choice is remembered.</p>`; D.body.appendChild(pop);
 const tip=D.createElement('button'); tip.type='button'; tip.className='cur-tip'; tip.tabIndex=-1; tip.textContent='You can change the cursor here'; D.body.appendChild(tip);
-const sw=D.querySelector('.wp-swatches'), box=D.createElement('div'); box.className='ctx-cur'; box.innerHTML=`<div class="ctx-sub">Change cursor</div><div class="ctx-curs" role="radiogroup" aria-label="Change cursor">${[['mac','<i class="m"></i>'],['star',`<svg viewBox="-12 -12 24 24">${STAR}</svg>`],['ring','<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#a9d2ff" stroke-width="1.6"/><circle cx="9" cy="9" r="2" fill="#fff"/></svg>']].map(([k,i])=>`<button type="button" class="ctx-c" role="radio" data-cur="${k}" title="${NAME[k]}" aria-label="${NAME[k]}">${i}</button>`).join('')}</div>`; sw.after(box);
+const sw=D.querySelector('.wp-swatches'), box=D.createElement('div'); box.className='ctx-cur'; box.innerHTML=`<div class="ctx-sub">Change cursor</div><div class="ctx-curs" role="radiogroup" aria-label="Change cursor">${[['star',`<svg viewBox="-12 -12 24 24">${STAR}</svg>`],['mac','<i class="m"></i>'],['ring','<svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#a9d2ff" stroke-width="1.6"/><circle cx="9" cy="9" r="2" fill="#fff"/></svg>']].map(([k,i])=>`<button type="button" class="ctx-c" role="radio" data-cur="${k}" title="${NAME[k]}" aria-label="${NAME[k]}">${i}</button>`).join('')}</div>`; sw.after(box);
 const open=v=>{ if(v===pop.classList.contains('open')) return; closeAllMenus(); closeCtx(); hint(false); pop.classList.toggle('open',v); btn.setAttribute('aria-expanded',v); if(v){ store.set('sis_cursor_hint','1'); if(usingKeyboard) setTimeout(()=>pop.querySelector('[aria-checked=true]').focus(),30); } };
 let hh=0; const hint=v=>{ clearTimeout(hh); if(v){ const b=btn.getBoundingClientRect(); tip.style.right=Math.max(8,innerWidth-b.right-60)+'px'; tip.style.setProperty('--ar',innerWidth-b.left-b.width/2-5-Math.max(8,innerWidth-b.right-60)+'px'); hh=setTimeout(()=>hint(false),7000); store.set('sis_cursor_hint','1'); } tip.classList.toggle('open',v); };
 btn.addEventListener('click',e=>{ e.stopPropagation(); open(!pop.classList.contains('open')); }); tip.addEventListener('click',e=>{ e.stopPropagation(); open(true); });
 D.addEventListener('pointerdown',e=>{ if(!e.target.closest('.cur-pop,.cur-btn,.cur-tip')) open(false); },true);
 for(const g of [pop,box]){ g.addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.closest('[data-cur]'); if(b) setCursor(b.dataset.cur,true); }); g.addEventListener('keydown',e=>{ const b=e.target.closest('[data-cur]'), d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(b&&d){ e.preventDefault(); e.stopPropagation(); const a=[...g.querySelectorAll('[data-cur]')], n=a[(a.indexOf(b)+d+a.length)%a.length]; setCursor(n.dataset.cur,true); n.focus(); } }); }
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&pop.classList.contains('open')){ e.stopImmediatePropagation(); e.preventDefault(); open(false); btn.focus(); } },true);
-setCursor(store.get('sis_cursor')||'mac');
+setCursor(store.get('sis_cursor')||'star');                    /* the star is the main one, until the visitor picks another */
 const wait=()=>{ if(D.getElementById('lock')) return setTimeout(wait,500); setTimeout(()=>{ if(!pop.classList.contains('open')&&!D.querySelector('.window')) hint(true); },1400); }; if(fine&&!store.get('sis_cursor_hint')) wait();
 })();
 
@@ -3925,8 +3925,10 @@ function showWay(){
   if(touched || reduce || writing || state !== 'locked' || exploring || drag) return;
   walkTo(.14, () => setTimeout(() => { if(!drag && !exploring) walkTo(0); }, 380));
 }
+let nudged = -1e3;
 function nudge(){                                          /* a tap somewhere else: he takes a step, the hint blinks */
   if(state !== 'locked' || exploring || drag) return;
+  nudged = performance.now();
   walkTo(.08, () => walkTo(0));
   hint.classList.remove('pulse'); void hint.offsetWidth; hint.classList.add('pulse');
 }
@@ -4049,18 +4051,20 @@ function unlock(openId){
   if(a && a.finished) a.finished.then(done, done); else done();
   setTimeout(done, 1600);                                 /* in case the animation never reports back (hidden tab) */
 }
-/* drag (mouse) or swipe (touch) the hiker along the word; let go past 80% and he walks on in, else he walks back */
-ex.addEventListener('pointerdown', e => {
-  if(state !== 'locked' || exploring || (e.pointerType === 'mouse' && e.button !== 0)) return;
+/* drag (mouse) or swipe (touch) the hiker along the word; let go past 80% and he walks on in, else he walks back.
+   A finger may start anywhere on the screen and pull right or up; he takes a step the moment it lands. */
+lock.addEventListener('pointerdown', e => {
+  if(state !== 'locked' || exploring || drag || (e.pointerType === 'mouse' && (e.button !== 0 || !e.target.closest('.lk-explore'))) || e.target.closest('.lk-hint')) return;
   walkId++;                                               /* stop any walk in progress */
   drag = { id:e.pointerId, x:e.clientX, y:e.clientY, p:pos, moved:false };
   try{ ex.setPointerCapture(e.pointerId); }catch(err){}
   ex.classList.add('dragging');
+  if(e.pointerType !== 'mouse') walkTo(Math.max(pos, .07));
 });
 ex.addEventListener('pointermove', e => {
   if(!drag || e.pointerId !== drag.id) return;
-  const dx = e.clientX - drag.x;
-  if(!drag.moved && Math.hypot(dx, e.clientY - drag.y) > 6) drag.moved = true;
+  const right = e.clientX - drag.x, up = drag.y - e.clientY, dx = e.pointerType !== 'mouse' && up > Math.abs(right) ? up : right;
+  if(!drag.moved && Math.hypot(right, up) > 6){ drag.moved = true; drag.p = pos; walkId++; }   /* go on from where that step got him */
   if(drag.moved) setPos(clamp(drag.p + dx / Math.max(1, track.x1 - track.x0), 0, 1));
 });
 function endDrag(e, cancelled){
@@ -4069,13 +4073,15 @@ function endDrag(e, cancelled){
   drag = null;
   ex.classList.remove('dragging');
   if(!d.moved){ if(!cancelled) nudge(); return; }         /* a tap on him or the word: only a reminder to swipe */
-  if(!cancelled && pos > .8) explore(); else walkTo(0);
+  if(!cancelled && pos > .8){ if(e.pointerType !== 'mouse' && navigator.vibrate) try{ navigator.vibrate(16); }catch(err){} explore(); }
+  else if(!cancelled && pos < .05) nudge();               /* pulled the wrong way: show him walking */
+  else walkTo(0);
 }
 ex.addEventListener('pointerup', e => endDrag(e, false));
 ex.addEventListener('pointercancel', e => endDrag(e, true));
 ex.addEventListener('click', e => { e.preventDefault(); if(e.detail === 0) explore(); });   /* detail 0: Enter / Space */
 lock.addEventListener('click', e => {
-  if(e.target.closest('.lk-explore')) return;
+  if(e.target.closest('.lk-explore') || performance.now() - nudged < 500) return;   /* a finger's tap was answered already */
   nudge();
 });
 function onKey(e){
