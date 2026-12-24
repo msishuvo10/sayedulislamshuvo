@@ -732,6 +732,12 @@ html[lang="bn"] .about-quote{ font-size:17px; }
 .cmdk-empty{ padding:26px; text-align:center; color:var(--text-3); font-size:12.5px; }
 .cmdk-foot{ display:flex; justify-content:space-between; padding:8px 14px; border-top:1px solid var(--hairline); font-size:10.5px; color:var(--text-3); }
 
+/* ---- photos are not for taking; a copied site says so ---- */
+img{ -webkit-touch-callout:none; -webkit-user-drag:none; }
+.gal-tile, .lb-img, .lb-thumb, .reel-frame{ -webkit-touch-callout:none; }
+.about-copy{ margin-top:26px; padding-top:16px; border-top:1px solid var(--hairline); font-size:11.5px; line-height:1.6; color:var(--text-3); text-align:center; }
+.copy-bar{ position:fixed; left:0; right:0; top:0; z-index:100000; padding:12px 16px; text-align:center; font-size:14px; color:#fff; background:#b3261e; }
+.copy-bar a{ color:#fff; font-weight:700; }
 /* ---- Toast ---- */
 #toast{ position:fixed; bottom:calc(108px + var(--safe-b)); left:50%; transform:translateX(-50%) translateY(20px); background:rgba(24,26,33,.95); border:1px solid var(--hairline-strong); padding:10px 18px; border-radius:10px; font-size:12.5px; z-index:8000; opacity:0; transition:all .25s ease; pointer-events:none; }
 #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
@@ -1525,6 +1531,8 @@ const SITE = {
   goatcounter:'sayedulshuvo',           // ← visitor count, seen at sayedulshuvo.goatcounter.com. Your GoatCounter code, e.g. 'shuvo' for shuvo.goatcounter.com (free, no cookies)
   cv:'assets/sayedul-islam-shuvo-cv.pdf', // ← your CV (Download CV button in About). Its text is in tools/cv/cv.html. Leave '' and it says "CV coming soon"
 
+  hosts:['msishuvo10.github.io'],        // ← the addresses this site really lives at. Own domain later? Add it here, or it shows the "this is a copy" bar
+
   // ← YOUR social links. Paste the full address. Leave '' to hide that icon.
   links:{
     linkedin:'https://www.linkedin.com/in/sayedulshuvo/',
@@ -1819,6 +1827,7 @@ function copyLink(url){
    The site is written in English. The বাংলা button swaps every text that is listed here; anything missing simply stays in English.
    So for a new English text just add a line:  'English text':'বাংলা লেখা'  */
 const BN = {
+  'All rights reserved. Please ask before using any photo, film or part of this site.':'সর্বস্বত্ব সংরক্ষিত। কোনো ছবি, ফিল্ম বা এই সাইটের কোনো অংশ ব্যবহারের আগে অনুমতি নিন।',
   /* mouse cursors */
   'Mouse cursor':'মাউসের কার্সর','Change cursor':'কার্সর বদলান','Mac classic':'ম্যাক ক্লাসিক','Star of light':'আলোর তারা','Magnetic ring':'চুম্বক রিং','Pick one and move the mouse. Your choice is remembered.':'একটা বেছে নিয়ে মাউস নাড়িয়ে দেখুন। আপনার পছন্দ মনে থাকবে।','You can change the cursor here':'এখান থেকে কার্সর বদলাতে পারেন',
   'Learner':'শিক্ষার্থী','Filmmaker':'চলচ্চিত্র নির্মাতা',
@@ -3232,6 +3241,7 @@ function renderAbout(){
         <div class="report-block"><div class="report-label">Languages</div>${specs(A.languages)}</div>
       </div>
     </div>
+    <div class="about-copy"><div>© ${new Date().getFullYear()} ${esc(SITE.name)}</div><div>All rights reserved. Please ask before using any photo, film or part of this site.</div></div>
   </div>`;
 }
 function bindAboutEvents(root){
@@ -3435,6 +3445,24 @@ document.getElementById('dockSpotlight').addEventListener('click', openSpotlight
     f.addEventListener('blur', ()=> near(false));
   });
   if(matchMedia('(hover:hover)').matches) (window.requestIdleCallback || setTimeout)(()=>{ new Image().src = 'assets/folders/peek.webp'; });
+})();
+
+/* ============================= COPY PROTECTION =============================
+   Stops the easy ways only (right click, long press, dragging a picture out). Nothing on the web can be made impossible to copy. */
+(function protectWork(){
+  const PICS = 'img,video,.gal-tile,.lb-img,.lb-thumb,.lb-zoom,.reel-frame,.proj-card,.proj-row,.pm-hero,.award';
+  document.addEventListener('contextmenu', e=>{
+    if(e.defaultPrevented || !e.target.closest || e.target.closest('a[href],input,textarea') || !e.target.closest(PICS)) return;
+    e.preventDefault(); toast('© '+SITE.name);
+  });
+  document.addEventListener('dragstart', e=>{ if(e.target.closest && e.target.closest('img')) e.preventDefault(); });
+  /* the page put up at another address: say where the real one is. Own computer, home network, translators and archives are fine */
+  const h = location.hostname, fine = !h || SITE.hosts.includes(h) || /^(localhost|127\.|10\.|192\.168\.)/.test(h) || /(\.translate\.goog|web\.archive\.org)$/.test(h);
+  if(!fine){
+    const bar = document.createElement('div'), url = 'https://'+SITE.hosts[0]+(SITE.hosts[0].endsWith('.github.io') ? '/sayedulislamshuvo/' : '/');
+    bar.className = 'copy-bar'; bar.innerHTML = `<span>This is a copy. The real site of ${esc(SITE.name)}:</span> <a href="${url}">${url.slice(8)}</a>`;
+    document.body.append(bar);
+  }
 })();
 
 /* ============================= MOUSE CURSORS ============================= */
